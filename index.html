@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>バドミントン部 体組成・練習記録</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 40px;
+    }
+
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 16px 20px;
+      text-align: center;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+    }
+
+    header h1 {
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    header p {
+      font-size: 0.8rem;
+      opacity: 0.9;
+      margin-top: 2px;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    .card h2 {
+      font-size: 1rem;
+      margin-bottom: 12px;
+      color: var(--primary-dark);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+
+    .field label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .field input,
+    .field textarea,
+    .field select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background: #fff;
+    }
+
+    .field textarea {
+      resize: vertical;
+      min-height: 60px;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn:active {
+      background: var(--primary-dark);
+    }
+
+    .btn-small {
+      width: auto;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      border-radius: 6px;
+      background: #e2e8f0;
+      color: var(--text);
+      border: none;
+      cursor: pointer;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .stat-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+    }
+
+    .stat-box .stat-title {
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .stat-box .stat-main {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin: 4px 0;
+    }
+
+    .stat-box .stat-sub {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .chart-controls {
+      margin-bottom: 10px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .chart-controls select {
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+    }
+
+    .record-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .record-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      background: #fafafa;
+    }
+
+    .record-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .record-date {
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .record-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+      font-size: 0.82rem;
+      margin-bottom: 6px;
+    }
+
+    .record-text {
+      font-size: 0.82rem;
+      color: #334155;
+      line-height: 1.4;
+      white-space: pre-wrap;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      padding: 20px 0;
+    }
+
+    .hint {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🏸 バドミントン部 体組成・練習記録</h1>
+    <p>毎日の数字とメニューをスマホで簡単管理</p>
+  </header>
+
+  <main class="container">
+    <!-- 入力フォーム -->
+    <section class="card">
+      <h2>今日の記録を追加</h2>
+      <form id="recordForm">
+        <div class="field">
+          <label for="date">日付</label>
+          <input type="date" id="date" required />
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="weight">体重 (kg)</label>
+            <input type="number" id="weight" step="0.1" placeholder="55.0" />
+          </div>
+          <div class="field">
+            <label for="bmi">BMI</label>
+            <input type="number" id="bmi" step="0.1" placeholder="19.5" />
+          </div>
+          <div class="field">
+            <label for="muscle">筋肉量 (kg)</label>
+            <input type="number" id="muscle" step="0.1" placeholder="43.2" />
+          </div>
+          <div class="field">
+            <label for="bone">推定骨量 (kg)</label>
+            <input type="number" id="bone" step="0.1" placeholder="2.5" />
+          </div>
+          <div class="field">
+            <label for="fat">体脂肪率 (%)</label>
+            <input type="number" id="fat" step="0.1" placeholder="14.0" />
+          </div>
+          <div class="field">
+            <label for="sleep">睡眠時間 (h)</label>
+            <input type="number" id="sleep" step="0.1" placeholder="7.5" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="menu">練習メニュー</label>
+          <textarea id="menu" placeholder="例：基礎打ち30分、フットワーク、ノック、ゲーム"></textarea>
+        </div>
+
+        <div class="field">
+          <label for="note">体調・メモ</label>
+          <textarea id="note" placeholder="例：動きが軽かった。右ふくらはぎが少し張り気味。"></textarea>
+        </div>
+
+        <button type="submit" class="btn">記録を保存する</button>
+        <p class="hint">※データはこの端末のブラウザ内に保存されます（他の人には見えません）。</p>
+      </form>
+    </section>
+
+    <!-- まとめ -->
+    <section class="card">
+      <h2>
+        <span>まとめ（自動計算）</span>
+        <span id="recordCount" style="font-size: 0.85rem; color: #64748b;">記録 0日</span>
+      </h2>
+      <div id="summaryGrid" class="summary-grid"></div>
+    </section>
+
+    <!-- グラフ -->
+    <section class="card">
+      <h2>変化グラフ</h2>
+      <div class="chart-controls">
+        <select id="chartMetric">
+          <option value="weight">体重 (kg)</option>
+          <option value="fat">体脂肪率 (%)</option>
+          <option value="muscle">筋肉量 (kg)</option>
+          <option value="bmi">BMI</option>
+          <option value="bone">推定骨量 (kg)</option>
+          <option value="sleep">睡眠時間 (h)</option>
+        </select>
+      </div>
+      <canvas id="trendChart" height="200"></canvas>
+    </section>
+
+    <!-- 記録一覧 -->
+    <section class="card">
+      <h2>
+        <span>記録一覧</span>
+        <button type="button" id="exportCsv" class="btn-small">CSV出力</button>
+      </h2>
+      <div id="recordList" class="record-list"></div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "badminton_body_tracker_v1";
+    const METRICS = [
+      { key: "weight", label: "体重", unit: "kg" },
+      { key: "bmi", label: "BMI", unit: "" },
+      { key: "muscle", label: "筋肉量", unit: "kg" },
+      { key: "bone", label: "推定骨量", unit: "kg" },
+      { key: "fat", label: "体脂肪率", unit: "%" },
+      { key: "sleep", label: "睡眠時間", unit: "h" }
+    ];
+
+    let records = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    let chartInstance = null;
+
+    // 今日の日付を初期セット
+    const dateInput = document.getElementById("date");
+    dateInput.value = new Date().toISOString().split("T")[0];
+
+    function saveRecords() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    }
+
+    function parseNum(id) {
+      const v = document.getElementById(id).value;
+      return v === "" ? null : parseFloat(v);
+    }
+
+    document.getElementById("recordForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const entry = {
+        id: Date.now(),
+        date: document.getElementById("date").value,
+        weight: parseNum("weight"),
+        bmi: parseNum("bmi"),
+        muscle: parseNum("muscle"),
+        bone: parseNum("bone"),
+        fat: parseNum("fat"),
+        sleep: parseNum("sleep"),
+        menu: document.getElementById("menu").value.trim(),
+        note: document.getElementById("note").value.trim()
+      };
+
+      records.push(entry);
+      records.sort((a, b) => a.date.localeCompare(b.date));
+      saveRecords();
+      renderAll();
+
+      // 入力欄リセット（日付は残す）
+      ["weight", "bmi", "muscle", "bone", "fat", "sleep", "menu", "note"].forEach((id) => {
+        document.getElementById(id).value = "";
+      });
+      alert("記録を保存しました！");
+    });
+
+    function deleteRecord(id) {
+      if (!confirm("この記録を削除しますか？")) return;
+      records = records.filter((r) => r.id !== id);
+      saveRecords();
+      renderAll();
+    }
+
+    function renderSummary() {
+      document.getElementById("recordCount").textContent = `記録 ${records.length}件`;
+      const grid = document.getElementById("summaryGrid");
+      grid.innerHTML = "";
+
+      METRICS.forEach((m) => {
+        const vals = records.map((r) => r[m.key]).filter((v) => v !== null && !isNaN(v));
+        const box = document.createElement("div");
+        box.className = "stat-box";
+
+        if (vals.length === 0) {
+          box.innerHTML = `
+            <div class="stat-title">${m.label}</div>
+            <div class="stat-main">-</div>
+            <div class="stat-sub">データなし</div>
+          `;
+        } else {
+          const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
+          const max = Math.max(...vals);
+          const min = Math.min(...vals);
+          box.innerHTML = `
+            <div class="stat-title">${m.label}</div>
+            <div class="stat-main">平均 ${avg.toFixed(1)}${m.unit}</div>
+            <div class="stat-sub">最大 ${max.toFixed(1)} / 最小 ${min.toFixed(1)}</div>
+          `;
+        }
+        grid.appendChild(box);
+      });
+    }
+
+    function renderChart() {
+      const selectedKey = document.getElementById("chartMetric").value;
+      const metric = METRICS.find((m) => m.key === selectedKey);
+      const filtered = records.filter((r) => r[selectedKey] !== null && !isNaN(r[selectedKey]));
+
+      const ctx = document.getElementById("trendChart").getContext("2d");
+      if (chartInstance) chartInstance.destroy();
+
+      chartInstance = new Chart(ctx, {
+        type: "line",
+        data: {
+          labels: filtered.map((r) => r.date.slice(5)),
+          datasets: [{
+            label: `${metric.label}${metric.unit ? ` (${metric.unit})` : ""}`,
+            data: filtered.map((r) => r[selectedKey]),
+            borderColor: "#2563eb",
+            backgroundColor: "rgba(37, 99, 235, 0.15)",
+            tension: 0.25,
+            fill: true,
+            pointRadius: 4
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: { display: true }
+          },
+          scales: {
+            y: { beginAtZero: false }
+          }
+        }
+      });
+    }
+
+    function renderList() {
+      const list = document.getElementById("recordList");
+      if (records.length === 0) {
+        list.innerHTML = `<div class="empty">まだ記録がありません。上のフォームから追加してください。</div>`;
+        return;
+      }
+
+      list.innerHTML = "";
+      [...records].reverse().forEach((r) => {
+        const item = document.createElement("div");
+        item.className = "record-item";
+        const metricsHtml = METRICS
+          .filter((m) => r[m.key] !== null && !isNaN(r[m.key]))
+          .map((m) => `<span><strong>${m.label}:</strong> ${r[m.key]}${m.unit}</span>`)
+          .join("");
+
+        item.innerHTML = `
+          <div class="record-header">
+            <span class="record-date">${r.date}</span>
+            <button type="button" class="btn-small btn-danger" onclick="deleteRecord(${r.id})">削除</button>
+          </div>
+          <div class="record-metrics">${metricsHtml || "<span>数値なし</span>"}</div>
+          ${r.menu ? `<div class="record-text"><strong>メニュー:</strong> ${escapeHtml(r.menu)}</div>` : ""}
+          ${r.note ? `<div class="record-text"><strong>メモ:</strong> ${escapeHtml(r.note)}</div>` : ""}
+        `;
+        list.appendChild(item);
+      });
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, (s) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[s]));
+    }
+
+    document.getElementById("chartMetric").addEventListener("change", renderChart);
+
+    document.getElementById("exportCsv").addEventListener("click", () => {
+      if (records.length === 0) {
+        alert("書き出すデータがありません。");
+        return;
+      }
+      const header = ["日付", "体重(kg)", "BMI", "筋肉量(kg)", "推定骨量(kg)", "体脂肪率(%)", "練習メニュー", "体調・メモ", "睡眠時間(h)"];
+      const rows = records.map((r) => [
+        r.date,
+        r.weight ?? "",
+        r.bmi ?? "",
+        r.muscle ?? "",
+        r.bone ?? "",
+        r.fat ?? "",
+        `"${(r.menu || "").replace(/"/g, '""')}"`,
+        `"${(r.note || "").replace(/"/g, '""')}"`,
+        r.sleep ?? ""
+      ]);
+      const csv = "\uFEFF" + [header.join(","), ...rows.map((row) => row.join(","))].join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "badminton_records.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    function renderAll() {
+      renderSummary();
+      renderChart();
+      renderList();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
