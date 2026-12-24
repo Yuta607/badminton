@@ -1,0 +1,669 @@
+/* =========================================================
+   バドミントン部 体組成・練習記録 — 分析・カレンダー用スタイル
+   (index.html から別ファイルとして読み込み)
+   ========================================================= */
+
+.an-hidden {
+  display: none !important;
+}
+
+.an-root {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.an-card {
+  background: var(--card, #ffffff);
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.an-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.an-card-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--primary-dark, #1d4ed8);
+  margin: 0;
+}
+
+.an-card-sub {
+  font-size: 0.78rem;
+  color: var(--muted, #64748b);
+  font-weight: 600;
+}
+
+/* 期間切り替え（7日 / 30日 / 全期間） */
+.an-period-bar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  background: #f1f5f9;
+  padding: 4px;
+  border-radius: 10px;
+}
+
+.an-period-btn {
+  border: none;
+  background: transparent;
+  color: #475569;
+  font-size: 0.85rem;
+  font-weight: 700;
+  padding: 8px 6px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.an-period-btn.active {
+  background: var(--primary, #2563eb);
+  color: #ffffff;
+  box-shadow: 0 1px 3px rgba(37, 99, 235, 0.3);
+}
+
+.an-range-info {
+  margin-top: 8px;
+  font-size: 0.76rem;
+  color: var(--muted, #64748b);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.an-empty-inline {
+  background: #f8fafc;
+  border: 1px dashed #cbd5e1;
+  border-radius: 8px;
+  padding: 12px;
+  font-size: 0.82rem;
+  color: #475569;
+  text-align: center;
+  margin-top: 8px;
+}
+
+.an-link-btn {
+  border: none;
+  background: #dbeafe;
+  color: #1d4ed8;
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  margin-top: 6px;
+}
+
+/* まとめグリッド */
+.an-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.an-stat-box {
+  background: #f8fafc;
+  border: 1px solid var(--border-light, #e2e8f0);
+  border-radius: 8px;
+  padding: 10px;
+}
+
+.an-stat-title {
+  font-size: 0.75rem;
+  color: var(--muted, #64748b);
+  font-weight: 600;
+}
+
+.an-stat-main {
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--text, #0f172a);
+  margin: 4px 0 3px;
+}
+
+.an-stat-sub {
+  font-size: 0.71rem;
+  color: var(--muted, #64748b);
+  line-height: 1.35;
+}
+
+.an-stat-diff {
+  display: inline-block;
+  margin-top: 4px;
+  font-size: 0.71rem;
+  font-weight: 600;
+  color: #334155;
+  background: #e2e8f0;
+  padding: 1px 6px;
+  border-radius: 999px;
+}
+
+/* グラフ操作・トグル */
+.an-controls-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.an-select {
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border, #cbd5e1);
+  font-size: 0.85rem;
+  background: #ffffff;
+  color: var(--text, #0f172a);
+}
+
+.an-toggle-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border, #cbd5e1);
+  background: #f8fafc;
+  color: #475569;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.15s ease;
+}
+
+.an-toggle-chip input {
+  display: none;
+}
+
+.an-toggle-chip.active-ma {
+  background: #fff7ed;
+  border-color: #f59e0b;
+  color: #b45309;
+}
+
+.an-toggle-chip.active-ev {
+  background: #eff6ff;
+  border-color: #3b82f6;
+  color: #1d4ed8;
+}
+
+.an-dot-inline {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.an-chart-wrap {
+  position: relative;
+  width: 100%;
+  height: 235px;
+}
+
+.an-chart-wrap-sm {
+  position: relative;
+  width: 100%;
+  height: 170px;
+}
+
+.an-chart-note {
+  font-size: 0.72rem;
+  color: var(--muted, #64748b);
+  margin-top: 8px;
+  line-height: 1.45;
+}
+
+/* 比較モード */
+.an-preset-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.an-preset-btn {
+  border: 1px solid var(--border, #cbd5e1);
+  background: #f8fafc;
+  color: #334155;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.an-preset-btn.active {
+  background: #e0e7ff;
+  border-color: #6366f1;
+  color: #312e81;
+}
+
+.an-compare-selects {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.an-compare-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.an-compare-field label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--muted, #64748b);
+}
+
+.an-mode-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  background: #f1f5f9;
+  padding: 3px;
+  border-radius: 8px;
+  margin-bottom: 10px;
+}
+
+.an-mode-btn {
+  border: none;
+  background: transparent;
+  color: #475569;
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 6px 4px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.an-mode-btn.active {
+  background: #ffffff;
+  color: var(--primary-dark, #1d4ed8);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+.an-compare-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* 大会・練習メモ追加（折りたたみ） */
+.an-details {
+  margin-top: 12px;
+  border: 1px solid var(--border-light, #e2e8f0);
+  border-radius: 8px;
+  background: #f8fafc;
+}
+
+.an-details summary {
+  padding: 9px 12px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #334155;
+  cursor: pointer;
+  list-style: none;
+}
+
+.an-details summary::-webkit-details-marker {
+  display: none;
+}
+
+.an-details[open] summary {
+  border-bottom: 1px solid var(--border-light, #e2e8f0);
+}
+
+.an-details-body {
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.an-event-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.an-input {
+  width: 100%;
+  padding: 8px 9px;
+  border: 1px solid var(--border, #cbd5e1);
+  border-radius: 7px;
+  font-size: 0.85rem;
+  background: #ffffff;
+  color: var(--text, #0f172a);
+}
+
+.an-btn {
+  border: none;
+  border-radius: 7px;
+  padding: 8px 12px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  background: var(--primary, #2563eb);
+  color: #ffffff;
+}
+
+.an-btn-light {
+  background: #e2e8f0;
+  color: #334155;
+}
+
+.an-btn-danger {
+  background: #ef4444;
+  color: #ffffff;
+}
+
+.an-event-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.an-event-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  background: #ffffff;
+  border: 1px solid var(--border-light, #e2e8f0);
+  border-radius: 6px;
+  font-size: 0.76rem;
+}
+
+.an-event-item-text {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.an-badge {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 999px;
+  color: #ffffff;
+}
+
+/* カレンダー */
+.an-cal-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.an-cal-month-label {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text, #0f172a);
+}
+
+.an-cal-nav-btns {
+  display: flex;
+  gap: 6px;
+}
+
+.an-cal-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.an-cal-stat {
+  background: #f8fafc;
+  border: 1px solid var(--border-light, #e2e8f0);
+  border-radius: 8px;
+  padding: 6px 4px;
+  text-align: center;
+}
+
+.an-cal-stat-num {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text, #0f172a);
+}
+
+.an-cal-stat-lbl {
+  font-size: 0.66rem;
+  color: var(--muted, #64748b);
+  font-weight: 600;
+}
+
+.an-cal-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  margin-bottom: 4px;
+  text-align: center;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #64748b;
+}
+
+.an-cal-weekdays .sun { color: #dc2626; }
+.an-cal-weekdays .sat { color: #2563eb; }
+
+.an-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+.an-cal-cell {
+  position: relative;
+  aspect-ratio: 1 / 1.05;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  padding: 4px 2px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  color: #0f172a;
+  font-size: 0.78rem;
+  font-weight: 600;
+  transition: transform 0.1s ease, border-color 0.15s ease;
+}
+
+.an-cal-cell:active {
+  transform: scale(0.95);
+}
+
+.an-cal-cell.other-month {
+  opacity: 0.25;
+  pointer-events: none;
+  background: transparent;
+  border-color: transparent;
+}
+
+.an-cal-cell.sun .an-cal-daynum { color: #dc2626; }
+.an-cal-cell.sat .an-cal-daynum { color: #2563eb; }
+
+.an-cal-cell.status-match {
+  background: #fef3c7;
+  border-color: #f59e0b;
+}
+
+.an-cal-cell.status-practice {
+  background: #dbeafe;
+  border-color: #93c5fd;
+}
+
+.an-cal-cell.status-rest {
+  background: #dcfce7;
+  border-color: #86efac;
+}
+
+.an-cal-cell.status-logonly {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+}
+
+.an-cal-cell.is-today {
+  box-shadow: inset 0 0 0 2px #2563eb;
+}
+
+.an-cal-cell.is-selected {
+  outline: 2px solid #0f172a;
+  outline-offset: 1px;
+  z-index: 2;
+}
+
+.an-cal-daynum {
+  line-height: 1.1;
+}
+
+.an-cal-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 8px;
+}
+
+.an-cal-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.an-cal-ev-mark {
+  position: absolute;
+  top: 2px;
+  right: 3px;
+  font-size: 0.62rem;
+  line-height: 1;
+}
+
+.an-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  margin-top: 10px;
+  font-size: 0.71rem;
+  color: #475569;
+}
+
+.an-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.an-legend-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  display: inline-block;
+}
+
+/* カレンダー選択日の詳細パネル */
+.an-day-detail {
+  margin-top: 12px;
+  border-top: 1px solid var(--border-light, #e2e8f0);
+  padding-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.an-day-detail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.an-day-detail-title {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text, #0f172a);
+}
+
+.an-day-entry {
+  background: #f8fafc;
+  border: 1px solid var(--border-light, #e2e8f0);
+  border-radius: 8px;
+  padding: 10px;
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+.an-day-entry-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 5px;
+  flex-wrap: wrap;
+}
+
+.an-day-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.an-tag {
+  font-size: 0.69rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  color: #334155;
+}
+
+.an-tag-menu { background: #e0e7ff; color: #3730a3; }
+.an-tag-sore { background: #ffedd5; color: #c2410c; }
+.an-tag-ok { background: #dcfce7; color: #166534; }
+.an-tag-timing { background: #dbeafe; color: #1e40af; }
+
+.an-day-event-box {
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-radius: 8px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.an-day-event-box-title {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #92400e;
+}
+
+.an-day-event-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
