@@ -9,12 +9,16 @@
     :root {
       --primary: #2563eb;
       --primary-dark: #1d4ed8;
+      --primary-soft: #eff6ff;
       --bg: #f1f5f9;
       --card: #ffffff;
       --text: #0f172a;
       --muted: #64748b;
-      --border: #e2e8f0;
+      --border: #cbd5e1;
+      --border-light: #e2e8f0;
       --danger: #ef4444;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
     }
 
     * {
@@ -27,7 +31,7 @@
     body {
       background: var(--bg);
       color: var(--text);
-      padding-bottom: 40px;
+      padding-bottom: 64px;
     }
 
     header {
@@ -37,17 +41,17 @@
       text-align: center;
       position: sticky;
       top: 0;
-      z-index: 10;
+      z-index: 20;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
     }
 
     header h1 {
-      font-size: 1.2rem;
+      font-size: 1.15rem;
       font-weight: 700;
     }
 
     header p {
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       opacity: 0.9;
       margin-top: 2px;
     }
@@ -55,7 +59,7 @@
     .container {
       max-width: 720px;
       margin: 0 auto;
-      padding: 16px;
+      padding: 14px;
       display: flex;
       flex-direction: column;
       gap: 16px;
@@ -66,6 +70,12 @@
       border-radius: 12px;
       padding: 16px;
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+      border: 2px solid transparent;
+      transition: border-color 0.2s ease;
+    }
+
+    .card.editing {
+      border-color: var(--primary);
     }
 
     .card h2 {
@@ -75,6 +85,37 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
+    }
+
+    .banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .banner.show {
+      display: flex;
+    }
+
+    .banner-edit {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border: 1px solid #bfdbfe;
+    }
+
+    .banner-dup {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid #fcd34d;
+      margin-top: 6px;
+      margin-bottom: 0;
     }
 
     .grid-2 {
@@ -86,14 +127,15 @@
     .field {
       display: flex;
       flex-direction: column;
-      gap: 4px;
-      margin-bottom: 10px;
+      gap: 5px;
+      margin-bottom: 12px;
     }
 
-    .field label {
+    .field label,
+    .section-label {
       font-size: 0.8rem;
-      font-weight: 600;
-      color: var(--muted);
+      font-weight: 700;
+      color: #475569;
     }
 
     .field input,
@@ -105,11 +147,184 @@
       border-radius: 8px;
       font-size: 0.95rem;
       background: #fff;
+      color: var(--text);
+    }
+
+    .field input:focus,
+    .field textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
     }
 
     .field textarea {
       resize: vertical;
       min-height: 60px;
+    }
+
+    /* BMI自動計算トグル */
+    .toggle-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #f8fafc;
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+
+    .toggle-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .toggle-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #475569;
+    }
+
+    .status-badge.on {
+      background: #dbeafe;
+      color: var(--primary-dark);
+    }
+
+    .toggle-hint {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 48px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #cbd5e1;
+      transition: 0.2s;
+      border-radius: 999px;
+    }
+
+    .slider::before {
+      position: absolute;
+      content: "";
+      height: 20px;
+      width: 20px;
+      left: 3px;
+      bottom: 3px;
+      background-color: #fff;
+      transition: 0.2s;
+      border-radius: 50%;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+    }
+
+    .switch input:checked + .slider {
+      background-color: var(--primary);
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translateX(22px);
+    }
+
+    /* 選択チップ */
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip-btn {
+      padding: 7px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: #334155;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .chip-btn.sore.active {
+      background: #ea580c;
+      border-color: #ea580c;
+      color: #fff;
+    }
+
+    .chip-btn.sore-none.active {
+      background: #16a34a;
+      border-color: #16a34a;
+      color: #fff;
+    }
+
+    /* 疲労度ボタン */
+    .fatigue-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .fatigue-btn {
+      padding: 9px 0;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: #334155;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .fatigue-btn.active[data-level="1"] { background: #16a34a; border-color: #16a34a; color: #fff; }
+    .fatigue-btn.active[data-level="2"] { background: #65a30d; border-color: #65a30d; color: #fff; }
+    .fatigue-btn.active[data-level="3"] { background: #ca8a04; border-color: #ca8a04; color: #fff; }
+    .fatigue-btn.active[data-level="4"] { background: #ea580c; border-color: #ea580c; color: #fff; }
+    .fatigue-btn.active[data-level="5"] { background: #dc2626; border-color: #dc2626; color: #fff; }
+
+    .fatigue-desc {
+      font-size: 0.75rem;
+      color: var(--muted);
+      min-height: 1.1em;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 4px;
     }
 
     .btn {
@@ -119,7 +334,7 @@
       border-radius: 8px;
       background: var(--primary);
       color: #fff;
-      font-size: 1rem;
+      font-size: 0.98rem;
       font-weight: 700;
       cursor: pointer;
     }
@@ -128,16 +343,39 @@
       background: var(--primary-dark);
     }
 
+    .btn-sub {
+      background: #e2e8f0;
+      color: var(--text);
+      width: auto;
+      padding: 12px 16px;
+      white-space: nowrap;
+      display: none;
+    }
+
+    .btn-sub.show {
+      display: block;
+    }
+
     .btn-small {
       width: auto;
-      padding: 6px 12px;
-      font-size: 0.8rem;
+      padding: 6px 11px;
+      font-size: 0.78rem;
       font-weight: 600;
       border-radius: 6px;
       background: #e2e8f0;
       color: var(--text);
       border: none;
       cursor: pointer;
+    }
+
+    .btn-edit {
+      background: #dbeafe;
+      color: var(--primary-dark);
+    }
+
+    .btn-warn {
+      background: #f59e0b;
+      color: #fff;
     }
 
     .btn-danger {
@@ -153,7 +391,7 @@
 
     .stat-box {
       background: #f8fafc;
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-light);
       border-radius: 8px;
       padding: 10px;
     }
@@ -165,7 +403,7 @@
     }
 
     .stat-box .stat-main {
-      font-size: 1.15rem;
+      font-size: 1.1rem;
       font-weight: 700;
       margin: 4px 0;
     }
@@ -183,10 +421,11 @@
     }
 
     .chart-controls select {
-      padding: 6px 10px;
+      padding: 7px 10px;
       border-radius: 6px;
       border: 1px solid var(--border);
       font-size: 0.85rem;
+      background: #fff;
     }
 
     .record-list {
@@ -196,8 +435,8 @@
     }
 
     .record-item {
-      border: 1px solid var(--border);
-      border-radius: 8px;
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
       padding: 12px;
       background: #fafafa;
     }
@@ -206,12 +445,60 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 6px;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .record-date-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
     }
 
     .record-date {
       font-weight: 700;
       font-size: 0.95rem;
+    }
+
+    .record-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #334155;
+    }
+
+    .tag-timing {
+      background: #dbeafe;
+      color: #1e40af;
+    }
+
+    .tag-menu {
+      background: #e0e7ff;
+      color: #3730a3;
+    }
+
+    .tag-sore {
+      background: #ffedd5;
+      color: #c2410c;
+    }
+
+    .tag-ok {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .tag-fatigue {
+      color: #fff;
     }
 
     .record-metrics {
@@ -222,11 +509,19 @@
       margin-bottom: 6px;
     }
 
+    .record-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-bottom: 6px;
+    }
+
     .record-text {
       font-size: 0.82rem;
       color: #334155;
-      line-height: 1.4;
+      line-height: 1.45;
       white-space: pre-wrap;
+      margin-top: 2px;
     }
 
     .empty {
@@ -237,9 +532,34 @@
     }
 
     .hint {
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       color: var(--muted);
-      margin-top: 6px;
+      margin-top: 8px;
+      line-height: 1.4;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%) translateY(80px);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 50;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
     }
   </style>
 </head>
@@ -251,53 +571,116 @@
 
   <main class="container">
     <!-- 入力フォーム -->
-    <section class="card">
-      <h2>今日の記録を追加</h2>
+    <section class="card" id="formCard">
+      <h2>
+        <span id="formTitle">今日の記録を追加</span>
+      </h2>
+
+      <!-- 編集中バナー -->
+      <div class="banner banner-edit" id="editBanner">
+        <span id="editBannerText">記録を編集中です</span>
+        <button type="button" class="btn-small" id="cancelEditBtn">キャンセル</button>
+      </div>
+
       <form id="recordForm">
+        <!-- 日付 -->
         <div class="field">
           <label for="date">日付</label>
           <input type="date" id="date" required />
+          <div class="banner banner-dup" id="duplicateNotice">
+            <span id="duplicateNoticeText">この日付の記録がすでにあります</span>
+            <button type="button" class="btn-small btn-warn" id="loadDuplicateBtn">読み込んで編集</button>
+          </div>
         </div>
 
+        <!-- 測定タイミング -->
+        <div class="field">
+          <span class="section-label">測定タイミング（任意）</span>
+          <div class="chip-group" id="timingChips"></div>
+        </div>
+
+        <!-- BMI自動計算 ON/OFF -->
+        <div class="toggle-bar">
+          <div class="toggle-info">
+            <div class="toggle-title">
+              BMIの自動計算
+              <span class="status-badge" id="autoBmiBadge">ON</span>
+            </div>
+            <div class="toggle-hint" id="autoBmiHint">体重・身長から自動で計算します（手動で上書きも可）</div>
+          </div>
+          <label class="switch" aria-label="BMI自動計算のオンオフ">
+            <input type="checkbox" id="autoBmiToggle" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <!-- 数値入力 -->
         <div class="grid-2">
           <div class="field">
+            <label for="height">身長 (cm)</label>
+            <input type="number" id="height" step="0.1" inputmode="decimal" placeholder="160.0" />
+          </div>
+          <div class="field">
             <label for="weight">体重 (kg)</label>
-            <input type="number" id="weight" step="0.1" placeholder="55.0" />
+            <input type="number" id="weight" step="0.1" inputmode="decimal" placeholder="55.0" />
           </div>
           <div class="field">
             <label for="bmi">BMI</label>
-            <input type="number" id="bmi" step="0.1" placeholder="19.5" />
+            <input type="number" id="bmi" step="0.1" inputmode="decimal" placeholder="19.5" />
           </div>
           <div class="field">
             <label for="muscle">筋肉量 (kg)</label>
-            <input type="number" id="muscle" step="0.1" placeholder="43.2" />
+            <input type="number" id="muscle" step="0.1" inputmode="decimal" placeholder="43.2" />
           </div>
           <div class="field">
             <label for="bone">推定骨量 (kg)</label>
-            <input type="number" id="bone" step="0.1" placeholder="2.5" />
+            <input type="number" id="bone" step="0.1" inputmode="decimal" placeholder="2.5" />
           </div>
           <div class="field">
             <label for="fat">体脂肪率 (%)</label>
-            <input type="number" id="fat" step="0.1" placeholder="14.0" />
-          </div>
-          <div class="field">
-            <label for="sleep">睡眠時間 (h)</label>
-            <input type="number" id="sleep" step="0.1" placeholder="7.5" />
+            <input type="number" id="fat" step="0.1" inputmode="decimal" placeholder="14.0" />
           </div>
         </div>
 
         <div class="field">
-          <label for="menu">練習メニュー</label>
-          <textarea id="menu" placeholder="例：基礎打ち30分、フットワーク、ノック、ゲーム"></textarea>
+          <label for="sleep">睡眠時間 (h)</label>
+          <input type="number" id="sleep" step="0.1" inputmode="decimal" placeholder="7.5" />
+        </div>
+
+        <!-- 疲労度 -->
+        <div class="field">
+          <span class="section-label">疲労度（1:元気 〜 5:かなり疲れ）</span>
+          <div class="fatigue-row" id="fatigueButtons"></div>
+          <div class="fatigue-desc" id="fatigueLabel">未選択（もう一度タップすると解除できます）</div>
+        </div>
+
+        <!-- 体の張り・違和感 -->
+        <div class="field">
+          <span class="section-label">体の張り・違和感（複数選択可）</span>
+          <div class="chip-group" id="sorenessChips"></div>
+        </div>
+
+        <!-- 練習メニューワンタップ選択 -->
+        <div class="field">
+          <span class="section-label">練習メニュー（タップで選択）</span>
+          <div class="chip-group" id="menuChips"></div>
+        </div>
+
+        <div class="field">
+          <label for="menu">メニュー補足（時間や内容など・自由入力）</label>
+          <textarea id="menu" placeholder="例：基礎打ち30分、半面シングルス5ゲームなど"></textarea>
         </div>
 
         <div class="field">
           <label for="note">体調・メモ</label>
-          <textarea id="note" placeholder="例：動きが軽かった。右ふくらはぎが少し張り気味。"></textarea>
+          <textarea id="note" placeholder="例：今日は動きが軽かった。明日も早めによく寝る。"></textarea>
         </div>
 
-        <button type="submit" class="btn">記録を保存する</button>
-        <p class="hint">※データはこの端末のブラウザ内に保存されます（他の人には見えません）。</p>
+        <div class="btn-row">
+          <button type="submit" class="btn" id="submitBtn">記録を保存する</button>
+          <button type="button" class="btn btn-sub" id="cancelEditBtnBottom">やめる</button>
+        </div>
+        <p class="hint">※データと設定（身長・自動計算ON/OFF）はこの端末のブラウザ内に保存されます（他の人には見えません）。</p>
       </form>
     </section>
 
@@ -305,7 +688,7 @@
     <section class="card">
       <h2>
         <span>まとめ（自動計算）</span>
-        <span id="recordCount" style="font-size: 0.85rem; color: #64748b;">記録 0日</span>
+        <span id="recordCount" style="font-size: 0.82rem; color: #64748b; font-weight: 600;">記録 0日</span>
       </h2>
       <div id="summaryGrid" class="summary-grid"></div>
     </section>
@@ -320,7 +703,9 @@
           <option value="muscle">筋肉量 (kg)</option>
           <option value="bmi">BMI</option>
           <option value="bone">推定骨量 (kg)</option>
+          <option value="height">身長 (cm)</option>
           <option value="sleep">睡眠時間 (h)</option>
+          <option value="fatigue">疲労度 (1〜5)</option>
         </select>
       </div>
       <canvas id="trendChart" height="200"></canvas>
@@ -336,74 +721,439 @@
     </section>
   </main>
 
+  <div class="toast" id="toast"></div>
+
   <script>
+    // 既存データと互換性を保つため同じキーを使用
     const STORAGE_KEY = "badminton_body_tracker_v1";
+    const SETTINGS_KEY = "badminton_body_tracker_settings_v1";
+
+    const TIMING_OPTIONS = ["朝", "練習前", "練習後", "夜（風呂前）", "夜（風呂後）"];
+    const MENU_OPTIONS = [
+      "基礎打ち",
+      "フットワーク",
+      "ノック",
+      "パターン練習",
+      "ゲーム練習",
+      "体幹・筋トレ",
+      "ランニング",
+      "ストレッチ",
+      "試合",
+      "休養"
+    ];
+    const NONE_SORENESS = "特になし";
+    const SORENESS_OPTIONS = [
+      "特になし",
+      "首・肩",
+      "肘",
+      "手首",
+      "背中・腰",
+      "股関節",
+      "太もも",
+      "膝",
+      "ふくらはぎ",
+      "足首・足裏"
+    ];
+    const FATIGUE_META = {
+      1: { text: "1：元気・よく動ける", color: "#16a34a" },
+      2: { text: "2：少し疲れあり", color: "#65a30d" },
+      3: { text: "3：ふつう", color: "#ca8a04" },
+      4: { text: "4：かなり疲れあり", color: "#ea580c" },
+      5: { text: "5：強い疲れ（しっかり休もう）", color: "#dc2626" }
+    };
+
     const METRICS = [
       { key: "weight", label: "体重", unit: "kg" },
       { key: "bmi", label: "BMI", unit: "" },
       { key: "muscle", label: "筋肉量", unit: "kg" },
       { key: "bone", label: "推定骨量", unit: "kg" },
       { key: "fat", label: "体脂肪率", unit: "%" },
-      { key: "sleep", label: "睡眠時間", unit: "h" }
+      { key: "height", label: "身長", unit: "cm" },
+      { key: "sleep", label: "睡眠時間", unit: "h" },
+      { key: "fatigue", label: "疲労度", unit: "" }
     ];
 
-    let records = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-    let chartInstance = null;
+    function loadJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
 
-    // 今日の日付を初期セット
+    function getTodayLocal() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    let records = loadJson(STORAGE_KEY, []);
+    let settings = Object.assign({ autoBmi: true, lastHeight: "" }, loadJson(SETTINGS_KEY, {}));
+    let chartInstance = null;
+    let editingId = null;
+
+    let selectedTiming = "";
+    let selectedFatigue = null;
+    let selectedMenus = new Set();
+    let selectedSoreness = new Set();
+
     const dateInput = document.getElementById("date");
-    dateInput.value = new Date().toISOString().split("T")[0];
+    const heightInput = document.getElementById("height");
+    const weightInput = document.getElementById("weight");
+    const bmiInput = document.getElementById("bmi");
+    const autoBmiToggle = document.getElementById("autoBmiToggle");
+    const autoBmiBadge = document.getElementById("autoBmiBadge");
+    const autoBmiHint = document.getElementById("autoBmiHint");
+
+    dateInput.value = getTodayLocal();
+    autoBmiToggle.checked = Boolean(settings.autoBmi);
+    if (settings.lastHeight !== "" && settings.lastHeight !== null) {
+      heightInput.value = settings.lastHeight;
+    }
 
     function saveRecords() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
     }
 
+    function saveSettings() {
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+    }
+
+    let toastTimer = null;
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 2200);
+    }
+
+    function updateAutoBmiUI() {
+      const on = Boolean(settings.autoBmi);
+      autoBmiToggle.checked = on;
+      autoBmiBadge.textContent = on ? "ON" : "OFF";
+      autoBmiBadge.classList.toggle("on", on);
+      autoBmiHint.textContent = on
+        ? "体重・身長から自動で計算します（手動で上書きも可）"
+        : "自動計算はオフです（体組成計の数字などを手入力してください）";
+    }
+
+    function calcBmiIfEnabled() {
+      if (!settings.autoBmi) return;
+      const w = parseFloat(weightInput.value);
+      const h = parseFloat(heightInput.value);
+      if (!isNaN(w) && w > 0 && !isNaN(h) && h > 0) {
+        const val = w / Math.pow(h / 100, 2);
+        bmiInput.value = val.toFixed(1);
+      }
+    }
+
+    autoBmiToggle.addEventListener("change", () => {
+      settings.autoBmi = autoBmiToggle.checked;
+      saveSettings();
+      updateAutoBmiUI();
+      if (settings.autoBmi) {
+        calcBmiIfEnabled();
+        showToast("BMIの自動計算をONにしました");
+      } else {
+        showToast("BMIの自動計算をOFFにしました");
+      }
+    });
+
+    weightInput.addEventListener("input", calcBmiIfEnabled);
+    heightInput.addEventListener("input", calcBmiIfEnabled);
+
+    function renderInteractiveSelections() {
+      // 測定タイミング
+      const timingWrap = document.getElementById("timingChips");
+      timingWrap.innerHTML = "";
+      TIMING_OPTIONS.forEach((opt) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip-btn" + (selectedTiming === opt ? " active" : "");
+        btn.textContent = opt;
+        btn.addEventListener("click", () => {
+          selectedTiming = selectedTiming === opt ? "" : opt;
+          renderInteractiveSelections();
+        });
+        timingWrap.appendChild(btn);
+      });
+
+      // 疲労度
+      const fatigueWrap = document.getElementById("fatigueButtons");
+      fatigueWrap.innerHTML = "";
+      for (let i = 1; i <= 5; i++) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.dataset.level = String(i);
+        btn.className = "fatigue-btn" + (selectedFatigue === i ? " active" : "");
+        btn.textContent = String(i);
+        btn.addEventListener("click", () => {
+          selectedFatigue = selectedFatigue === i ? null : i;
+          renderInteractiveSelections();
+        });
+        fatigueWrap.appendChild(btn);
+      }
+      document.getElementById("fatigueLabel").textContent = selectedFatigue
+        ? FATIGUE_META[selectedFatigue].text
+        : "未選択（もう一度タップすると解除できます）";
+
+      // 体の張り・違和感
+      const soreWrap = document.getElementById("sorenessChips");
+      soreWrap.innerHTML = "";
+      SORENESS_OPTIONS.forEach((opt) => {
+        const isNone = opt === NONE_SORENESS;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className =
+          "chip-btn " +
+          (isNone ? "sore-none" : "sore") +
+          (selectedSoreness.has(opt) ? " active" : "");
+        btn.textContent = opt;
+        btn.addEventListener("click", () => {
+          if (isNone) {
+            if (selectedSoreness.has(NONE_SORENESS)) {
+              selectedSoreness.delete(NONE_SORENESS);
+            } else {
+              selectedSoreness.clear();
+              selectedSoreness.add(NONE_SORENESS);
+            }
+          } else {
+            selectedSoreness.delete(NONE_SORENESS);
+            if (selectedSoreness.has(opt)) {
+              selectedSoreness.delete(opt);
+            } else {
+              selectedSoreness.add(opt);
+            }
+          }
+          renderInteractiveSelections();
+        });
+        soreWrap.appendChild(btn);
+      });
+
+      // 練習メニュー
+      const menuWrap = document.getElementById("menuChips");
+      menuWrap.innerHTML = "";
+      MENU_OPTIONS.forEach((opt) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip-btn" + (selectedMenus.has(opt) ? " active" : "");
+        btn.textContent = opt;
+        btn.addEventListener("click", () => {
+          if (selectedMenus.has(opt)) {
+            selectedMenus.delete(opt);
+          } else {
+            selectedMenus.add(opt);
+          }
+          renderInteractiveSelections();
+        });
+        menuWrap.appendChild(btn);
+      });
+    }
+
+    function updateEditUI(targetDate = "") {
+      const card = document.getElementById("formCard");
+      const title = document.getElementById("formTitle");
+      const banner = document.getElementById("editBanner");
+      const bannerText = document.getElementById("editBannerText");
+      const submitBtn = document.getElementById("submitBtn");
+      const cancelBottom = document.getElementById("cancelEditBtnBottom");
+
+      if (editingId !== null) {
+        card.classList.add("editing");
+        title.textContent = "記録を編集・上書き";
+        banner.classList.add("show");
+        bannerText.textContent = `${targetDate} の記録を編集中`;
+        submitBtn.textContent = "この記録を更新する";
+        cancelBottom.classList.add("show");
+      } else {
+        card.classList.remove("editing");
+        title.textContent = "今日の記録を追加";
+        banner.classList.remove("show");
+        submitBtn.textContent = "記録を保存する";
+        cancelBottom.classList.remove("show");
+      }
+    }
+
+    function checkDuplicateDate() {
+      const notice = document.getElementById("duplicateNotice");
+      if (editingId !== null) {
+        notice.classList.remove("show");
+        return;
+      }
+      const d = dateInput.value;
+      const matches = records.filter((r) => r.date === d);
+      if (matches.length > 0) {
+        document.getElementById("duplicateNoticeText").textContent =
+          `${d} の記録がすでに ${matches.length}件 あります`;
+        notice.classList.add("show");
+      } else {
+        notice.classList.remove("show");
+      }
+    }
+
+    dateInput.addEventListener("change", checkDuplicateDate);
+
+    document.getElementById("loadDuplicateBtn").addEventListener("click", () => {
+      const matches = records
+        .filter((r) => r.date === dateInput.value)
+        .sort((a, b) => Number(a.id) - Number(b.id));
+      if (matches.length > 0) {
+        startEdit(matches[matches.length - 1].id);
+      }
+    });
+
+    function clearFormInputs(keepDate = false, resetToToday = false) {
+      if (resetToToday) {
+        dateInput.value = getTodayLocal();
+      } else if (!keepDate) {
+        dateInput.value = getTodayLocal();
+      }
+      heightInput.value = settings.lastHeight !== "" && settings.lastHeight !== null ? settings.lastHeight : "";
+      ["weight", "bmi", "muscle", "bone", "fat", "sleep", "menu", "note"].forEach((id) => {
+        document.getElementById(id).value = "";
+      });
+      selectedTiming = "";
+      selectedFatigue = null;
+      selectedMenus.clear();
+      selectedSoreness.clear();
+      renderInteractiveSelections();
+    }
+
+    function startEdit(id) {
+      const r = records.find((item) => String(item.id) === String(id));
+      if (!r) return;
+
+      editingId = r.id;
+      dateInput.value = r.date || getTodayLocal();
+      heightInput.value = r.height ?? "";
+      weightInput.value = r.weight ?? "";
+      bmiInput.value = r.bmi ?? "";
+      document.getElementById("muscle").value = r.muscle ?? "";
+      document.getElementById("bone").value = r.bone ?? "";
+      document.getElementById("fat").value = r.fat ?? "";
+      document.getElementById("sleep").value = r.sleep ?? "";
+      document.getElementById("menu").value = r.menu || "";
+      document.getElementById("note").value = r.note || "";
+
+      selectedTiming = r.timing || "";
+      selectedFatigue = r.fatigue ?? null;
+      selectedMenus = new Set(Array.isArray(r.menuTags) ? r.menuTags : []);
+      selectedSoreness = new Set(Array.isArray(r.soreness) ? r.soreness : []);
+
+      renderInteractiveSelections();
+      updateEditUI(r.date);
+      checkDuplicateDate();
+      document.getElementById("formCard").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function cancelEdit() {
+      editingId = null;
+      updateEditUI();
+      clearFormInputs(false, true);
+      checkDuplicateDate();
+    }
+
+    document.getElementById("cancelEditBtn").addEventListener("click", cancelEdit);
+    document.getElementById("cancelEditBtnBottom").addEventListener("click", cancelEdit);
+
     function parseNum(id) {
       const v = document.getElementById(id).value;
-      return v === "" ? null : parseFloat(v);
+      if (v === "") return null;
+      const n = parseFloat(v);
+      return isNaN(n) ? null : n;
+    }
+
+    function sortRecords() {
+      records.sort((a, b) => {
+        const dateCmp = String(a.date || "").localeCompare(String(b.date || ""));
+        if (dateCmp !== 0) return dateCmp;
+        return Number(a.id || 0) - Number(b.id || 0);
+      });
     }
 
     document.getElementById("recordForm").addEventListener("submit", (e) => {
       e.preventDefault();
-      const entry = {
-        id: Date.now(),
-        date: document.getElementById("date").value,
+
+      const entryData = {
+        date: dateInput.value,
+        timing: selectedTiming,
+        height: parseNum("height"),
         weight: parseNum("weight"),
         bmi: parseNum("bmi"),
         muscle: parseNum("muscle"),
         bone: parseNum("bone"),
         fat: parseNum("fat"),
         sleep: parseNum("sleep"),
+        fatigue: selectedFatigue,
+        soreness: Array.from(selectedSoreness),
+        menuTags: Array.from(selectedMenus),
         menu: document.getElementById("menu").value.trim(),
         note: document.getElementById("note").value.trim()
       };
 
-      records.push(entry);
-      records.sort((a, b) => a.date.localeCompare(b.date));
-      saveRecords();
-      renderAll();
-
-      // 入力欄リセット（日付は残す）
-      ["weight", "bmi", "muscle", "bone", "fat", "sleep", "menu", "note"].forEach((id) => {
-        document.getElementById(id).value = "";
-      });
-      alert("記録を保存しました！");
+      if (editingId !== null) {
+        const idx = records.findIndex((r) => String(r.id) === String(editingId));
+        if (idx !== -1) {
+          records[idx] = { ...records[idx], ...entryData };
+          const isLatest = idx === records.length - 1;
+          if (entryData.height !== null && (isLatest || settings.lastHeight === "")) {
+            settings.lastHeight = entryData.height;
+            saveSettings();
+          }
+        }
+        sortRecords();
+        saveRecords();
+        editingId = null;
+        updateEditUI();
+        clearFormInputs(false, true);
+        renderAll();
+        showToast("記録を更新しました");
+      } else {
+        const newEntry = { id: Date.now(), ...entryData };
+        records.push(newEntry);
+        if (entryData.height !== null) {
+          settings.lastHeight = entryData.height;
+          saveSettings();
+        }
+        sortRecords();
+        saveRecords();
+        clearFormInputs(true, false);
+        renderAll();
+        showToast("記録を保存しました");
+      }
     });
 
     function deleteRecord(id) {
       if (!confirm("この記録を削除しますか？")) return;
-      records = records.filter((r) => r.id !== id);
+      records = records.filter((r) => String(r.id) !== String(id));
+      if (editingId !== null && String(editingId) === String(id)) {
+        editingId = null;
+        updateEditUI();
+        clearFormInputs(false, true);
+      }
       saveRecords();
       renderAll();
+      showToast("記録を削除しました");
     }
 
     function renderSummary() {
-      document.getElementById("recordCount").textContent = `記録 ${records.length}件`;
+      const uniqueDays = new Set(records.map((r) => r.date)).size;
+      document.getElementById("recordCount").textContent =
+        records.length === uniqueDays
+          ? `記録 ${uniqueDays}日`
+          : `記録 ${uniqueDays}日（${records.length}件）`;
+
       const grid = document.getElementById("summaryGrid");
       grid.innerHTML = "";
 
       METRICS.forEach((m) => {
-        const vals = records.map((r) => r[m.key]).filter((v) => v !== null && !isNaN(v));
+        const vals = records
+          .map((r) => r[m.key])
+          .filter((v) => v !== null && v !== undefined && !isNaN(v));
         const box = document.createElement("div");
         box.className = "stat-box";
 
@@ -417,10 +1167,12 @@
           const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
           const max = Math.max(...vals);
           const min = Math.min(...vals);
+          const maxText = m.key === "fatigue" ? String(max) : max.toFixed(1);
+          const minText = m.key === "fatigue" ? String(min) : min.toFixed(1);
           box.innerHTML = `
             <div class="stat-title">${m.label}</div>
             <div class="stat-main">平均 ${avg.toFixed(1)}${m.unit}</div>
-            <div class="stat-sub">最大 ${max.toFixed(1)} / 最小 ${min.toFixed(1)}</div>
+            <div class="stat-sub">最大 ${maxText} / 最小 ${minText}</div>
           `;
         }
         grid.appendChild(box);
@@ -430,15 +1182,23 @@
     function renderChart() {
       const selectedKey = document.getElementById("chartMetric").value;
       const metric = METRICS.find((m) => m.key === selectedKey);
-      const filtered = records.filter((r) => r[selectedKey] !== null && !isNaN(r[selectedKey]));
+      const filtered = records.filter(
+        (r) => r[selectedKey] !== null && r[selectedKey] !== undefined && !isNaN(r[selectedKey])
+      );
 
       const ctx = document.getElementById("trendChart").getContext("2d");
       if (chartInstance) chartInstance.destroy();
 
+      const yScale = selectedKey === "fatigue"
+        ? { min: 1, max: 5, ticks: { stepSize: 1 } }
+        : { beginAtZero: false };
+
       chartInstance = new Chart(ctx, {
         type: "line",
         data: {
-          labels: filtered.map((r) => r.date.slice(5)),
+          labels: filtered.map((r) =>
+            r.timing ? `${String(r.date).slice(5)}(${r.timing})` : String(r.date).slice(5)
+          ),
           datasets: [{
             label: `${metric.label}${metric.unit ? ` (${metric.unit})` : ""}`,
             data: filtered.map((r) => r[selectedKey]),
@@ -451,14 +1211,20 @@
         },
         options: {
           responsive: true,
-          plugins: {
-            legend: { display: true }
-          },
-          scales: {
-            y: { beginAtZero: false }
-          }
+          plugins: { legend: { display: true } },
+          scales: { y: yScale }
         }
       });
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "").replace(/[&<>"']/g, (s) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[s]));
     }
 
     function renderList() {
@@ -472,53 +1238,109 @@
       [...records].reverse().forEach((r) => {
         const item = document.createElement("div");
         item.className = "record-item";
+
+        const headerBadges = [];
+        if (r.timing) {
+          headerBadges.push(`<span class="tag tag-timing">${escapeHtml(r.timing)}</span>`);
+        }
+        if (r.fatigue && FATIGUE_META[r.fatigue]) {
+          headerBadges.push(
+            `<span class="tag tag-fatigue" style="background:${FATIGUE_META[r.fatigue].color}">疲労 ${r.fatigue}/5</span>`
+          );
+        }
+
         const metricsHtml = METRICS
-          .filter((m) => r[m.key] !== null && !isNaN(r[m.key]))
+          .filter((m) => m.key !== "fatigue" && r[m.key] !== null && r[m.key] !== undefined && !isNaN(r[m.key]))
           .map((m) => `<span><strong>${m.label}:</strong> ${r[m.key]}${m.unit}</span>`)
+          .join("");
+
+        const menuTags = Array.isArray(r.menuTags) ? r.menuTags : [];
+        const menuTagsHtml = menuTags
+          .map((t) => `<span class="tag tag-menu">${escapeHtml(t)}</span>`)
+          .join("");
+
+        const soreTags = Array.isArray(r.soreness) ? r.soreness : [];
+        const soreTagsHtml = soreTags
+          .map((t) => `<span class="tag ${t === NONE_SORENESS ? "tag-ok" : "tag-sore"}">${escapeHtml(t)}</span>`)
           .join("");
 
         item.innerHTML = `
           <div class="record-header">
-            <span class="record-date">${r.date}</span>
-            <button type="button" class="btn-small btn-danger" onclick="deleteRecord(${r.id})">削除</button>
+            <div class="record-date-wrap">
+              <span class="record-date">${escapeHtml(r.date)}</span>
+              ${headerBadges.join("")}
+            </div>
+            <div class="record-actions">
+              <button type="button" class="btn-small btn-edit js-edit-btn">編集</button>
+              <button type="button" class="btn-small btn-danger js-delete-btn">削除</button>
+            </div>
           </div>
           <div class="record-metrics">${metricsHtml || "<span>数値なし</span>"}</div>
-          ${r.menu ? `<div class="record-text"><strong>メニュー:</strong> ${escapeHtml(r.menu)}</div>` : ""}
+          ${soreTagsHtml ? `<div class="record-tags">${soreTagsHtml}</div>` : ""}
+          ${menuTagsHtml ? `<div class="record-tags">${menuTagsHtml}</div>` : ""}
+          ${r.menu ? `<div class="record-text"><strong>メニュー補足:</strong> ${escapeHtml(r.menu)}</div>` : ""}
           ${r.note ? `<div class="record-text"><strong>メモ:</strong> ${escapeHtml(r.note)}</div>` : ""}
         `;
+
+        item.querySelector(".js-edit-btn").addEventListener("click", () => startEdit(r.id));
+        item.querySelector(".js-delete-btn").addEventListener("click", () => deleteRecord(r.id));
         list.appendChild(item);
       });
     }
 
-    function escapeHtml(str) {
-      return str.replace(/[&<>"']/g, (s) => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
-      }[s]));
-    }
-
     document.getElementById("chartMetric").addEventListener("change", renderChart);
+
+    function csvEscape(val) {
+      return `"${String(val ?? "").replace(/"/g, '""')}"`;
+    }
 
     document.getElementById("exportCsv").addEventListener("click", () => {
       if (records.length === 0) {
-        alert("書き出すデータがありません。");
+        showToast("書き出すデータがありません");
         return;
       }
-      const header = ["日付", "体重(kg)", "BMI", "筋肉量(kg)", "推定骨量(kg)", "体脂肪率(%)", "練習メニュー", "体調・メモ", "睡眠時間(h)"];
-      const rows = records.map((r) => [
-        r.date,
-        r.weight ?? "",
-        r.bmi ?? "",
-        r.muscle ?? "",
-        r.bone ?? "",
-        r.fat ?? "",
-        `"${(r.menu || "").replace(/"/g, '""')}"`,
-        `"${(r.note || "").replace(/"/g, '""')}"`,
-        r.sleep ?? ""
-      ]);
+      const header = [
+        "日付",
+        "測定タイミング",
+        "身長(cm)",
+        "体重(kg)",
+        "BMI",
+        "筋肉量(kg)",
+        "推定骨量(kg)",
+        "体脂肪率(%)",
+        "睡眠時間(h)",
+        "疲労度(1-5)",
+        "体の張り・違和感",
+        "練習メニュー",
+        "体調・メモ"
+      ];
+      const rows = records.map((r) => {
+        const menuParts = [];
+        if (Array.isArray(r.menuTags) && r.menuTags.length > 0) {
+          menuParts.push(r.menuTags.join("・"));
+        }
+        if (r.menu) {
+          menuParts.push(r.menu);
+        }
+        const soreText = Array.isArray(r.soreness) ? r.soreness.join("・") : "";
+
+        return [
+          r.date ?? "",
+          csvEscape(r.timing ?? ""),
+          r.height ?? "",
+          r.weight ?? "",
+          r.bmi ?? "",
+          r.muscle ?? "",
+          r.bone ?? "",
+          r.fat ?? "",
+          r.sleep ?? "",
+          r.fatigue ?? "",
+          csvEscape(soreText),
+          csvEscape(menuParts.join(" / ")),
+          csvEscape(r.note ?? "")
+        ];
+      });
+
       const csv = "\uFEFF" + [header.join(","), ...rows.map((row) => row.join(","))].join("\n");
       const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
@@ -533,8 +1355,11 @@
       renderSummary();
       renderChart();
       renderList();
+      checkDuplicateDate();
     }
 
+    updateAutoBmiUI();
+    renderInteractiveSelections();
     renderAll();
   </script>
 </body>
