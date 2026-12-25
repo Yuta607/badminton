@@ -1357,6 +1357,18 @@
           <label class="f-label" for="inputMenuNote">メニュー補足（時間や内容など・自由入力）</label>
           <textarea id="inputMenuNote" placeholder="例：基礎打ち20分、パターン30分"></textarea>
         </div>
+        <!-- 追加項目（タップして入力・保存） -->
+        <div class="cf-section" id="customFieldsInputBlock">
+          <div class="cf-head">
+            <span class="cf-head-title">追加項目（タップで入力）</span>
+            <div class="cf-head-btns">
+              <button type="button" class="btn btn-outline btn-xs" onclick="jumpToSettings('customFieldsConfigSection')">管理</button>
+              <button type="button" class="btn btn-primary btn-xs" onclick="openCustomFieldManageSheet()">＋ 項目作成</button>
+            </div>
+          </div>
+          <div class="cf-card-list" id="customFieldsCardList"></div>
+          <div class="hint" id="customFieldsDirtyHint" style="display:none; color:#166534; font-weight:700;">※追加項目の内容は、下の「記録を保存する」で日別記録に保存されます。</div>
+        </div>
 
         <div class="field">
           <label class="f-label" for="inputMemo">体調・メモ</label>
