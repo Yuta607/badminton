@@ -1654,6 +1654,15 @@
         <button type="button" class="btn btn-outline btn-xs" id="tagResetDefaultBtn" onclick="resetCustomTagsToDefault()">初期の順番・表示に戻す</button>
         <div class="hint">※非表示にした項目は新規入力ボタンから隠れますが、過去の記録に入っているデータは消えません（編集時はそのまま確認できます）。</div>
       </div>
+      <!-- ②-2 追加項目（カスタム入力項目） -->
+      <div class="card" id="customFieldsConfigSection">
+        <div class="card-head">
+          <h2>追加項目（入力欄を自由に作成）</h2>
+          <button type="button" class="btn btn-primary btn-xs" onclick="openCustomFieldManageSheet()">＋ 項目作成</button>
+        </div>
+        <div class="hint" style="margin:0 0 8px;">入力画面に好きな項目を追加し、タップして中身を入力・保存できます。</div>
+        <div class="custom-tag-list" id="customFieldsConfigList"></div>
+      </div>
 
       <!-- ③ データ管理・自動バックアップ -->
       <div class="card" id="dataSection">
