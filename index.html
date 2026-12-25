@@ -1787,6 +1787,54 @@
       <div id="resetSheetBody"></div>
     </div>
   </div>
+  <!-- ====== 追加項目：入力ボトムシート ====== -->
+  <div class="sheet-backdrop" id="customFieldInputSheet" role="dialog" aria-modal="true">
+    <div class="sheet">
+      <div class="sheet-head">
+        <div>
+          <h3 id="cfInputTitle">項目入力</h3>
+          <div class="head-sub" id="cfInputSubtitle"></div>
+        </div>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <button type="button" class="btn btn-outline btn-xs" id="cfInputEditDefBtn">項目設定</button>
+          <button type="button" class="close-x" onclick="closeSheet('customFieldInputSheet')" aria-label="閉じる">×</button>
+        </div>
+      </div>
+      <div id="cfInputBody"></div>
+      <div class="data-btn-grid" style="margin-top:14px; margin-bottom:0;">
+        <button type="button" class="btn btn-outline btn-sm" id="cfInputClearBtn">この項目をクリア</button>
+        <button type="button" class="btn btn-primary btn-sm" id="cfInputSaveBtn">決定して戻る</button>
+      </div>
+      <div class="hint" style="text-align:center; margin-top:6px;">※下の「記録を保存する」を押すと日付の記録として確定保存されます</div>
+    </div>
+  </div>
+
+  <!-- ====== 追加項目：作成・編集ボトムシート ====== -->
+  <div class="sheet-backdrop" id="customFieldManageSheet" role="dialog" aria-modal="true">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h3 id="cfManageTitle">新しい項目を作る</h3>
+        <button type="button" class="close-x" onclick="closeSheet('customFieldManageSheet')" aria-label="閉じる">×</button>
+      </div>
+      <div class="field">
+        <label class="f-label">アイコン</label>
+        <div class="cf-icon-row" id="cfManageIcons"></div>
+      </div>
+      <div class="field">
+        <label class="f-label" for="cfManageName">項目名（必須）</label>
+        <input type="text" id="cfManageName" maxlength="30" placeholder="例：水分補給、試合スコア、ラケット" autocomplete="off">
+      </div>
+      <div class="field">
+        <label class="f-label">入力タイプ</label>
+        <div class="cf-type-grid" id="cfManageTypes"></div>
+      </div>
+      <div id="cfManageExtraArea"></div>
+      <div class="data-btn-grid" style="margin-top:14px; margin-bottom:0;">
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeSheet('customFieldManageSheet')">キャンセル</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="saveCustomFieldDef()">項目を保存</button>
+      </div>
+    </div>
+  </div>
 
   <div class="toast" id="toast"></div>
 
