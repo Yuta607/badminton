@@ -1,0 +1,2677 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#1d4ed8">
+<title>バド記録｜体組成・練習記録</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<style>
+  :root {
+    --primary: #1d4ed8;
+    --primary-2: #2563eb;
+    --primary-soft: #e8f0fe;
+    --primary-border: #bfdbfe;
+    --bg: #f3f6fb;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --input-border: #cbd5e1;
+    --green: #16a34a;
+    --green-soft: #dcfce7;
+    --amber: #d97706;
+    --amber-soft: #fef3c7;
+    --red: #dc2626;
+    --red-soft: #fee2e2;
+    --nav-h: 64px;
+    --header-h: 66px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
+  }
+  body {
+    padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 12px);
+  }
+
+  /* ====== ヘッダー ====== */
+  .app-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: linear-gradient(135deg, var(--primary), var(--primary-2));
+    color: #fff;
+    padding: max(10px, env(safe-area-inset-top)) 14px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    box-shadow: 0 2px 10px rgba(29, 78, 216, 0.2);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .brand img {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    object-fit: cover;
+    background: rgba(255,255,255,0.2);
+    flex-shrink: 0;
+  }
+  .brand-text h1 { margin: 0; font-size: 1.12rem; line-height: 1.2; font-weight: 800; }
+  .brand-text p { margin: 2px 0 0; font-size: 0.78rem; opacity: 0.92; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .icon-btn {
+    position: relative;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.3);
+    background: rgba(255,255,255,0.16);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .icon-btn .alert-dot {
+    display: none;
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #facc15;
+    border: 2px solid var(--primary);
+  }
+  .icon-btn .alert-dot.show { display: block; }
+  .icon-btn .alert-dot.danger { background: #ef4444; }
+
+  /* ====== コンテナ / 画面切替 ====== */
+  .main-wrap { max-width: 640px; margin: 0 auto; padding: 10px 12px 0; }
+  .main-wrap.footwork-mode { max-width: 100%; padding: 6px 8px 0; }
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+
+  /* ====== バナー ====== */
+  .banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 14px;
+    margin-bottom: 10px;
+    font-size: 0.84rem;
+    line-height: 1.4;
+  }
+  .banner.install { background: #fff; border: 1px solid var(--primary-border); }
+  .banner.backup-warn { background: var(--amber-soft); border: 1px solid #fcd34d; color: #78350f; }
+  .banner.backup-danger { background: var(--red-soft); border: 1px solid #fca5a5; color: #7f1d1d; }
+  .banner.edit-mode { background: var(--primary-soft); border: 1px solid var(--primary-border); color: #1e3a8a; }
+  .banner.dup-warn { background: var(--amber-soft); border: 1px solid #fcd34d; color: #78350f; }
+  .banner-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+  /* ====== カード ====== */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px;
+    margin-bottom: 12px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  }
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+  .card-head h2 {
+    margin: 0;
+    font-size: 1.05rem;
+    color: var(--primary);
+    font-weight: 800;
+  }
+  .head-sub { font-size: 0.76rem; color: var(--muted); }
+  .head-btns { display: flex; gap: 6px; align-items: center; }
+
+  /* ====== ボタン ====== */
+  button { font-family: inherit; cursor: pointer; }
+  .btn {
+    border: none;
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-size: 0.92rem;
+    font-weight: 700;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: transform 0.08s, opacity 0.15s;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-soft { background: var(--primary-soft); color: var(--primary); border: 1px solid var(--primary-border); }
+  .btn-green { background: var(--green); color: #fff; }
+  .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--input-border); }
+  .btn-danger { background: var(--red-soft); color: var(--red); border: 1px solid #fca5a5; }
+  .btn-sm { min-height: 34px; padding: 6px 10px; font-size: 0.8rem; border-radius: 9px; }
+  .btn-xs { min-height: 28px; padding: 4px 8px; font-size: 0.75rem; border-radius: 8px; }
+  .close-x { background: transparent; border: none; font-size: 1.2rem; color: var(--muted); width: 32px; height: 32px; padding: 0; }
+
+  /* ====== フォーム ====== */
+  .field { margin-bottom: 12px; }
+  .field:last-child { margin-bottom: 0; }
+  .field-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+  label.f-label { display: block; font-size: 0.84rem; font-weight: 700; color: #334155; }
+  .mini-tag {
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: var(--primary);
+    background: var(--primary-soft);
+    border-radius: 999px;
+    padding: 1px 6px;
+    white-space: nowrap;
+  }
+  .mini-tag.manual { color: #b45309; background: var(--amber-soft); }
+  .mini-tag.green { color: #166534; background: var(--green-soft); }
+
+  input[type="text"],
+  input[type="date"],
+  input[type="number"],
+  select,
+  textarea {
+    width: 100%;
+    padding: 11px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--input-border);
+    background: #fff;
+    color: var(--text);
+    font-size: 1rem;
+    min-height: 44px;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--primary-2);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+  }
+  textarea { min-height: 76px; resize: vertical; line-height: 1.45; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .rule-note {
+    margin-top: 6px;
+    font-size: 0.75rem;
+    color: var(--muted);
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 6px 9px;
+    line-height: 1.4;
+  }
+
+  /* 同じ日の他タイミング記録チップ */
+  .same-day-box {
+    margin-top: 8px;
+    padding: 8px 10px;
+    background: #f8fafc;
+    border: 1px dashed #cbd5e1;
+    border-radius: 10px;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  .same-day-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .same-day-pill {
+    border: 1px solid var(--primary-border);
+    background: #fff;
+    color: var(--primary);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+
+  /* 測定タイミング（1行固定・折り返し防止） */
+  .timing-row {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 5px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .timing-row::-webkit-scrollbar { display: none; }
+  .timing-chip {
+    flex: 1 0 auto;
+    white-space: nowrap;
+    min-height: 40px;
+    padding: 8px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--input-border);
+    background: #fff;
+    color: #334155;
+    font-size: 0.84rem;
+    font-weight: 700;
+    text-align: center;
+  }
+  .timing-chip.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+
+  /* コンパクト BMI自動トグル */
+  .switch-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--primary);
+    background: var(--primary-soft);
+    border: 1px solid var(--primary-border);
+    border-radius: 999px;
+    padding: 2px 8px;
+    user-select: none;
+    white-space: nowrap;
+  }
+  .switch-pill.off {
+    color: var(--muted);
+    background: #f1f5f9;
+    border-color: var(--border);
+  }
+  .switch-pill input { display: none; }
+
+  /* チップ群（張り・メニュー） */
+  .chip-group { display: flex; flex-wrap: wrap; gap: 7px; }
+  .chip {
+    min-height: 38px;
+    padding: 7px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--input-border);
+    background: #fff;
+    color: #334155;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  .chip.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .chip.tension.active { background: #dc2626; border-color: #dc2626; color: #fff; }
+
+  /* 疲労度 */
+  .fatigue-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; }
+  .fatigue-btn {
+    min-height: 44px;
+    border-radius: 12px;
+    border: 1px solid var(--input-border);
+    background: #fff;
+    color: #334155;
+    font-size: 1rem;
+    font-weight: 800;
+  }
+  .fatigue-btn.active { background: #f59e0b; border-color: #d97706; color: #fff; }
+  .hint { font-size: 0.76rem; color: var(--muted); margin-top: 5px; line-height: 1.4; }
+
+  /* 連携フットワークカード */
+  .fw-linked-box {
+    background: #f0fdf4;
+    border: 1px solid #86efac;
+    border-radius: 12px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+  }
+  .fw-linked-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: #166534;
+    margin-bottom: 6px;
+  }
+  .fw-linked-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    background: #fff;
+    border: 1px solid #bbf7d0;
+    border-radius: 9px;
+    padding: 6px 9px;
+    font-size: 0.82rem;
+    margin-top: 5px;
+    flex-wrap: wrap;
+  }
+
+  /* スティッキー保存バー（下部ナビ直上） */
+  .sticky-save-bar {
+    position: sticky;
+    bottom: calc(var(--nav-h) + env(safe-area-inset-bottom));
+    z-index: 25;
+    background: rgba(243, 246, 251, 0.94);
+    backdrop-filter: blur(8px);
+    padding: 8px 0 8px;
+    margin: 8px -2px 4px;
+    border-top: 1px solid rgba(203, 213, 225, 0.8);
+    display: flex;
+    gap: 8px;
+  }
+  .sticky-save-bar .btn-primary { flex: 1; min-height: 48px; font-size: 1rem; box-shadow: 0 3px 10px rgba(29, 78, 216, 0.25); }
+
+  /* ====== 分析タブ ====== */
+  .period-row { display: flex; gap: 6px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .period-row::-webkit-scrollbar { display: none; }
+  .seg-btn {
+    flex: 1;
+    white-space: nowrap;
+    min-height: 36px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--input-border);
+    background: #fff;
+    color: #334155;
+    font-size: 0.82rem;
+    font-weight: 700;
+  }
+  .seg-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .metric-chips {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 4px;
+    margin-bottom: 8px;
+  }
+  .metric-chips::-webkit-scrollbar { display: none; }
+  .metric-chip {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    min-height: 34px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--input-border);
+    background: #fff;
+    color: #334155;
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+  .metric-chip.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .metric-chip.fw-chip.active { background: var(--green); border-color: var(--green); color: #fff; }
+
+  .chart-tools {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+    font-size: 0.78rem;
+  }
+  .chart-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 8px 4px 4px;
+  }
+  .chart-empty {
+    text-align: center;
+    color: var(--muted);
+    padding: 36px 12px;
+    font-size: 0.88rem;
+  }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .kpi-card {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 11px;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .kpi-card.active { border-color: var(--primary); background: var(--primary-soft); }
+  .kpi-card.fw-kpi.active { border-color: var(--green); background: var(--green-soft); }
+  .kpi-name { font-size: 0.75rem; color: var(--muted); font-weight: 700; }
+  .kpi-val { font-size: 1.25rem; font-weight: 800; color: var(--text); margin: 3px 0 2px; }
+  .kpi-sub { font-size: 0.72rem; color: var(--muted); }
+
+  .menu-bar-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 6px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 0.84rem;
+  }
+  .menu-bar-item:hover { background: #f8fafc; }
+  .menu-bar-name { width: 96px; flex-shrink: 0; font-weight: 700; color: #334155; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .menu-bar-track { flex: 1; height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+  .menu-bar-fill { height: 100%; background: var(--primary-2); border-radius: 999px; }
+  .menu-bar-fill.fw { background: var(--green); }
+  .menu-bar-count { width: 42px; text-align: right; font-weight: 700; color: var(--muted); font-size: 0.78rem; }
+
+  /* ====== カレンダータブ ====== */
+  .cal-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .cal-title { font-size: 1.05rem; font-weight: 800; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .cal-dow { text-align: center; font-size: 0.72rem; font-weight: 700; color: var(--muted); padding: 4px 0; }
+  .cal-dow.sun { color: #dc2626; }
+  .cal-dow.sat { color: #2563eb; }
+  .cal-cell {
+    min-height: 54px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: #fff;
+    padding: 4px 3px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 2px;
+    font-size: 0.8rem;
+    cursor: pointer;
+  }
+  .cal-cell.empty { background: transparent; border-color: transparent; cursor: default; }
+  .cal-cell.today { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); }
+  .cal-cell.has-rec { background: #eff6ff; }
+  .cal-cell.has-fw:not(.has-rec) { background: #f0fdf4; }
+  .cal-day-num { font-weight: 700; line-height: 1.1; }
+  .cal-dots { display: flex; gap: 3px; align-items: center; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; }
+  .dot.body { background: var(--primary-2); }
+  .dot.fw { background: var(--green); }
+  .cal-mini { font-size: 0.62rem; font-weight: 700; color: #334155; line-height: 1.05; white-space: nowrap; }
+  .cal-mini.fw { color: #166534; }
+
+  /* ====== 一覧タブ ====== */
+  .rec-card {
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 12px;
+    background: #fff;
+    margin-bottom: 9px;
+  }
+  .rec-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; flex-wrap: wrap; }
+  .rec-date { font-weight: 800; font-size: 0.96rem; }
+  .rec-metrics { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 0.84rem; color: #1e293b; margin-bottom: 6px; }
+  .rec-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+  .r-pill {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: #f1f5f9;
+    color: #334155;
+  }
+  .r-pill.timing { background: var(--primary-soft); color: var(--primary); }
+  .r-pill.fw { background: var(--green-soft); color: #166534; }
+  .r-pill.tension { background: var(--red-soft); color: #b91c1c; }
+  .rec-note { font-size: 0.8rem; color: #475569; margin-top: 6px; white-space: pre-wrap; line-height: 1.4; background: #f8fafc; padding: 6px 8px; border-radius: 8px; }
+  .rec-actions { display: flex; justify-content: flex-end; gap: 6px; margin-top: 8px; }
+
+  /* ====== データ管理 ====== */
+  .backup-status {
+    padding: 10px 12px;
+    border-radius: 12px;
+    font-size: 0.84rem;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .backup-status.ok { background: var(--green-soft); border: 1px solid #86efac; color: #14532d; }
+  .backup-status.warn { background: var(--amber-soft); border: 1px solid #fcd34d; color: #78350f; }
+  .backup-status.danger { background: var(--red-soft); border: 1px solid #fca5a5; color: #7f1d1d; }
+  .data-btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+  .setting-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.84rem;
+  }
+  .setting-row:last-child { border-bottom: none; }
+  .setting-row input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--primary); }
+
+  /* ====== フットワーク埋め込みタブ ====== */
+  .fw-toolbar {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 8px 10px;
+    margin-bottom: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .fw-toolbar-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+  .fw-toolbar select { width: auto; flex: 1; min-height: 36px; padding: 6px 8px; font-size: 0.82rem; border-radius: 9px; }
+  .fw-status-text { font-size: 0.76rem; color: var(--muted); }
+  .fw-iframe-wrap {
+    width: 100%;
+    height: calc(100dvh - 210px - env(safe-area-inset-bottom));
+    min-height: 500px;
+    background: #141816;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .fw-iframe-wrap iframe { width: 100%; height: 100%; border: none; display: block; }
+
+  /* ====== ボトムナビ（5タブ） ====== */
+  .bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 50;
+    height: calc(var(--nav-h) + env(safe-area-inset-bottom));
+    padding-bottom: env(safe-area-inset-bottom);
+    background: #fff;
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.05);
+  }
+  .nav-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 4px 2px;
+    font-size: 0.68rem;
+    font-weight: 700;
+  }
+  .nav-btn .nav-ico {
+    width: 44px;
+    height: 28px;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s;
+  }
+  .nav-btn.active { color: var(--primary); }
+  .nav-btn.active .nav-ico { background: var(--primary-soft); }
+  .nav-btn.fw-nav.active { color: var(--green); }
+  .nav-btn.fw-nav.active .nav-ico { background: var(--green-soft); }
+
+  /* ====== ボトムシート ====== */
+  .sheet-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.5);
+    z-index: 80;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .sheet-backdrop.active { display: flex; }
+  .sheet {
+    width: 100%;
+    max-width: 640px;
+    max-height: 82dvh;
+    overflow-y: auto;
+    background: #fff;
+    border-radius: 20px 20px 0 0;
+    padding: 14px 16px max(22px, env(safe-area-inset-bottom));
+  }
+  .sheet-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 12px;
+  }
+  .sheet-head h3 { margin: 0; font-size: 1.05rem; }
+
+  /* ====== トースト ====== */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 14px);
+    transform: translateX(-50%) translateY(14px);
+    background: #0f172a;
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 999px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+    z-index: 120;
+    max-width: 92vw;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.22);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (min-width: 520px) {
+    .timing-chip { padding: 8px 14px; font-size: 0.88rem; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- ====== ヘッダー ====== -->
+  <header class="app-header">
+    <div class="brand">
+      <img src="./icon-192.png" alt="バド記録アイコン">
+      <div class="brand-text">
+        <h1>バド記録</h1>
+        <p id="headerSubtitle">今日の記録を追加・編集</p>
+      </div>
+    </div>
+    <button type="button" class="icon-btn" id="quickBackupBtn" aria-label="バックアップ・データ出力" onclick="openQuickDataSheet()">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+        <polyline points="7 10 12 15 17 10"/>
+        <line x1="12" y1="15" x2="12" y2="3"/>
+      </svg>
+      <span class="alert-dot" id="headerBackupDot"></span>
+    </button>
+  </header>
+
+  <main class="main-wrap" id="mainWrap">
+
+    <!-- アプリインストール案内 -->
+    <div class="banner install" id="installBanner" style="display:none;">
+      <div><strong>アプリとして追加</strong>するとホーム画面から1タップで開けます</div>
+      <div class="banner-actions">
+        <button type="button" class="btn btn-primary btn-xs" id="installBannerBtn">追加</button>
+        <button type="button" class="close-x" onclick="dismissInstallBanner()" aria-label="閉じる">×</button>
+      </div>
+    </div>
+
+    <!-- ====== 1. 入力タブ ====== -->
+    <section id="tab-input" class="tab-pane active">
+
+      <!-- バックアップ忘れ対策リマインダー -->
+      <div class="banner backup-warn" id="backupReminderBanner" style="display:none;">
+        <div id="backupReminderText"></div>
+        <div class="banner-actions">
+          <button type="button" class="btn btn-primary btn-xs" onclick="exportBackupJson()">今すぐ保存</button>
+          <button type="button" class="close-x" onclick="dismissBackupReminder()" aria-label="今日は閉じる">×</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 id="formHeading">今日の記録を追加</h2>
+          <div class="head-btns">
+            <button type="button" class="btn btn-soft btn-sm" onclick="switchTab('footwork')">🏸 フットワーク</button>
+            <button type="button" class="btn btn-soft btn-sm" onclick="copyPreviousRecord()">前回コピー</button>
+          </div>
+        </div>
+
+        <div class="banner edit-mode" id="editModeBanner" style="display:none;">
+          <div><strong id="editModeLabel">記録を編集中です</strong></div>
+          <button type="button" class="btn btn-outline btn-xs" onclick="resetForm()">キャンセル</button>
+        </div>
+
+        <div class="field">
+          <label class="f-label" for="inputDate">日付</label>
+          <input type="date" id="inputDate">
+          <div class="rule-note">ルール：同じ日でも<strong>測定タイミング</strong>が違えば別記録として複数保存できます（同日・同タイミングは上書き編集）。</div>
+          <div class="same-day-box" id="sameDayBox" style="display:none;">
+            <div>この日の記録（タップで読み込み・編集）：</div>
+            <div class="same-day-pills" id="sameDayPills"></div>
+          </div>
+        </div>
+
+        <div class="banner dup-warn" id="duplicateBanner" style="display:none;">
+          <div id="duplicateText">この日付・タイミングの記録がすでにあります</div>
+          <button type="button" class="btn btn-primary btn-xs" onclick="loadDuplicateForEdit()">読み込んで編集</button>
+        </div>
+
+        <div class="field">
+          <div class="field-label-row">
+            <label class="f-label">測定タイミング（任意・もう一度タップで解除）</label>
+            <span class="head-sub" id="timingLabelCurrent">未指定</span>
+          </div>
+          <div class="timing-row" id="timingRow"></div>
+        </div>
+
+        <!-- 体組成（2列グリッド・BMI自動切替はラベル横にコンパクト配置） -->
+        <div class="grid-2">
+          <div class="field">
+            <div class="field-label-row">
+              <label class="f-label" for="inputHeight">身長 (cm)</label>
+              <span class="mini-tag" id="heightAutoTag" style="display:none;">前回値</span>
+            </div>
+            <input type="number" id="inputHeight" step="0.1" inputmode="decimal" placeholder="160.0" enterkeyhint="next" autocomplete="off">
+          </div>
+
+          <div class="field">
+            <label class="f-label" for="inputWeight">体重 (kg)</label>
+            <input type="number" id="inputWeight" step="0.1" inputmode="decimal" placeholder="55.0" enterkeyhint="next" autocomplete="off">
+          </div>
+
+          <div class="field">
+            <div class="field-label-row">
+              <label class="f-label" for="inputBmi">BMI</label>
+              <label class="switch-pill" id="bmiAutoPill" title="身長と体重からBMIを自動計算">
+                <input type="checkbox" id="autoBmiToggle" checked>
+                <span id="bmiAutoPillText">自動 ON</span>
+              </label>
+            </div>
+            <input type="number" id="inputBmi" step="0.1" inputmode="decimal" placeholder="21.5" enterkeyhint="next" autocomplete="off">
+          </div>
+
+          <div class="field">
+            <label class="f-label" for="inputMuscle">筋肉量 (kg)</label>
+            <input type="number" id="inputMuscle" step="0.1" inputmode="decimal" placeholder="43.2" enterkeyhint="next" autocomplete="off">
+          </div>
+
+          <div class="field">
+            <label class="f-label" for="inputBone">推定骨量 (kg)</label>
+            <input type="number" id="inputBone" step="0.1" inputmode="decimal" placeholder="2.5" enterkeyhint="next" autocomplete="off">
+          </div>
+
+          <div class="field">
+            <label class="f-label" for="inputBodyFat">体脂肪率 (%)</label>
+            <input type="number" id="inputBodyFat" step="0.1" inputmode="decimal" placeholder="14.0" enterkeyhint="next" autocomplete="off">
+          </div>
+        </div>
+
+        <!-- この日に連携されたフットワーク -->
+        <div class="fw-linked-box" id="inputFwBox" style="display:none;">
+          <div class="fw-linked-head">
+            <span id="inputFwSummary">🏸 フットワーク連携済</span>
+            <button type="button" class="btn btn-outline btn-xs" onclick="switchTab('footwork')">追加で行う</button>
+          </div>
+          <div id="inputFwList"></div>
+        </div>
+
+        <div class="field">
+          <label class="f-label" for="inputSleep">睡眠時間 (h)</label>
+          <input type="number" id="inputSleep" step="0.1" inputmode="decimal" placeholder="7.5" enterkeyhint="next" autocomplete="off">
+        </div>
+
+        <div class="field">
+          <label class="f-label">疲労度（1:元気 〜 5:かなり疲れ）</label>
+          <div class="fatigue-row" id="fatigueRow">
+            <button type="button" class="fatigue-btn" data-val="1">1</button>
+            <button type="button" class="fatigue-btn" data-val="2">2</button>
+            <button type="button" class="fatigue-btn" data-val="3">3</button>
+            <button type="button" class="fatigue-btn" data-val="4">4</button>
+            <button type="button" class="fatigue-btn" data-val="5">5</button>
+          </div>
+          <div class="hint" id="fatigueHint">未選択（もう一度タップすると解除できます）</div>
+        </div>
+
+        <div class="field">
+          <label class="f-label">体の張り・違和感（複数選択可）</label>
+          <div class="chip-group" id="tensionChips"></div>
+        </div>
+
+        <div class="field">
+          <label class="f-label">練習メニュー（タップで選択）</label>
+          <div class="chip-group" id="menuChips"></div>
+        </div>
+
+        <div class="field">
+          <label class="f-label" for="inputMenuNote">メニュー補足（時間や内容など・自由入力）</label>
+          <textarea id="inputMenuNote" placeholder="例：基礎打ち20分、パターン30分"></textarea>
+        </div>
+
+        <div class="field">
+          <label class="f-label" for="inputMemo">体調・メモ</label>
+          <textarea id="inputMemo" placeholder="体調や気づいたことなど"></textarea>
+        </div>
+
+        <div class="hint">※データと設定はこの端末のブラウザ内に保存されます（他の人には見えません）。</div>
+      </div>
+
+      <!-- スティッキー保存ボタン（下部ナビ直上） -->
+      <div class="sticky-save-bar">
+        <button type="button" class="btn btn-primary" onclick="saveCurrentRecord()">記録を保存する</button>
+        <button type="button" class="btn btn-outline" onclick="resetForm()">やめる</button>
+      </div>
+    </section>
+
+    <!-- ====== 2. 分析タブ ====== -->
+    <section id="tab-analytics" class="tab-pane">
+      <div class="card">
+        <div class="field">
+          <div class="field-label-row">
+            <label class="f-label">表示期間</label>
+            <span class="head-sub" id="analyticsCountText">該当 0件 / 0日</span>
+          </div>
+          <div class="period-row" id="periodRow">
+            <button type="button" class="seg-btn" data-days="7">7日</button>
+            <button type="button" class="seg-btn" data-days="30">30日</button>
+            <button type="button" class="seg-btn" data-days="90">90日</button>
+            <button type="button" class="seg-btn active" data-days="0">全期間</button>
+          </div>
+        </div>
+        <div class="field" style="margin-bottom:0;">
+          <label class="f-label" for="analyticsTimingFilter">測定タイミング絞り込み</label>
+          <select id="analyticsTimingFilter"></select>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>変化グラフ</h2>
+          <span class="head-sub">点タップで詳細</span>
+        </div>
+        <div class="metric-chips" id="metricChips"></div>
+        <div class="chart-tools">
+          <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer; font-weight:700; color:#334155;">
+            <input type="checkbox" id="avgLineToggle" checked style="width:16px; height:16px; accent-color:var(--primary);">
+            平均ライン
+          </label>
+          <div style="display:flex; align-items:center; gap:4px;">
+            <span style="color:var(--muted);">間隔:</span>
+            <select id="chartSpacingSelect" style="width:auto; min-height:30px; padding:2px 8px; font-size:0.78rem; border-radius:8px;">
+              <option value="compact">狭め</option>
+              <option value="normal" selected>標準</option>
+              <option value="wide">広め</option>
+            </select>
+          </div>
+        </div>
+        <div class="chart-scroll" id="chartContainer"></div>
+        <div class="hint" id="chartScrollHint" style="text-align:center;">← 横にスクロールして過去の記録を見られます →</div>
+        <div class="hint">※グラフ上の点をタップすると、その日のメニュー・張り・メモ・フットワーク詳細と編集ボタンが表示されます。</div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>まとめ（自動計算）</h2>
+          <span class="head-sub">タップでグラフ切替</span>
+        </div>
+        <div class="kpi-grid" id="kpiGrid"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>練習メニュー集計</h2>
+          <span class="head-sub">タップで一覧へ</span>
+        </div>
+        <div id="menuSummaryList"></div>
+      </div>
+    </section>
+
+    <!-- ====== 3. カレンダータブ ====== -->
+    <section id="tab-calendar" class="tab-pane">
+      <div class="card">
+        <div class="cal-head">
+          <button type="button" class="btn btn-outline btn-sm" onclick="shiftMonth(-1)" aria-label="前の月">‹</button>
+          <div class="cal-title" id="calTitle">2026年 12月</div>
+          <div style="display:flex; gap:5px;">
+            <button type="button" class="btn btn-soft btn-sm" onclick="goTodayMonth()">今月</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="shiftMonth(1)" aria-label="次の月">›</button>
+          </div>
+        </div>
+        <div class="cal-grid" id="calDowRow">
+          <div class="cal-dow sun">日</div><div class="cal-dow">月</div><div class="cal-dow">火</div>
+          <div class="cal-dow">水</div><div class="cal-dow">木</div><div class="cal-dow">金</div><div class="cal-dow sat">土</div>
+        </div>
+        <div class="cal-grid" id="calGrid" style="margin-top:4px;"></div>
+        <div class="hint" style="margin-top:10px;">
+          <span style="color:var(--primary-2);">●</span> 体組成・練習記録　
+          <span style="color:var(--green);">●</span> フットワーク記録<br>
+          ※<strong>未記録の日</strong>をタップするとその日付で<strong>即入力</strong>できます。記録済みの日は詳細シートが開きます。
+        </div>
+      </div>
+    </section>
+
+    <!-- ====== 4. 一覧・データ管理タブ ====== -->
+    <section id="tab-list" class="tab-pane">
+      <div class="card">
+        <div class="card-head">
+          <h2>記録一覧</h2>
+          <span class="head-sub" id="listCountText">0件</span>
+        </div>
+        <div class="grid-2" style="margin-bottom:8px;">
+          <select id="listTimingFilter" aria-label="タイミング絞り込み"></select>
+          <select id="listMenuFilter" aria-label="メニュー絞り込み"></select>
+        </div>
+        <div style="display:flex; gap:8px; margin-bottom:10px;">
+          <select id="listSortSelect" style="flex:1;" aria-label="並び順">
+            <option value="desc">並び：新しい順</option>
+            <option value="asc">並び：古い順</option>
+            <option value="weight_desc">並び：体重が多い順</option>
+            <option value="weight_asc">並び：体重が少ない順</option>
+            <option value="fw_desc">並び：フットワーク達成率順</option>
+          </select>
+          <button type="button" class="btn btn-outline btn-sm" onclick="resetListFilters()">絞り込みリセット</button>
+        </div>
+        <div id="listContainer"></div>
+      </div>
+
+      <!-- データ管理・アプリ化 -->
+      <div class="card" id="dataSection">
+        <div class="card-head">
+          <h2>データ管理・アプリ化</h2>
+        </div>
+
+        <div class="backup-status warn" id="backupStatusBox">
+          <div>
+            <strong id="backupStatusTitle">最終バックアップ：未実施</strong>
+            <div style="font-size:0.75rem; opacity:0.9;" id="backupStatusSub">記録が増えたらJSONでスマホ内に保存しておきましょう</div>
+          </div>
+          <span class="mini-tag" id="backupBadge">未保存</span>
+        </div>
+
+        <div class="data-btn-grid">
+          <button type="button" class="btn btn-outline btn-sm" onclick="exportCsv()">CSV出力</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="exportBackupJson()">バックアップ保存 (JSON)</button>
+        </div>
+        <button type="button" class="btn btn-soft btn-sm" style="width:100%; margin-bottom:8px;" onclick="triggerJsonRestore()">バックアップから復元（JSON）</button>
+        <button type="button" class="btn btn-outline btn-sm" style="width:100%; margin-bottom:12px;" onclick="scanLegacyLocalStorage()">端末内の旧データを確認・取込</button>
+        <input type="file" id="jsonFileInput" accept=".json,application/json" style="display:none;">
+
+        <div style="border-top:1px solid var(--border); padding-top:10px; margin-bottom:12px;">
+          <div style="font-size:0.88rem; font-weight:800; color:var(--text); margin-bottom:4px;">フットワーク自動連携の設定</div>
+          <div class="setting-row">
+            <span>達成率・日付を自動で取り込む</span>
+            <input type="checkbox" id="cfgFwAutoSync" checked>
+          </div>
+          <div class="setting-row">
+            <span>未入力の日も自動で記録を作成する</span>
+            <input type="checkbox" id="cfgFwAutoCreate" checked>
+          </div>
+          <div class="setting-row">
+            <span>自動作成時のタイミング</span>
+            <select id="cfgFwTiming" style="width:auto; min-height:34px; padding:4px 8px; font-size:0.82rem;"></select>
+          </div>
+          <div class="setting-row">
+            <span>対象プレイヤー（誤混入防止）</span>
+            <select id="cfgFwPlayer" style="width:auto; min-height:34px; padding:4px 8px; font-size:0.82rem;"></select>
+          </div>
+        </div>
+
+        <div style="background:#f8fafc; border:1px solid var(--border); border-radius:12px; padding:10px 12px; margin-bottom:10px; font-size:0.82rem; line-height:1.5;">
+          <strong>ホーム画面に追加してアプリ風で使う</strong><br>
+          Android（Chrome）：右上の「⋮」→「ホーム画面に追加」または「アプリをインストール」<br>
+          iPhone（Safari）：下の共有ボタン（□↑）→「ホーム画面に追加」
+          <div style="margin-top:8px;">
+            <button type="button" class="btn btn-soft btn-sm" id="manualInstallBtn" onclick="runInstallPrompt()" style="width:100%;">アプリをインストールする</button>
+          </div>
+        </div>
+
+        <div class="hint">※書き出したCSV・バックアップJSONは個人の記録なので、GitHub（Public）にはアップロードせずスマホ内など非公開の場所に保管してください。</div>
+
+        <div style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border);">
+          <button type="button" class="btn btn-danger btn-sm" style="width:100%;" onclick="clearAllData()">すべての記録を初期化</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====== 5. フットワークタブ ====== -->
+    <section id="tab-footwork" class="tab-pane">
+      <div class="fw-toolbar">
+        <div class="fw-toolbar-row">
+          <strong style="font-size:0.88rem; color:#166534;">🏸 フットワーク連携</strong>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn btn-green btn-xs" onclick="syncFootworkEntries(true)">🔄 同期</button>
+            <a class="btn btn-outline btn-xs" id="fwExternalLink" href="https://yuta607.github.io/-/" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">外部で開く ↗</a>
+          </div>
+        </div>
+        <div class="fw-toolbar-row">
+          <select id="fwTabPlayerSelect" aria-label="対象プレイヤー"></select>
+          <span class="fw-status-text" id="fwTabStatus">連携待機中</span>
+        </div>
+      </div>
+
+      <div class="fw-iframe-wrap">
+        <iframe id="footworkIframe" src="about:blank" title="フットワーク練習アプリ" allow="wake-lock"></iframe>
+      </div>
+      <div class="hint" style="margin-top:6px;">
+        ※トレーニング終了時に保存すると自動でこのアプリの記録・カレンダー・分析グラフ（フットワーク達成率）へ反映されます。読み込めない場合は「外部で開く ↗」から開いてください。
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ====== ボトムナビ（5タブ） ====== -->
+  <nav class="bottom-nav" aria-label="メインナビゲーション">
+    <button type="button" class="nav-btn active" data-tab="input" onclick="switchTab('input')">
+      <span class="nav-ico">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+      </span>
+      入力
+    </button>
+    <button type="button" class="nav-btn" data-tab="analytics" onclick="switchTab('analytics')">
+      <span class="nav-ico">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 14 4-4 4 3 5-6"/></svg>
+      </span>
+      分析
+    </button>
+    <button type="button" class="nav-btn" data-tab="calendar" onclick="switchTab('calendar')">
+      <span class="nav-ico">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      </span>
+      カレンダー
+    </button>
+    <button type="button" class="nav-btn" data-tab="list" onclick="switchTab('list')">
+      <span class="nav-ico">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+      </span>
+      一覧
+    </button>
+    <button type="button" class="nav-btn fw-nav" data-tab="footwork" onclick="switchTab('footwork')">
+      <span class="nav-ico">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      </span>
+      フットワーク
+    </button>
+  </nav>
+
+  <!-- ====== 詳細ボトムシート ====== -->
+  <div class="sheet-backdrop" id="detailSheet" role="dialog" aria-modal="true">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h3 id="detailTitle">詳細</h3>
+        <button type="button" class="close-x" onclick="closeSheet('detailSheet')" aria-label="閉じる">×</button>
+      </div>
+      <div id="detailBody"></div>
+    </div>
+  </div>
+
+  <!-- ====== クイックバックアップシート ====== -->
+  <div class="sheet-backdrop" id="quickDataSheet" role="dialog" aria-modal="true">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h3>バックアップ・出力</h3>
+        <button type="button" class="close-x" onclick="closeSheet('quickDataSheet')" aria-label="閉じる">×</button>
+      </div>
+      <div id="quickDataBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+  // ====== 設定定数 ======
+  // 別パスでフットワークを置く場合はここを変更（例: './footwork.html'）
+  const FOOTWORK_URL = 'https://yuta607.github.io/-/';
+  const PRODUCTION_ORIGIN = 'https://yuta607.github.io';
+
+  const RECORDS_KEY = 'badminton_records_v2';
+  const SETTINGS_KEY = 'badminton_settings_v2';
+  const FW_SYNC_KEY = 'badminton_footwork_sync_v1';
+
+  const TIMINGS = ['朝', '練習前', '練習後', '風呂前', '風呂後'];
+  const TENSIONS = ['ふくらはぎ', '太もも', '膝', '足首', '腰', '背中', '肩', '肘', '手首', '股関節'];
+  const MENUS = ['フットワーク', 'ノック', '基礎打ち', 'パターン', 'ゲーム練習', '試合', '筋トレ', 'ストレッチ・ケア'];
+
+  const METRICS = [
+    { key: 'weight', label: '体重 (kg)', short: '体重', unit: 'kg', decimals: 1, color: '#2563eb' },
+    { key: 'bodyFat', label: '体脂肪率 (%)', short: '体脂肪率', unit: '%', decimals: 1, color: '#ea580c' },
+    { key: 'muscle', label: '筋肉量 (kg)', short: '筋肉量', unit: 'kg', decimals: 1, color: '#0891b2' },
+    { key: 'bmi', label: 'BMI', short: 'BMI', unit: '', decimals: 1, color: '#4f46e5' },
+    { key: 'bone', label: '推定骨量 (kg)', short: '推定骨量', unit: 'kg', decimals: 1, color: '#64748b' },
+    { key: 'height', label: '身長 (cm)', short: '身長', unit: 'cm', decimals: 1, color: '#0d9488' },
+    { key: 'sleep', label: '睡眠時間 (h)', short: '睡眠時間', unit: 'h', decimals: 1, color: '#7c3aed' },
+    { key: 'fatigue', label: '疲労度 (1〜5)', short: '疲労度', unit: '', decimals: 1, color: '#d97706', minY: 1, maxY: 5 },
+    { key: 'footwork', label: 'フットワーク達成率 (%)', short: 'FW達成率', unit: '%', decimals: 0, color: '#16a34a', minY: 0, maxY: 100, isFw: true }
+  ];
+
+  const TAB_SUBTITLES = {
+    input: '今日の記録を追加・編集',
+    analytics: '変化グラフ・メニュー集計',
+    calendar: '月間カレンダー',
+    list: '記録一覧・データ管理',
+    footwork: 'フットワーク練習・自動連携'
+  };
+
+  // ====== 状態 ======
+  let records = [];
+  let settings = {
+    autoBmi: true,
+    lastHeight: null,
+    lastBackupAt: null,
+    lastCsvAt: null,
+    backupReminderDismissedDate: null,
+    fwAutoSync: true,
+    fwAutoCreate: true,
+    fwDefaultTiming: '練習後',
+    syncPlayerFilter: ''
+  };
+
+  let editingRecordId = null;
+  let selectedTiming = '';
+  let selectedFatigue = null;
+  let selectedTensions = new Set();
+  let selectedMenus = new Set();
+  let currentTab = 'input';
+  let activeMetric = 'weight';
+  let analyticsDays = 0;
+  let calYear = new Date().getFullYear();
+  let calMonth = new Date().getMonth();
+  let deferredInstallPrompt = null;
+  let fwIframeLoaded = false;
+  let toastTimer = null;
+
+  // ====== ユーティリティ ======
+  function escapeHtml(s) {
+    return String(s ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function getLocalDateStr(d = new Date()) {
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  function formatDateJp(dateStr) {
+    if (!dateStr) return '';
+    const [y, m, d] = dateStr.split('-').map(Number);
+    if (!y || !m || !d) return dateStr;
+    const dow = ['日', '月', '火', '水', '木', '金', '土'][new Date(y, m - 1, d).getDay()];
+    return `${y}/${m}/${d} (${dow})`;
+  }
+
+  function formatShortDate(dateStr) {
+    if (!dateStr) return '';
+    const [, m, d] = dateStr.split('-').map(Number);
+    return `${m}/${d}`;
+  }
+
+  function toNumOrNull(val) {
+    if (val === '' || val === null || val === undefined) return null;
+    const n = Number(val);
+    return Number.isFinite(n) ? n : null;
+  }
+
+  function normalizeTiming(t) {
+    const s = String(t ?? '').trim();
+    if (!s || s === '未指定') return '';
+    if (s === '夜（風呂前）' || s === '夜(風呂前)') return '風呂前';
+    if (s === '夜（風呂後）' || s === '夜(風呂後)') return '風呂後';
+    return s;
+  }
+
+  function timingDisplay(t) {
+    return normalizeTiming(t) || '未指定';
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+
+  function openSheet(id) {
+    document.getElementById(id).classList.add('active');
+  }
+  function closeSheet(id) {
+    document.getElementById(id).classList.remove('active');
+  }
+
+  // ====== ストレージ読み書き ======
+  function loadState() {
+    try {
+      const r = JSON.parse(localStorage.getItem(RECORDS_KEY) || '[]');
+      records = Array.isArray(r) ? r.map(normalizeRecord) : [];
+    } catch { records = []; }
+    try {
+      const s = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
+      settings = { ...settings, ...(s || {}) };
+    } catch {}
+  }
+
+  function saveRecords() {
+    localStorage.setItem(RECORDS_KEY, JSON.stringify(records));
+  }
+
+  function saveSettings() {
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+  }
+
+  function normalizeRecord(raw) {
+    const date = raw.date && /^\d{4}-\d{2}-\d{2}$/.test(raw.date) ? raw.date : getLocalDateStr();
+    return {
+      id: raw.id || `rec_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      date,
+      timing: normalizeTiming(raw.timing),
+      height: toNumOrNull(raw.height ?? raw['身長']),
+      weight: toNumOrNull(raw.weight ?? raw['体重']),
+      bmi: toNumOrNull(raw.bmi ?? raw['BMI']),
+      autoBmi: raw.autoBmi !== false,
+      muscle: toNumOrNull(raw.muscle ?? raw['筋肉量']),
+      bone: toNumOrNull(raw.bone ?? raw['推定骨量']),
+      bodyFat: toNumOrNull(raw.bodyFat ?? raw.fat ?? raw['体脂肪率']),
+      sleep: toNumOrNull(raw.sleep ?? raw['睡眠時間']),
+      fatigue: toNumOrNull(raw.fatigue ?? raw['疲労度']),
+      tensions: Array.isArray(raw.tensions) ? raw.tensions : [],
+      menus: Array.isArray(raw.menus) ? raw.menus : [],
+      menuNote: String(raw.menuNote ?? ''),
+      memo: String(raw.memo ?? ''),
+      footworkSessions: Array.isArray(raw.footworkSessions) ? raw.footworkSessions : [],
+      source: raw.source || 'manual',
+      updatedAt: raw.updatedAt || new Date().toISOString()
+    };
+  }
+
+  function loadFwSyncList() {
+    try {
+      const arr = JSON.parse(localStorage.getItem(FW_SYNC_KEY) || '[]');
+      return Array.isArray(arr) ? arr : [];
+    } catch { return []; }
+  }
+
+  function saveFwSyncList(list) {
+    localStorage.setItem(FW_SYNC_KEY, JSON.stringify(list.slice(-300)));
+  }
+
+  function getKnownPlayers() {
+    const set = new Set();
+    loadFwSyncList().forEach(e => { if (e.player) set.add(e.player); });
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith('fw_data_')) {
+        const name = k.slice('fw_data_'.length);
+        if (name) set.add(name);
+      }
+    }
+    return [...set].sort((a, b) => a.localeCompare(b, 'ja'));
+  }
+
+  // ====== フットワーク連携 ======
+  function formatFwNoteLine(entry) {
+    const ach = (entry.achievement !== null && entry.achievement !== undefined && entry.achievement !== '')
+      ? `達成率 ${entry.achievement}% / ` : '';
+    const sec = entry.intervalSec ? ` / ${entry.intervalSec}秒` : '';
+    const who = entry.player ? ` (${entry.player})` : '';
+    return `[フットワーク ${entry.time || ''}] ${ach}${entry.playedCount || 0}回${sec}${who}`.replace(/\s+\]/g, ']');
+  }
+
+  function matchesPlayerFilter(entry) {
+    return !settings.syncPlayerFilter || entry.player === settings.syncPlayerFilter;
+  }
+
+  function getFwSessionsForDate(dateStr) {
+    const map = new Map();
+    records.filter(r => r.date === dateStr).forEach(r => {
+      (r.footworkSessions || []).forEach(s => {
+        if (matchesPlayerFilter(s)) map.set(s.id, s);
+      });
+    });
+    loadFwSyncList().filter(e => e.date === dateStr && matchesPlayerFilter(e)).forEach(e => {
+      map.set(e.id, e);
+    });
+    return [...map.values()].sort((a, b) => String(a.createdAt || a.time || '').localeCompare(String(b.createdAt || b.time || '')));
+  }
+
+  function applyFwEntryToRecords(entry) {
+    let target = records.find(r => r.date === entry.date && r.timing === settings.fwDefaultTiming)
+      || records.filter(r => r.date === entry.date && r.timing !== '朝').sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)))[0]
+      || records.filter(r => r.date === entry.date).sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)))[0];
+
+    const line = formatFwNoteLine(entry);
+    const sessionCopy = {
+      id: entry.id,
+      date: entry.date,
+      time: entry.time,
+      player: entry.player,
+      achievement: entry.achievement,
+      playedCount: entry.playedCount,
+      targetCount: entry.targetCount,
+      intervalSec: entry.intervalSec,
+      speedLabel: entry.speedLabel,
+      elapsedSec: entry.elapsedSec,
+      createdAt: entry.createdAt
+    };
+
+    if (target) {
+      if (!Array.isArray(target.footworkSessions)) target.footworkSessions = [];
+      if (!target.footworkSessions.some(s => s.id === entry.id)) {
+        target.footworkSessions.push(sessionCopy);
+      }
+      if (!target.menus.includes('フットワーク')) target.menus.push('フットワーク');
+      if (!target.menuNote.includes(line)) {
+        target.menuNote = target.menuNote ? `${target.menuNote}\n${line}` : line;
+      }
+      target.updatedAt = new Date().toISOString();
+      return true;
+    }
+
+    if (settings.fwAutoCreate) {
+      records.push(normalizeRecord({
+        id: `rec_fw_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        date: entry.date,
+        timing: settings.fwDefaultTiming,
+        menus: ['フットワーク'],
+        menuNote: line,
+        footworkSessions: [sessionCopy],
+        source: 'footwork',
+        updatedAt: new Date().toISOString()
+      }));
+      return true;
+    }
+
+    return false;
+  }
+
+  function syncFootworkEntries(manual = false) {
+    const syncList = loadFwSyncList();
+    let importedNow = 0;
+
+    if (settings.fwAutoSync || manual) {
+      syncList.forEach(entry => {
+        if (entry.imported) return;
+        if (!matchesPlayerFilter(entry)) return;
+        if (applyFwEntryToRecords(entry)) {
+          entry.imported = true;
+          importedNow++;
+        }
+      });
+    }
+
+    if (importedNow > 0) {
+      saveRecords();
+      saveFwSyncList(syncList);
+      showToast(`フットワーク ${importedNow}件を自動連携しました ✓`);
+      const iframe = document.getElementById('footworkIframe');
+      if (iframe && iframe.contentWindow) {
+        try { iframe.contentWindow.postMessage({ type: 'SYNC_UPDATED' }, getTargetOrigin()); } catch {}
+      }
+      // 今開いている入力画面が同日ならメニューチップと連携ボックスだけ反映（入力中の数値は保持）
+      const curDate = document.getElementById('inputDate').value;
+      if (curDate) {
+        renderInputFwBox(curDate);
+        const sessions = getFwSessionsForDate(curDate);
+        if (sessions.length > 0 && !selectedMenus.has('フットワーク')) {
+          selectedMenus.add('フットワーク');
+          renderMenuChips();
+        }
+      }
+      renderAllViews();
+    } else if (manual) {
+      const pending = syncList.filter(e => !e.imported && matchesPlayerFilter(e)).length;
+      showToast(pending > 0 ? `未取り込み ${pending}件（「自動作成」を有効にすると即反映されます）` : '新しいフットワーク記録はありません');
+    }
+
+    updateFwToolbarStatus();
+  }
+
+  function updateFwToolbarStatus() {
+    const syncList = loadFwSyncList();
+    const relevant = syncList.filter(matchesPlayerFilter);
+    const synced = relevant.filter(e => e.imported).length;
+    const pending = relevant.length - synced;
+    const status = document.getElementById('fwTabStatus');
+    if (status) {
+      status.textContent = `${settings.fwAutoSync ? '自動連携ON' : '手動連携'} ｜ 連携済 ${synced}件 ｜ 未連携 ${pending}件`;
+    }
+    const players = getKnownPlayers();
+    ['fwTabPlayerSelect', 'cfgFwPlayer'].forEach(id => {
+      const sel = document.getElementById(id);
+      if (!sel) return;
+      const cur = settings.syncPlayerFilter;
+      sel.innerHTML = `<option value="">全員</option>` + players.map(p =>
+        `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`
+      ).join('');
+      sel.value = players.includes(cur) ? cur : '';
+    });
+  }
+
+  function getTargetOrigin() {
+    if (window.location.origin && window.location.origin.startsWith('http')) {
+      return window.location.origin;
+    }
+    return PRODUCTION_ORIGIN;
+  }
+
+  // ====== バックアップ忘れ対策 ======
+  function getBackupInfo() {
+    if (!settings.lastBackupAt) {
+      return {
+        days: Infinity,
+        level: records.length > 0 ? 'warn' : 'ok',
+        title: '最終バックアップ：未実施',
+        sub: records.length > 0 ? `${records.length}件の記録をまだバックアップしていません` : '記録を始めるとここでお知らせします',
+        badge: records.length > 0 ? '未保存' : '記録なし'
+      };
+    }
+    const dt = new Date(settings.lastBackupAt);
+    const diffDays = Math.floor((Date.now() - dt.getTime()) / 86400000);
+    const dateStr = `${dt.getFullYear()}/${dt.getMonth() + 1}/${dt.getDate()} ${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`;
+    const when = diffDays <= 0 ? '今日' : `${diffDays}日前`;
+    if (diffDays >= 14) {
+      return { days: diffDays, level: 'danger', title: `最終バックアップ：${when}（${dateStr}）`, sub: '2週間以上あいています。念のため保存がおすすめです。', badge: '要注意' };
+    }
+    if (diffDays >= 7) {
+      return { days: diffDays, level: 'warn', title: `最終バックアップ：${when}（${dateStr}）`, sub: '1週間以上あいています。時間があるときに保存を。', badge: `${diffDays}日前` };
+    }
+    return { days: diffDays, level: 'ok', title: `最終バックアップ：${when}（${dateStr}）`, sub: '最新の状態です。', badge: 'OK' };
+  }
+
+  function renderBackupStatus() {
+    const info = getBackupInfo();
+    const box = document.getElementById('backupStatusBox');
+    box.className = `backup-status ${info.level}`;
+    document.getElementById('backupStatusTitle').textContent = info.title;
+    document.getElementById('backupStatusSub').textContent = info.sub;
+    document.getElementById('backupBadge').textContent = info.badge;
+
+    const dot = document.getElementById('headerBackupDot');
+    const overdue = records.length > 0 && info.days >= 7;
+    dot.classList.toggle('show', overdue);
+    dot.classList.toggle('danger', records.length > 0 && info.days >= 14);
+
+    const rem = document.getElementById('backupReminderBanner');
+    const today = getLocalDateStr();
+    if (overdue && settings.backupReminderDismissedDate !== today) {
+      rem.className = `banner ${info.level === 'danger' ? 'backup-danger' : 'backup-warn'}`;
+      document.getElementById('backupReminderText').innerHTML =
+        info.days === Infinity
+          ? `<strong>バックアップ未実施</strong>（現在 ${records.length}件）。機種変更・誤削除対策に保存しましょう。`
+          : `<strong>最終バックアップから ${info.days}日</strong>経過しています。`;
+      rem.style.display = 'flex';
+    } else {
+      rem.style.display = 'none';
+    }
+  }
+
+  function dismissBackupReminder() {
+    settings.backupReminderDismissedDate = getLocalDateStr();
+    saveSettings();
+    renderBackupStatus();
+  }
+
+  function openQuickDataSheet() {
+    const info = getBackupInfo();
+    const body = document.getElementById('quickDataBody');
+    body.innerHTML = `
+      <div class="backup-status ${info.level}" style="margin-bottom:12px;">
+        <div>
+          <strong>${escapeHtml(info.title)}</strong>
+          <div style="font-size:0.75rem; opacity:0.9;">${escapeHtml(info.sub)}</div>
+        </div>
+        <span class="mini-tag">${escapeHtml(info.badge)}</span>
+      </div>
+      <button type="button" class="btn btn-primary" style="width:100%; margin-bottom:8px;" onclick="closeSheet('quickDataSheet'); exportBackupJson();">バックアップ保存（JSON）</button>
+      <button type="button" class="btn btn-outline" style="width:100%; margin-bottom:8px;" onclick="closeSheet('quickDataSheet'); exportCsv();">CSV出力</button>
+      <button type="button" class="btn btn-soft" style="width:100%; margin-bottom:8px;" onclick="closeSheet('quickDataSheet'); triggerJsonRestore();">バックアップから復元（JSON）</button>
+      <button type="button" class="btn btn-outline" style="width:100%;" onclick="closeSheet('quickDataSheet'); switchTab('list'); setTimeout(() => document.getElementById('dataSection').scrollIntoView({behavior:'smooth'}), 120);">データ管理・連携設定を開く</button>
+    `;
+    openSheet('quickDataSheet');
+  }
+
+  // ====== タブ切替 ======
+  function switchTab(tab) {
+    if (!TAB_SUBTITLES[tab]) tab = 'input';
+    currentTab = tab;
+    document.querySelectorAll('.tab-pane').forEach(el => el.classList.remove('active'));
+    document.getElementById(`tab-${tab}`).classList.add('active');
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.tab === tab);
+    });
+    document.getElementById('headerSubtitle').textContent = TAB_SUBTITLES[tab];
+    document.getElementById('mainWrap').classList.toggle('footwork-mode', tab === 'footwork');
+    if (window.location.hash !== `#${tab}`) {
+      history.replaceState(null, '', `#${tab}`);
+    }
+
+    if (tab === 'footwork') {
+      ensureFootworkIframe();
+      updateFwToolbarStatus();
+    } else if (tab === 'analytics') {
+      renderAnalytics();
+    } else if (tab === 'calendar') {
+      renderCalendar();
+    } else if (tab === 'list') {
+      renderList();
+      renderBackupStatus();
+    } else if (tab === 'input') {
+      checkSameDayRecords();
+      renderInputFwBox(document.getElementById('inputDate').value);
+      renderBackupStatus();
+    }
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+
+  function ensureFootworkIframe() {
+    const iframe = document.getElementById('footworkIframe');
+    document.getElementById('fwExternalLink').href = FOOTWORK_URL;
+    if (!fwIframeLoaded) {
+      iframe.src = FOOTWORK_URL;
+      fwIframeLoaded = true;
+    }
+  }
+
+  // ====== 入力フォーム ======
+  function renderTimingChips() {
+    const row = document.getElementById('timingRow');
+    row.innerHTML = TIMINGS.map(t =>
+      `<button type="button" class="timing-chip ${selectedTiming === t ? 'active' : ''}" data-t="${escapeHtml(t)}">${escapeHtml(t)}</button>`
+    ).join('');
+    document.getElementById('timingLabelCurrent').textContent = selectedTiming || '未指定';
+    row.querySelectorAll('.timing-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectedTiming = (selectedTiming === btn.dataset.t) ? '' : btn.dataset.t;
+        renderTimingChips();
+        checkSameDayRecords();
+      });
+    });
+  }
+
+  function renderTensionChips() {
+    const wrap = document.getElementById('tensionChips');
+    wrap.innerHTML = TENSIONS.map(t =>
+      `<button type="button" class="chip tension ${selectedTensions.has(t) ? 'active' : ''}" data-v="${escapeHtml(t)}">${escapeHtml(t)}</button>`
+    ).join('');
+    wrap.querySelectorAll('.chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const v = btn.dataset.v;
+        if (selectedTensions.has(v)) selectedTensions.delete(v); else selectedTensions.add(v);
+        btn.classList.toggle('active', selectedTensions.has(v));
+      });
+    });
+  }
+
+  function renderMenuChips() {
+    const wrap = document.getElementById('menuChips');
+    wrap.innerHTML = MENUS.map(m =>
+      `<button type="button" class="chip ${selectedMenus.has(m) ? 'active' : ''}" data-v="${escapeHtml(m)}">${escapeHtml(m)}</button>`
+    ).join('');
+    wrap.querySelectorAll('.chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const v = btn.dataset.v;
+        if (selectedMenus.has(v)) selectedMenus.delete(v); else selectedMenus.add(v);
+        btn.classList.toggle('active', selectedMenus.has(v));
+      });
+    });
+  }
+
+  function renderFatigueButtons() {
+    const labels = ['', '1: 元気', '2: やや軽い', '3: 普通', '4: 疲れ気味', '5: かなり疲れ'];
+    document.querySelectorAll('#fatigueRow .fatigue-btn').forEach(btn => {
+      const val = Number(btn.dataset.val);
+      btn.classList.toggle('active', selectedFatigue === val);
+    });
+    document.getElementById('fatigueHint').textContent = selectedFatigue
+      ? `${labels[selectedFatigue]}（もう一度タップすると解除できます）`
+      : '未選択（もう一度タップすると解除できます）';
+  }
+
+  function updateBmiUi() {
+    const auto = document.getElementById('autoBmiToggle').checked;
+    const pill = document.getElementById('bmiAutoPill');
+    const txt = document.getElementById('bmiAutoPillText');
+    pill.classList.toggle('off', !auto);
+    txt.textContent = auto ? '自動 ON' : '手動';
+    if (auto) calcBmi();
+  }
+
+  function calcBmi() {
+    if (!document.getElementById('autoBmiToggle').checked) return;
+    const h = toNumOrNull(document.getElementById('inputHeight').value);
+    const w = toNumOrNull(document.getElementById('inputWeight').value);
+    const bmiEl = document.getElementById('inputBmi');
+    if (h && w && h > 50) {
+      bmiEl.value = (w / ((h / 100) ** 2)).toFixed(1);
+    } else if (!editingRecordId) {
+      bmiEl.value = '';
+    }
+  }
+
+  function prefillLastHeightIfEmpty() {
+    const hEl = document.getElementById('inputHeight');
+    const tag = document.getElementById('heightAutoTag');
+    if (hEl.value) { tag.style.display = 'none'; return; }
+    const lastWithHeight = [...records]
+      .sort((a, b) => (b.date + b.updatedAt).localeCompare(a.date + a.updatedAt))
+      .find(r => r.height !== null);
+    const fallbackH = lastWithHeight ? lastWithHeight.height : settings.lastHeight;
+    if (fallbackH !== null && fallbackH !== undefined) {
+      hEl.value = fallbackH;
+      tag.style.display = 'inline-block';
+    } else {
+      tag.style.display = 'none';
+    }
+  }
+
+  function renderInputFwBox(dateStr) {
+    const box = document.getElementById('inputFwBox');
+    const list = document.getElementById('inputFwList');
+    const sessions = getFwSessionsForDate(dateStr);
+    if (!dateStr || sessions.length === 0) {
+      box.style.display = 'none';
+      list.innerHTML = '';
+      return;
+    }
+    const nums = sessions.map(s => s.achievement).filter(v => v !== null && v !== undefined && !Number.isNaN(Number(v)));
+    const avg = nums.length ? Math.round(nums.reduce((a, b) => a + Number(b), 0) / nums.length) : null;
+    document.getElementById('inputFwSummary').textContent =
+      `🏸 フットワーク ${sessions.length}件${avg !== null ? `（平均 ${avg}%）` : ''}`;
+    list.innerHTML = sessions.map(s => {
+      const ach = (s.achievement !== null && s.achievement !== undefined) ? `達成率 <strong>${s.achievement}%</strong>` : '回数のみ';
+      const tempo = s.intervalSec ? ` / ${escapeHtml(s.intervalSec)}秒` : '';
+      const who = s.player ? ` (${escapeHtml(s.player)})` : '';
+      return `<div class="fw-linked-item">
+        <span>${escapeHtml(s.time || '')} ${ach} / ${escapeHtml(s.playedCount)}回${tempo}${who}</span>
+        <span class="mini-tag green">自動連携</span>
+      </div>`;
+    }).join('');
+    box.style.display = 'block';
+  }
+
+  function checkSameDayRecords() {
+    const dateStr = document.getElementById('inputDate').value;
+    const sameDay = records.filter(r => r.date === dateStr && r.id !== editingRecordId);
+    const box = document.getElementById('sameDayBox');
+    const pills = document.getElementById('sameDayPills');
+
+    if (sameDay.length > 0) {
+      box.style.display = 'block';
+      pills.innerHTML = sameDay.map(r => {
+        const w = r.weight !== null ? ` ${r.weight}kg` : (r.footworkSessions?.length ? ' FW' : '');
+        return `<button type="button" class="same-day-pill" onclick="startEditRecord('${r.id}')">${escapeHtml(timingDisplay(r.timing))}${escapeHtml(w)}</button>`;
+      }).join('');
+    } else {
+      box.style.display = 'none';
+      pills.innerHTML = '';
+    }
+
+    const dup = records.find(r => r.date === dateStr && r.timing === selectedTiming && r.id !== editingRecordId);
+    const dupBanner = document.getElementById('duplicateBanner');
+    if (dup) {
+      document.getElementById('duplicateText').textContent =
+        `「${formatDateJp(dateStr)}・${timingDisplay(selectedTiming)}」の記録がすでにあります`;
+      dupBanner.style.display = 'flex';
+      dupBanner.dataset.dupId = dup.id;
+    } else {
+      dupBanner.style.display = 'none';
+      delete dupBanner.dataset.dupId;
+    }
+  }
+
+  function loadDuplicateForEdit() {
+    const dupId = document.getElementById('duplicateBanner').dataset.dupId;
+    if (dupId) startEditRecord(dupId);
+  }
+
+  function startEditRecord(id) {
+    const r = records.find(item => item.id === id);
+    if (!r) return;
+    editingRecordId = r.id;
+    document.getElementById('formHeading').textContent = '記録を編集';
+    document.getElementById('editModeBanner').style.display = 'flex';
+    document.getElementById('editModeLabel').textContent = `${formatDateJp(r.date)}（${timingDisplay(r.timing)}）を編集中`;
+    document.getElementById('inputDate').value = r.date;
+    selectedTiming = r.timing;
+    renderTimingChips();
+    document.getElementById('inputHeight').value = r.height ?? '';
+    document.getElementById('heightAutoTag').style.display = 'none';
+    document.getElementById('inputWeight').value = r.weight ?? '';
+    document.getElementById('autoBmiToggle').checked = r.autoBmi !== false;
+    document.getElementById('inputBmi').value = r.bmi ?? '';
+    updateBmiUi();
+    document.getElementById('inputMuscle').value = r.muscle ?? '';
+    document.getElementById('inputBone').value = r.bone ?? '';
+    document.getElementById('inputBodyFat').value = r.bodyFat ?? '';
+    document.getElementById('inputSleep').value = r.sleep ?? '';
+    selectedFatigue = r.fatigue;
+    renderFatigueButtons();
+    selectedTensions = new Set(r.tensions || []);
+    renderTensionChips();
+    selectedMenus = new Set(r.menus || []);
+    renderMenuChips();
+    document.getElementById('inputMenuNote').value = r.menuNote || '';
+    document.getElementById('inputMemo').value = r.memo || '';
+    renderInputFwBox(r.date);
+    checkSameDayRecords();
+    switchTab('input');
+  }
+
+  function resetForm(overrideDate) {
+    editingRecordId = null;
+    document.getElementById('formHeading').textContent = '今日の記録を追加';
+    document.getElementById('editModeBanner').style.display = 'none';
+    const d = overrideDate || getLocalDateStr();
+    document.getElementById('inputDate').value = d;
+    selectedTiming = '';
+    renderTimingChips();
+    ['inputHeight', 'inputWeight', 'inputBmi', 'inputMuscle', 'inputBone', 'inputBodyFat', 'inputSleep', 'inputMenuNote', 'inputMemo'].forEach(id => {
+      document.getElementById(id).value = '';
+    });
+    document.getElementById('autoBmiToggle').checked = settings.autoBmi !== false;
+    updateBmiUi();
+    prefillLastHeightIfEmpty();
+    selectedFatigue = null;
+    renderFatigueButtons();
+    selectedTensions = new Set();
+    renderTensionChips();
+    selectedMenus = new Set();
+    const fwOnDate = getFwSessionsForDate(d);
+    if (fwOnDate.length > 0) selectedMenus.add('フットワーク');
+    renderMenuChips();
+    renderInputFwBox(d);
+    checkSameDayRecords();
+  }
+
+  function copyPreviousRecord() {
+    if (records.length === 0) {
+      showToast('まだコピーできる過去の記録がありません');
+      return;
+    }
+    const prev = [...records]
+      .filter(r => r.height !== null || r.weight !== null || r.muscle !== null)
+      .sort((a, b) => (b.date + b.updatedAt).localeCompare(a.date + a.updatedAt))[0]
+      || [...records].sort((a, b) => (b.date + b.updatedAt).localeCompare(a.date + a.updatedAt))[0];
+    if (!prev) return;
+    if (prev.height !== null) document.getElementById('inputHeight').value = prev.height;
+    if (prev.weight !== null) document.getElementById('inputWeight').value = prev.weight;
+    if (prev.muscle !== null) document.getElementById('inputMuscle').value = prev.muscle;
+    if (prev.bone !== null) document.getElementById('inputBone').value = prev.bone;
+    if (prev.bodyFat !== null) document.getElementById('inputBodyFat').value = prev.bodyFat;
+    if (prev.sleep !== null) document.getElementById('inputSleep').value = prev.sleep;
+    document.getElementById('heightAutoTag').style.display = 'none';
+    if (document.getElementById('autoBmiToggle').checked) calcBmi();
+    else if (prev.bmi !== null) document.getElementById('inputBmi').value = prev.bmi;
+    showToast(`${formatShortDate(prev.date)}（${timingDisplay(prev.timing)}）の値をコピーしました`);
+  }
+
+  function saveCurrentRecord() {
+    const date = document.getElementById('inputDate').value;
+    if (!date) { showToast('日付を選択してください'); return; }
+
+    const dup = records.find(r => r.date === date && r.timing === selectedTiming && r.id !== editingRecordId);
+    let targetId = editingRecordId;
+    if (dup) {
+      const ok = confirm(`「${formatDateJp(date)}・${timingDisplay(selectedTiming)}」の記録がすでにあります。\n既存の記録を上書きしますか？\n（別記録として残したい場合は「測定タイミング」を変えてください）`);
+      if (!ok) return;
+      targetId = dup.id;
+    }
+
+    const height = toNumOrNull(document.getElementById('inputHeight').value);
+    const weight = toNumOrNull(document.getElementById('inputWeight').value);
+    const autoBmi = document.getElementById('autoBmiToggle').checked;
+    let bmi = toNumOrNull(document.getElementById('inputBmi').value);
+    if (autoBmi && height && weight && height > 50) {
+      bmi = Number((weight / ((height / 100) ** 2)).toFixed(1));
+    }
+    const muscle = toNumOrNull(document.getElementById('inputMuscle').value);
+    const bone = toNumOrNull(document.getElementById('inputBone').value);
+    const bodyFat = toNumOrNull(document.getElementById('inputBodyFat').value);
+    const sleep = toNumOrNull(document.getElementById('inputSleep').value);
+    const menuNote = document.getElementById('inputMenuNote').value.trim();
+    const memo = document.getElementById('inputMemo').value.trim();
+    const fwSessions = getFwSessionsForDate(date);
+
+    if (
+      height === null && weight === null && muscle === null && bone === null && bodyFat === null &&
+      sleep === null && selectedFatigue === null && selectedTensions.size === 0 &&
+      selectedMenus.size === 0 && !menuNote && !memo && fwSessions.length === 0
+    ) {
+      showToast('何か1つ以上入力してください');
+      return;
+    }
+
+    if (height !== null) settings.lastHeight = height;
+    settings.autoBmi = autoBmi;
+    saveSettings();
+
+    const menusArr = [...selectedMenus];
+    if (fwSessions.length > 0 && !menusArr.includes('フットワーク')) menusArr.push('フットワーク');
+
+    const obj = normalizeRecord({
+      id: targetId || `rec_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      date,
+      timing: selectedTiming,
+      height,
+      weight,
+      bmi,
+      autoBmi,
+      muscle,
+      bone,
+      bodyFat,
+      sleep,
+      fatigue: selectedFatigue,
+      tensions: [...selectedTensions],
+      menus: menusArr,
+      menuNote,
+      memo,
+      footworkSessions: fwSessions,
+      source: 'manual',
+      updatedAt: new Date().toISOString()
+    });
+
+    const idx = records.findIndex(r => r.id === obj.id);
+    if (idx >= 0) records[idx] = obj;
+    else records.push(obj);
+    saveRecords();
+
+    // 同期リスト側を imported 済みに
+    if (fwSessions.length > 0) {
+      const ids = new Set(fwSessions.map(s => s.id));
+      const syncList = loadFwSyncList();
+      syncList.forEach(e => { if (ids.has(e.id) && matchesPlayerFilter(e)) e.imported = true; });
+      saveFwSyncList(syncList);
+    }
+
+    resetForm(date);
+    renderAllViews();
+    showToast(idx >= 0 ? '記録を更新しました ✓' : '記録を保存しました ✓');
+  }
+
+  function deleteRecord(id) {
+    const r = records.find(i => i.id === id);
+    if (!r) return;
+    if (!confirm(`${formatDateJp(r.date)}（${timingDisplay(r.timing)}）の記録を削除しますか？`)) return;
+    records = records.filter(i => i.id !== id);
+    saveRecords();
+    if (editingRecordId === id) resetForm();
+    closeSheet('detailSheet');
+    renderAllViews();
+    showToast('記録を削除しました');
+  }
+
+  // ====== フィルタ共通 ======
+  function getFilteredRecords(days, timingFilter) {
+    let list = [...records];
+    if (days > 0) {
+      const cutoff = new Date();
+      cutoff.setDate(cutoff.getDate() - (days - 1));
+      const cutStr = getLocalDateStr(cutoff);
+      list = list.filter(r => r.date >= cutStr);
+    }
+    if (timingFilter && timingFilter !== '__all__') {
+      list = list.filter(r => r.timing === (timingFilter === '__none__' ? '' : timingFilter));
+    }
+    return list.sort((a, b) => (a.date + a.updatedAt).localeCompare(b.date + b.updatedAt));
+  }
+
+  function getFilteredFwPoints(days) {
+    const allDatesMap = new Map();
+    const cutStr = days > 0 ? (() => {
+      const d = new Date(); d.setDate(d.getDate() - (days - 1)); return getLocalDateStr(d);
+    })() : null;
+
+    const add = (s) => {
+      if (!matchesPlayerFilter(s)) return;
+      if (cutStr && s.date < cutStr) return;
+      if (s.achievement === null || s.achievement === undefined || s.achievement === '') return;
+      const n = Number(s.achievement);
+      if (Number.isNaN(n)) return;
+      if (!allDatesMap.has(s.date)) allDatesMap.set(s.date, []);
+      allDatesMap.get(s.date).push({ ...s, achievement: n });
+    };
+
+    const seen = new Set();
+    records.forEach(r => (r.footworkSessions || []).forEach(s => {
+      if (!seen.has(s.id)) { seen.add(s.id); add(s); }
+    }));
+    loadFwSyncList().forEach(s => {
+      if (!seen.has(s.id)) { seen.add(s.id); add(s); }
+    });
+
+    return [...allDatesMap.entries()]
+      .sort((a, b) => a[0].localeCompare(b[0]))
+      .map(([date, arr]) => ({
+        date,
+        value: Math.round(arr.reduce((sum, x) => sum + x.achievement, 0) / arr.length),
+        sessions: arr
+      }));
+  }
+
+  // ====== 分析タブ描画 ======
+  function renderAnalytics() {
+    const timingSel = document.getElementById('analyticsTimingFilter');
+    const timingFilter = timingSel.value || '__all__';
+    const filtered = getFilteredRecords(analyticsDays, timingFilter);
+    const uniqueDays = new Set(filtered.map(r => r.date)).size;
+    document.getElementById('analyticsCountText').textContent = `該当 ${filtered.length}件 / ${uniqueDays}日`;
+
+    // メトリックチップ
+    const mWrap = document.getElementById('metricChips');
+    mWrap.innerHTML = METRICS.map(m =>
+      `<button type="button" class="metric-chip ${m.isFw ? 'fw-chip' : ''} ${activeMetric === m.key ? 'active' : ''}" data-m="${m.key}">${escapeHtml(m.label)}</button>`
+    ).join('');
+    mWrap.querySelectorAll('.metric-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeMetric = btn.dataset.m;
+        renderAnalytics();
+      });
+    });
+
+    // グラフポイント抽出
+    const metric = METRICS.find(m => m.key === activeMetric) || METRICS[0];
+    let points = [];
+    if (metric.isFw) {
+      points = getFilteredFwPoints(analyticsDays);
+    } else {
+      points = filtered
+        .filter(r => r[metric.key] !== null && r[metric.key] !== undefined)
+        .map(r => ({ date: r.date, value: Number(r[metric.key]), recordId: r.id, timing: r.timing }));
+    }
+
+    renderSvgChart(points, metric);
+    renderKpis(filtered);
+    renderMenuSummary(filtered);
+  }
+
+  function renderSvgChart(points, metric) {
+    const container = document.getElementById('chartContainer');
+    const hint = document.getElementById('chartScrollHint');
+    if (points.length === 0) {
+      container.innerHTML = `<div class="chart-empty">${metric.isFw ? 'フットワーク達成率のデータがまだありません。「フットワーク」タブから練習して保存するとここに表示されます。' : 'この条件の記録がまだありません。'}</div>`;
+      hint.style.display = 'none';
+      return;
+    }
+
+    const spacingMode = document.getElementById('chartSpacingSelect').value;
+    const stepX = spacingMode === 'wide' ? 68 : (spacingMode === 'compact' ? 32 : 48);
+    const padL = 42, padR = 24, padT = 22, padB = 34;
+    const height = 220;
+    const minW = Math.max(container.clientWidth - 10, 320);
+    const width = Math.max(minW, padL + padR + Math.max(1, points.length - 1) * stepX);
+    hint.style.display = width > minW + 20 ? 'block' : 'none';
+
+    const vals = points.map(p => p.value);
+    let minV = metric.minY !== undefined ? metric.minY : Math.min(...vals);
+    let maxV = metric.maxY !== undefined ? metric.maxY : Math.max(...vals);
+    if (minV === maxV) { minV -= 1; maxV += 1; }
+    else if (metric.minY === undefined) {
+      const margin = (maxV - minV) * 0.16;
+      minV = Math.max(0, minV - margin);
+      maxV = maxV + margin;
+    }
+
+    const innerH = height - padT - padB;
+    const xOf = (i) => points.length === 1 ? (width / 2) : padL + i * ((width - padL - padR) / (points.length - 1));
+    const yOf = (v) => padT + innerH - ((v - minV) / (maxV - minV)) * innerH;
+
+    // グリッド
+    let gridSvg = '';
+    const ticks = 4;
+    for (let i = 0; i <= ticks; i++) {
+      const tv = minV + (maxV - minV) * (i / ticks);
+      const y = yOf(tv);
+      gridSvg += `<line x1="${padL}" y1="${y}" x2="${width - padR}" y2="${y}" stroke="#e2e8f0" stroke-width="1"/>`;
+      gridSvg += `<text x="${padL - 6}" y="${y + 4}" text-anchor="end" font-size="10" fill="#64748b">${tv.toFixed(metric.decimals)}</text>`;
+    }
+
+    // 平均ライン
+    let avgSvg = '';
+    if (document.getElementById('avgLineToggle').checked) {
+      const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
+      const ay = yOf(avg);
+      avgSvg = `<line x1="${padL}" y1="${ay}" x2="${width - padR}" y2="${ay}" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="5 4"/>
+        <text x="${width - padR}" y="${ay - 4}" text-anchor="end" font-size="9.5" fill="#475569" font-weight="700">平均 ${avg.toFixed(metric.decimals)}${metric.unit}</text>`;
+    }
+
+    // 折れ線 + 塗りつぶし
+    const pathD = points.map((p, i) => `${i === 0 ? 'M' : 'L'}${xOf(i).toFixed(1)},${yOf(p.value).toFixed(1)}`).join(' ');
+    const areaD = points.length > 1
+      ? `${pathD} L${xOf(points.length - 1).toFixed(1)},${padT + innerH} L${xOf(0).toFixed(1)},${padT + innerH} Z`
+      : '';
+
+    const showValLabels = points.length <= 16 || spacingMode === 'wide';
+    const dotsSvg = points.map((p, i) => {
+      const x = xOf(i), y = yOf(p.value);
+      const label = `${formatShortDate(p.date)}`;
+      const vStr = p.value.toFixed(metric.decimals);
+      return `
+        <g style="cursor:pointer;" onclick="openDateDetail('${p.date}')">
+          ${showValLabels ? `<text x="${x}" y="${y - 9}" text-anchor="middle" font-size="10" font-weight="700" fill="${metric.color}">${vStr}</text>` : ''}
+          <circle cx="${x}" cy="${y}" r="4.8" fill="#fff" stroke="${metric.color}" stroke-width="2.5"/>
+          <circle cx="${x}" cy="${y}" r="16" fill="transparent"/>
+          <text x="${x}" y="${height - 12}" text-anchor="middle" font-size="10" fill="#64748b">${label}</text>
+        </g>`;
+    }).join('');
+
+    container.innerHTML = `
+      <svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" style="display:block;">
+        ${gridSvg}
+        ${avgSvg}
+        ${areaD ? `<path d="${areaD}" fill="${metric.color}" opacity="0.1"/>` : ''}
+        ${points.length > 1 ? `<path d="${pathD}" fill="none" stroke="${metric.color}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
+        ${dotsSvg}
+      </svg>`;
+    container.scrollLeft = container.scrollWidth;
+  }
+
+  function renderKpis(filtered) {
+    const grid = document.getElementById('kpiGrid');
+    const items = METRICS.map(m => {
+      if (m.isFw) {
+        const pts = getFilteredFwPoints(analyticsDays);
+        if (pts.length === 0) {
+          return `<button type="button" class="kpi-card fw-kpi ${activeMetric === m.key ? 'active' : ''}" onclick="activeMetric='${m.key}'; renderAnalytics();">
+            <div class="kpi-name">${escapeHtml(m.short)}</div>
+            <div class="kpi-val">-- %</div>
+            <div class="kpi-sub">記録なし</div>
+          </button>`;
+        }
+        const latest = pts[pts.length - 1].value;
+        const avg = Math.round(pts.reduce((a, b) => a + b.value, 0) / pts.length);
+        const totalReps = pts.reduce((a, b) => a + b.sessions.reduce((x, s) => x + (Number(s.playedCount) || 0), 0), 0);
+        return `<button type="button" class="kpi-card fw-kpi ${activeMetric === m.key ? 'active' : ''}" onclick="activeMetric='${m.key}'; renderAnalytics();">
+          <div class="kpi-name">${escapeHtml(m.short)}</div>
+          <div class="kpi-val" style="color:var(--green);">${latest}%</div>
+          <div class="kpi-sub">平均 ${avg}% ｜ 累計 ${totalReps}回</div>
+        </button>`;
+      }
+      const vals = filtered.map(r => r[m.key]).filter(v => v !== null && v !== undefined).map(Number);
+      if (vals.length === 0) {
+        return `<button type="button" class="kpi-card ${activeMetric === m.key ? 'active' : ''}" onclick="activeMetric='${m.key}'; renderAnalytics();">
+          <div class="kpi-name">${escapeHtml(m.short)}</div>
+          <div class="kpi-val">--</div>
+          <div class="kpi-sub">記録なし</div>
+        </button>`;
+      }
+      const latest = vals[vals.length - 1];
+      const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
+      const diff = vals.length >= 2 ? latest - vals[vals.length - 2] : null;
+      const diffStr = diff === null ? '' : `前回比 ${diff > 0 ? '+' : ''}${diff.toFixed(m.decimals)} ｜ `;
+      return `<button type="button" class="kpi-card ${activeMetric === m.key ? 'active' : ''}" onclick="activeMetric='${m.key}'; renderAnalytics();">
+        <div class="kpi-name">${escapeHtml(m.short)}</div>
+        <div class="kpi-val">${latest.toFixed(m.decimals)}${escapeHtml(m.unit)}</div>
+        <div class="kpi-sub">${diffStr}平均 ${avg.toFixed(m.decimals)}</div>
+      </button>`;
+    });
+    grid.innerHTML = items.join('');
+  }
+
+  function renderMenuSummary(filtered) {
+    const counts = new Map();
+    filtered.forEach(r => (r.menus || []).forEach(m => counts.set(m, (counts.get(m) || 0) + 1)));
+    const box = document.getElementById('menuSummaryList');
+    if (counts.size === 0) {
+      box.innerHTML = '<div class="hint">練習メニューの記録がまだありません</div>';
+      return;
+    }
+    const sorted = [...counts.entries()].sort((a, b) => b[1] - a[1]);
+    const max = sorted[0][1];
+    box.innerHTML = sorted.map(([name, cnt]) => `
+      <div class="menu-bar-item" onclick="jumpToListByMenu('${escapeHtml(name)}')">
+        <span class="menu-bar-name">${escapeHtml(name)}</span>
+        <div class="menu-bar-track"><div class="menu-bar-fill ${name === 'フットワーク' ? 'fw' : ''}" style="width:${(cnt / max) * 100}%"></div></div>
+        <span class="menu-bar-count">${cnt}回</span>
+      </div>`).join('');
+  }
+
+  function jumpToListByMenu(menu) {
+    document.getElementById('listMenuFilter').value = menu;
+    switchTab('list');
+  }
+
+  // ====== カレンダータブ ======
+  function shiftMonth(delta) {
+    calMonth += delta;
+    if (calMonth < 0) { calMonth = 11; calYear--; }
+    if (calMonth > 11) { calMonth = 0; calYear++; }
+    renderCalendar();
+  }
+
+  function goTodayMonth() {
+    const now = new Date();
+    calYear = now.getFullYear();
+    calMonth = now.getMonth();
+    renderCalendar();
+  }
+
+  function renderCalendar() {
+    document.getElementById('calTitle').textContent = `${calYear}年 ${calMonth + 1}月`;
+    const firstDow = new Date(calYear, calMonth, 1).getDay();
+    const lastDay = new Date(calYear, calMonth + 1, 0).getDate();
+    const todayStr = getLocalDateStr();
+    const grid = document.getElementById('calGrid');
+    let html = '';
+    for (let i = 0; i < firstDow; i++) html += '<div class="cal-cell empty"></div>';
+
+    for (let d = 1; d <= lastDay; d++) {
+      const dateStr = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      const dayRecs = records.filter(r => r.date === dateStr);
+      const fwList = getFwSessionsForDate(dateStr);
+      const hasBody = dayRecs.some(r => r.weight !== null || r.bodyFat !== null || r.height !== null || r.source !== 'footwork');
+      const hasFw = fwList.length > 0;
+      const latestW = dayRecs.filter(r => r.weight !== null).sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)))[0]?.weight;
+      const fwNums = fwList.map(s => s.achievement).filter(v => v !== null && v !== undefined && !Number.isNaN(Number(v)));
+      const fwAvg = fwNums.length ? Math.round(fwNums.reduce((a, b) => a + Number(b), 0) / fwNums.length) : null;
+
+      const classes = ['cal-cell'];
+      if (dateStr === todayStr) classes.push('today');
+      if (dayRecs.length > 0) classes.push('has-rec');
+      else if (hasFw) classes.push('has-fw');
+
+      html += `<div class="${classes.join(' ')}" onclick="onCalendarDayTap('${dateStr}')">
+        <div class="cal-day-num">${d}</div>
+        <div class="cal-dots">
+          ${hasBody ? '<span class="dot body"></span>' : ''}
+          ${hasFw ? '<span class="dot fw"></span>' : ''}
+        </div>
+        ${latestW !== undefined ? `<div class="cal-mini">${latestW}</div>` : ''}
+        ${fwAvg !== null ? `<div class="cal-mini fw">${fwAvg}%</div>` : ''}
+      </div>`;
+    }
+    grid.innerHTML = html;
+  }
+
+  function onCalendarDayTap(dateStr) {
+    const dayRecs = records.filter(r => r.date === dateStr);
+    const fwList = getFwSessionsForDate(dateStr);
+    if (dayRecs.length === 0 && fwList.length === 0) {
+      resetForm(dateStr);
+      switchTab('input');
+      showToast(`${formatShortDate(dateStr)}の入力画面を開きました`);
+      return;
+    }
+    openDateDetail(dateStr);
+  }
+
+  function openDateDetail(dateStr) {
+    const dayRecs = records.filter(r => r.date === dateStr).sort((a, b) => String(a.updatedAt).localeCompare(String(b.updatedAt)));
+    const fwList = getFwSessionsForDate(dateStr);
+    document.getElementById('detailTitle').textContent = formatDateJp(dateStr);
+
+    let html = '';
+    if (dayRecs.length > 0) {
+      html += dayRecs.map(r => renderRecordCardHtml(r, true)).join('');
+    }
+    if (fwList.length > 0) {
+      html += `<div class="fw-linked-box" style="margin-top:8px;">
+        <div class="fw-linked-head"><span>🏸 この日のフットワーク (${fwList.length}件)</span></div>
+        ${fwList.map(s => {
+          const ach = (s.achievement !== null && s.achievement !== undefined) ? `達成率 <strong>${s.achievement}%</strong>` : '回数のみ';
+          return `<div class="fw-linked-item">
+            <span>${escapeHtml(s.time || '')} ${ach} / ${escapeHtml(s.playedCount)}回 / ${escapeHtml(s.intervalSec || '--')}秒${s.player ? ` (${escapeHtml(s.player)})` : ''}</span>
+          </div>`;
+        }).join('')}
+      </div>`;
+    }
+    html += `<button type="button" class="btn btn-primary" style="width:100%; margin-top:10px;" onclick="closeSheet('detailSheet'); resetForm('${dateStr}'); switchTab('input');">この日に新しい記録を追加</button>`;
+
+    document.getElementById('detailBody').innerHTML = html;
+    openSheet('detailSheet');
+  }
+
+  // ====== 一覧タブ描画 ======
+  function renderRecordCardHtml(r, inSheet = false) {
+    const stats = [];
+    if (r.weight !== null) stats.push(`体重 <strong>${r.weight}kg</strong>`);
+    if (r.bodyFat !== null) stats.push(`体脂肪 <strong>${r.bodyFat}%</strong>`);
+    if (r.muscle !== null) stats.push(`筋肉 <strong>${r.muscle}kg</strong>`);
+    if (r.bmi !== null) stats.push(`BMI <strong>${r.bmi}</strong>`);
+    if (r.bone !== null) stats.push(`骨量 ${r.bone}kg`);
+    if (r.height !== null) stats.push(`身長 ${r.height}cm`);
+    if (r.sleep !== null) stats.push(`睡眠 ${r.sleep}h`);
+    if (r.fatigue !== null) stats.push(`疲労 ${r.fatigue}/5`);
+
+    const fwArr = r.footworkSessions || [];
+    const fwNums = fwArr.map(s => s.achievement).filter(v => v !== null && v !== undefined && !Number.isNaN(Number(v)));
+    const fwBadge = fwArr.length > 0
+      ? `<span class="r-pill fw">FW ${fwArr.length}件${fwNums.length ? ` / 平均${Math.round(fwNums.reduce((a, b) => a + Number(b), 0) / fwNums.length)}%` : ''}</span>`
+      : '';
+
+    const noteCombined = [r.menuNote, r.memo].filter(Boolean).join('\n');
+    return `
+      <div class="rec-card">
+        <div class="rec-top">
+          <span class="rec-date">${formatDateJp(r.date)}</span>
+          <div style="display:flex; gap:4px; align-items:center;">
+            ${fwBadge}
+            <span class="r-pill timing">${escapeHtml(timingDisplay(r.timing))}</span>
+          </div>
+        </div>
+        ${stats.length ? `<div class="rec-metrics">${stats.map(s => `<span>${s}</span>`).join('')}</div>` : ''}
+        ${(r.menus.length || r.tensions.length) ? `
+          <div class="rec-chips">
+            ${r.menus.map(m => `<span class="r-pill">${escapeHtml(m)}</span>`).join('')}
+            ${r.tensions.map(t => `<span class="r-pill tension">張り: ${escapeHtml(t)}</span>`).join('')}
+          </div>` : ''}
+        ${noteCombined ? `<div class="rec-note">${escapeHtml(noteCombined)}</div>` : ''}
+        <div class="rec-actions">
+          <button type="button" class="btn btn-soft btn-xs" onclick="${inSheet ? "closeSheet('detailSheet');" : ''} startEditRecord('${r.id}')">編集</button>
+          <button type="button" class="btn btn-danger btn-xs" onclick="deleteRecord('${r.id}')">削除</button>
+        </div>
+      </div>`;
+  }
+
+  function resetListFilters() {
+    document.getElementById('listTimingFilter').value = '__all__';
+    document.getElementById('listMenuFilter').value = '__all__';
+    document.getElementById('listSortSelect').value = 'desc';
+    renderList();
+  }
+
+  function renderList() {
+    const tF = document.getElementById('listTimingFilter').value;
+    const mF = document.getElementById('listMenuFilter').value;
+    const sort = document.getElementById('listSortSelect').value;
+
+    let list = [...records];
+    if (tF && tF !== '__all__') list = list.filter(r => r.timing === (tF === '__none__' ? '' : tF));
+    if (mF && mF !== '__all__') list = list.filter(r => (r.menus || []).includes(mF));
+
+    const avgFw = (r) => {
+      const nums = (r.footworkSessions || []).map(s => s.achievement).filter(v => v !== null && v !== undefined && !Number.isNaN(Number(v)));
+      return nums.length ? nums.reduce((a, b) => a + Number(b), 0) / nums.length : -1;
+    };
+
+    list.sort((a, b) => {
+      if (sort === 'asc') return (a.date + a.updatedAt).localeCompare(b.date + b.updatedAt);
+      if (sort === 'weight_desc') return (b.weight ?? -1) - (a.weight ?? -1);
+      if (sort === 'weight_asc') return (a.weight ?? 9999) - (b.weight ?? 9999);
+      if (sort === 'fw_desc') return avgFw(b) - avgFw(a);
+      return (b.date + b.updatedAt).localeCompare(a.date + a.updatedAt);
+    });
+
+    document.getElementById('listCountText').textContent = `${list.length}件`;
+    const box = document.getElementById('listContainer');
+    if (list.length === 0) {
+      box.innerHTML = '<div class="chart-empty">該当する記録がありません</div>';
+      return;
+    }
+    box.innerHTML = list.map(r => renderRecordCardHtml(r, false)).join('');
+  }
+
+  // ====== CSV / JSON バックアップ・復元 ======
+  function downloadTextFile(filename, content, mime) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function csvEscape(v) {
+    const s = String(v ?? '');
+    return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  }
+
+  function exportCsv() {
+    const headers = ['日付', 'タイミング', '身長(cm)', '体重(kg)', 'BMI', '筋肉量(kg)', '推定骨量(kg)', '体脂肪率(%)', '睡眠時間(h)', '疲労度', '体の張り', '練習メニュー', 'フットワーク平均達成率(%)', 'フットワーク回数', 'メニュー補足', 'メモ'];
+    const sorted = [...records].sort((a, b) => a.date.localeCompare(b.date));
+    const rows = sorted.map(r => {
+      const fw = r.footworkSessions || [];
+      const fwNums = fw.map(s => s.achievement).filter(v => v !== null && v !== undefined && !Number.isNaN(Number(v)));
+      const fwAvg = fwNums.length ? Math.round(fwNums.reduce((a, b) => a + Number(b), 0) / fwNums.length) : '';
+      const fwReps = fw.length ? fw.reduce((a, b) => a + (Number(b.playedCount) || 0), 0) : '';
+      return [
+        r.date, timingDisplay(r.timing), r.height ?? '', r.weight ?? '', r.bmi ?? '',
+        r.muscle ?? '', r.bone ?? '', r.bodyFat ?? '', r.sleep ?? '', r.fatigue ?? '',
+        (r.tensions || []).join('・'), (r.menus || []).join('・'), fwAvg, fwReps, r.menuNote || '', r.memo || ''
+      ].map(csvEscape).join(',');
+    });
+    const bom = '\uFEFF';
+    downloadTextFile(`badminton-records-${getLocalDateStr()}.csv`, bom + headers.join(',') + '\n' + rows.join('\n'), 'text/csv;charset=utf-8');
+    settings.lastCsvAt = new Date().toISOString();
+    saveSettings();
+    showToast('CSVを書き出しました ✓');
+  }
+
+  function collectFwPlayerData() {
+    const fwPlayers = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith('fw_data_')) {
+        try { fwPlayers[k] = JSON.parse(localStorage.getItem(k) || '[]'); } catch {}
+      }
+    }
+    return fwPlayers;
+  }
+
+  function exportBackupJson() {
+    const payload = {
+      app: 'badminton-record',
+      version: 2,
+      exportedAt: new Date().toISOString(),
+      records,
+      settings: { ...settings, lastBackupAt: new Date().toISOString() },
+      footworkSync: loadFwSyncList(),
+      footworkPlayers: collectFwPlayerData()
+    };
+    downloadTextFile(`badminton-backup-${getLocalDateStr()}.json`, JSON.stringify(payload, null, 2), 'application/json');
+    settings.lastBackupAt = payload.exportedAt;
+    settings.backupReminderDismissedDate = null;
+    saveSettings();
+    renderBackupStatus();
+    showToast('バックアップ（JSON）を保存しました ✓');
+  }
+
+  function triggerJsonRestore() {
+    document.getElementById('jsonFileInput').value = '';
+    document.getElementById('jsonFileInput').click();
+  }
+
+  document.getElementById('jsonFileInput').addEventListener('change', (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const data = JSON.parse(String(reader.result || '{}'));
+        let incomingRecords = [];
+        if (Array.isArray(data)) incomingRecords = data;
+        else if (Array.isArray(data.records)) incomingRecords = data.records;
+        else if (Array.isArray(data.entries)) incomingRecords = data.entries;
+        else throw new Error('対応する記録配列が見つかりません');
+
+        const normalized = incomingRecords.map(normalizeRecord);
+        const replace = confirm(`バックアップに ${normalized.length}件の記録があります。\n\nOK：既存データと統合（重複IDは更新）\nキャンセル：全データをバックアップで置き換えるかを次で確認`);
+        if (replace) {
+          const map = new Map(records.map(r => [r.id, r]));
+          normalized.forEach(r => map.set(r.id, r));
+          records = [...map.values()];
+        } else {
+          if (!confirm('本当に現在のデータをすべてバックアップ内容で置き換えますか？')) return;
+          records = normalized;
+        }
+        saveRecords();
+
+        if (Array.isArray(data.footworkSync)) {
+          const sMap = new Map(loadFwSyncList().map(i => [i.id, i]));
+          data.footworkSync.forEach(i => sMap.set(i.id, i));
+          saveFwSyncList([...sMap.values()]);
+        }
+        if (data.footworkPlayers && typeof data.footworkPlayers === 'object') {
+          Object.entries(data.footworkPlayers).forEach(([k, arr]) => {
+            if (k.startsWith('fw_data_') && Array.isArray(arr)) {
+              localStorage.setItem(k, JSON.stringify(arr));
+            }
+          });
+        }
+        if (data.settings && typeof data.settings === 'object') {
+          settings = { ...settings, ...data.settings };
+          saveSettings();
+        }
+        renderAllViews();
+        showToast(`${normalized.length}件を復元しました ✓`);
+      } catch (err) {
+        alert('バックアップの読み込みに失敗しました: ' + err.message);
+      }
+    };
+    reader.readAsText(file, 'utf-8');
+  });
+
+  function scanLegacyLocalStorage() {
+    const candidates = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k || k === RECORDS_KEY || k === SETTINGS_KEY || k === FW_SYNC_KEY || k.startsWith('fw_')) continue;
+      try {
+        const parsed = JSON.parse(localStorage.getItem(k) || 'null');
+        const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.records) ? parsed.records : null);
+        if (arr && arr.length > 0 && typeof arr[0] === 'object' && arr[0].date) {
+          candidates.push({ key: k, arr });
+        }
+      } catch {}
+    }
+    if (candidates.length === 0) {
+      showToast('旧形式の記録は見つかりませんでした（JSON復元をご利用ください）');
+      return;
+    }
+    const summary = candidates.map(c => `・${c.key}（${c.arr.length}件）`).join('\n');
+    if (!confirm(`以下の旧データが見つかりました。現在の記録に統合しますか？\n\n${summary}`)) return;
+    let added = 0;
+    const existKeys = new Set(records.map(r => `${r.date}|${r.timing}|${r.weight ?? ''}`));
+    candidates.forEach(c => {
+      c.arr.forEach(raw => {
+        const nr = normalizeRecord(raw);
+        const sig = `${nr.date}|${nr.timing}|${nr.weight ?? ''}`;
+        if (!existKeys.has(sig)) {
+          records.push(nr);
+          existKeys.add(sig);
+          added++;
+        }
+      });
+    });
+    saveRecords();
+    renderAllViews();
+    showToast(`旧データから ${added}件を取り込みました ✓`);
+  }
+
+  function clearAllData() {
+    if (!confirm('保存されているすべての記録を削除します。\n先に「バックアップ保存 (JSON)」をしておくことをおすすめします。続けますか？')) return;
+    if (!confirm('本当によろしいですか？（元に戻せません）')) return;
+    records = [];
+    saveRecords();
+    resetForm();
+    renderAllViews();
+    showToast('記録を初期化しました');
+  }
+
+  // ====== フィルタ選択肢初期化 ======
+  function populateFilterSelects() {
+    const tOpts = `<option value="__all__">タイミング：すべて</option>` +
+      TIMINGS.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('') +
+      `<option value="__none__">未指定</option>`;
+    document.getElementById('analyticsTimingFilter').innerHTML = tOpts;
+    document.getElementById('listTimingFilter').innerHTML = tOpts;
+
+    document.getElementById('listMenuFilter').innerHTML =
+      `<option value="__all__">メニュー：すべて</option>` +
+      MENUS.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join('');
+
+    document.getElementById('cfgFwTiming').innerHTML =
+      TIMINGS.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('') +
+      `<option value="">未指定</option>`;
+  }
+
+  function applySettingsToUi() {
+    document.getElementById('cfgFwAutoSync').checked = settings.fwAutoSync !== false;
+    document.getElementById('cfgFwAutoCreate').checked = settings.fwAutoCreate !== false;
+    document.getElementById('cfgFwTiming').value = settings.fwDefaultTiming ?? '練習後';
+    updateFwToolbarStatus();
+  }
+
+  function renderAllViews() {
+    renderBackupStatus();
+    renderInputFwBox(document.getElementById('inputDate').value);
+    checkSameDayRecords();
+    updateFwToolbarStatus();
+    if (currentTab === 'analytics') renderAnalytics();
+    else if (currentTab === 'calendar') renderCalendar();
+    else if (currentTab === 'list') renderList();
+  }
+
+  // ====== PWA インストール & Service Worker ======
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    if (localStorage.getItem('hide_install_banner') !== '1') {
+      document.getElementById('installBanner').style.display = 'flex';
+    }
+  });
+
+  function dismissInstallBanner() {
+    localStorage.setItem('hide_install_banner', '1');
+    document.getElementById('installBanner').style.display = 'none';
+  }
+
+  async function runInstallPrompt() {
+    if (!deferredInstallPrompt) {
+      alert('ブラウザのメニューから「ホーム画面に追加」または「アプリをインストール」を選択してください。');
+      return;
+    }
+    deferredInstallPrompt.prompt();
+    await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    document.getElementById('installBanner').style.display = 'none';
+  }
+  document.getElementById('installBannerBtn').addEventListener('click', runInstallPrompt);
+
+  if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+
+  // ====== イベント結線 ======
+  document.getElementById('inputDate').addEventListener('change', (e) => {
+    const d = e.target.value;
+    renderInputFwBox(d);
+    const sessions = getFwSessionsForDate(d);
+    if (sessions.length > 0 && !selectedMenus.has('フットワーク')) {
+      selectedMenus.add('フットワーク');
+      renderMenuChips();
+    }
+    checkSameDayRecords();
+  });
+
+  document.getElementById('inputHeight').addEventListener('input', () => {
+    document.getElementById('heightAutoTag').style.display = 'none';
+    calcBmi();
+  });
+  document.getElementById('inputWeight').addEventListener('input', calcBmi);
+  document.getElementById('autoBmiToggle').addEventListener('change', () => {
+    settings.autoBmi = document.getElementById('autoBmiToggle').checked;
+    saveSettings();
+    updateBmiUi();
+  });
+  document.getElementById('inputBmi').addEventListener('input', () => {
+    if (document.getElementById('autoBmiToggle').checked) {
+      document.getElementById('autoBmiToggle').checked = false;
+      settings.autoBmi = false;
+      saveSettings();
+      updateBmiUi();
+    }
+  });
+
+  document.querySelectorAll('#fatigueRow .fatigue-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const val = Number(btn.dataset.val);
+      selectedFatigue = (selectedFatigue === val) ? null : val;
+      renderFatigueButtons();
+    });
+  });
+
+  document.querySelectorAll('#periodRow .seg-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#periodRow .seg-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      analyticsDays = Number(btn.dataset.days);
+      renderAnalytics();
+    });
+  });
+  document.getElementById('analyticsTimingFilter').addEventListener('change', renderAnalytics);
+  document.getElementById('avgLineToggle').addEventListener('change', renderAnalytics);
+  document.getElementById('chartSpacingSelect').addEventListener('change', renderAnalytics);
+
+  document.getElementById('listTimingFilter').addEventListener('change', renderList);
+  document.getElementById('listMenuFilter').addEventListener('change', renderList);
+  document.getElementById('listSortSelect').addEventListener('change', renderList);
+
+  document.getElementById('cfgFwAutoSync').addEventListener('change', (e) => {
+    settings.fwAutoSync = e.target.checked;
+    saveSettings();
+    updateFwToolbarStatus();
+  });
+  document.getElementById('cfgFwAutoCreate').addEventListener('change', (e) => {
+    settings.fwAutoCreate = e.target.checked;
+    saveSettings();
+  });
+  document.getElementById('cfgFwTiming').addEventListener('change', (e) => {
+    settings.fwDefaultTiming = e.target.value;
+    saveSettings();
+  });
+
+  function onPlayerFilterChange(val) {
+    settings.syncPlayerFilter = val;
+    saveSettings();
+    updateFwToolbarStatus();
+    syncFootworkEntries(false);
+    renderAllViews();
+  }
+  document.getElementById('cfgFwPlayer').addEventListener('change', (e) => onPlayerFilterChange(e.target.value));
+  document.getElementById('fwTabPlayerSelect').addEventListener('change', (e) => onPlayerFilterChange(e.target.value));
+
+  // シートの外側タップで閉じる
+  document.querySelectorAll('.sheet-backdrop').forEach(bg => {
+    bg.addEventListener('click', (e) => { if (e.target === bg) bg.classList.remove('active'); });
+  });
+
+  // フットワーク iframe / 別タブからのリアルタイム連携
+  window.addEventListener('message', (e) => {
+    if (e.origin !== PRODUCTION_ORIGIN && e.origin !== window.location.origin) return;
+    if (e.data?.type === 'FOOTWORK_COMPLETED' && e.data.entry) {
+      const list = loadFwSyncList();
+      if (!list.some(item => item.id === e.data.entry.id)) {
+        list.push(e.data.entry);
+        saveFwSyncList(list);
+      }
+      syncFootworkEntries(false);
+    } else if (e.data?.type === 'SWITCH_BADMINTON_TAB' && e.data.tab) {
+      syncFootworkEntries(false);
+      switchTab(e.data.tab);
+    } else if (e.data?.type === 'PLAYERS_LIST') {
+      updateFwToolbarStatus();
+    }
+  });
+
+  window.addEventListener('storage', (e) => {
+    if (e.key === FW_SYNC_KEY) {
+      syncFootworkEntries(false);
+    }
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      syncFootworkEntries(false);
+      renderBackupStatus();
+    }
+  });
+
+  // ====== 初期化 ======
+  (function init() {
+    loadState();
+    populateFilterSelects();
+    applySettingsToUi();
+    resetForm();
+    syncFootworkEntries(false);
+    renderBackupStatus();
+
+    const hash = window.location.hash.replace('#', '');
+    if (hash === 'data') {
+      switchTab('list');
+      setTimeout(() => document.getElementById('dataSection').scrollIntoView({ behavior: 'auto' }), 80);
+    } else if (TAB_SUBTITLES[hash]) {
+      switchTab(hash);
+    }
+  })();
+</script>
+</body>
+</html>
