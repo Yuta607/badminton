@@ -879,6 +879,81 @@
   }
   .sheet-head h3 { margin: 0; font-size: 1.05rem; }
 
+  /* シート階層（設定画面からリセット・詳細を上に重ねる） */
+  #settingsSheet { z-index: 80; }
+  #detailSheet { z-index: 85; }
+  #resetSheet { z-index: 95; }
+
+  /* ====== 設定シート（全設定まとめ） ====== */
+  .sheet.settings-sheet {
+    background: var(--bg);
+    height: 92dvh;
+    max-height: 92dvh;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .settings-sheet-head {
+    background: #fff;
+    padding: 14px 16px 10px;
+    border-bottom: 1px solid var(--border);
+    border-radius: 20px 20px 0 0;
+    flex-shrink: 0;
+  }
+  .settings-sheet-head-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .settings-sheet-head-top h3 {
+    margin: 0;
+    font-size: 1.08rem;
+    font-weight: 800;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .settings-nav-pills {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .settings-nav-pills::-webkit-scrollbar { display: none; }
+  .settings-nav-pill {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    min-height: 32px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--input-border);
+    background: #fff;
+    color: #334155;
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+  .settings-nav-pill.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+  .settings-sheet-scroll {
+    position: relative;
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 12px 14px max(28px, env(safe-area-inset-bottom));
+    scroll-behavior: smooth;
+  }
+  .settings-sheet-scroll .card {
+    scroll-margin-top: 10px;
+  }
+
   /* ====== トースト ====== */
   .toast {
     position: fixed;
@@ -922,11 +997,10 @@
         <p id="headerSubtitle">今日の記録を追加・編集</p>
       </div>
     </div>
-    <button type="button" class="icon-btn" id="quickBackupBtn" aria-label="バックアップ・設定" onclick="openQuickDataSheet()">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-        <polyline points="7 10 12 15 17 10"/>
-        <line x1="12" y1="15" x2="12" y2="3"/>
+    <button type="button" class="icon-btn" id="settingsBtn" aria-label="設定・バックアップ" title="設定・バックアップ" onclick="openSettingsSheet()">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
       </svg>
       <span class="alert-dot" id="headerBackupDot"></span>
     </button>
@@ -1190,7 +1264,7 @@
       </div>
     </section>
 
-    <!-- ====== 4. 一覧・設定タブ ====== -->
+    <!-- ====== 4. 一覧タブ ====== -->
     <section id="tab-list" class="tab-pane">
       <div class="card">
         <div class="card-head">
@@ -1213,6 +1287,110 @@
         </div>
         <div id="listContainer"></div>
       </div>
+
+         <div class="hint" style="text-align:center; padding:4px 0 8px;">※マイ設定・タグ編集・バックアップ・各種設定は右上の設定マーク（⚙）から開けます。</div>  </section>
+
+    <!-- ====== 5. フットワークタブ ====== -->
+    <section id="tab-footwork" class="tab-pane">
+      <div class="fw-toolbar">
+        <div class="fw-toolbar-row">
+          <strong style="font-size:0.88rem; color:#166534;">🏸 フットワーク連携</strong>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn btn-green btn-xs" onclick="syncFootworkEntries(true)">🔄 同期</button>
+            <a class="btn btn-outline btn-xs" id="fwExternalLink" href="https://yuta607.github.io/-/" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">外部で開く ↗</a>
+          </div>
+        </div>
+        <div class="fw-toolbar-row">
+          <select id="fwTabPlayerSelect" aria-label="対象プレイヤー"></select>
+          <span class="fw-status-text" id="fwTabStatus">連携待機中</span>
+        </div>
+      </div>
+
+      <div class="fw-iframe-wrap">
+        <iframe id="footworkIframe" src="about:blank" title="フットワーク練習アプリ" allow="wake-lock"></iframe>
+      </div>
+      <div class="hint" style="margin-top:6px;">
+        ※トレーニング終了時に保存すると自動でこのアプリの記録・カレンダー・分析グラフ（フットワーク達成率）へ反映されます。読み込めない場合は「外部で開く ↗」から開いてください。
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ====== ボトムナビ（5タブ） ====== -->
+  <nav class="bottom-nav" aria-label="メインナビゲーション">
+    <button type="button" class="nav-btn active" data-tab="input" onclick="switchTab('input')">
+      <span class="nav-ico">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+      </span>
+      入力
+    </button>
+    <button type="button" class="nav-btn" data-tab="analytics" onclick="switchTab('analytics')">
+      <span class="nav-ico">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 14 4-4 4 3 5-6"/></svg>
+      </span>
+      分析
+    </button>
+    <button type="button" class="nav-btn" data-tab="calendar" onclick="switchTab('calendar')">
+      <span class="nav-ico">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      </span>
+      カレンダー
+    </button>
+    <button type="button" class="nav-btn" data-tab="list" onclick="switchTab('list')">
+      <span class="nav-ico">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+      </span>
+      一覧
+    </button>
+    <button type="button" class="nav-btn fw-nav" data-tab="footwork" onclick="switchTab('footwork')">
+      <span class="nav-ico">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      </span>
+      フットワーク
+    </button>
+  </nav>
+
+  <!-- ====== 詳細ボトムシート ====== -->
+  <div class="sheet-backdrop" id="detailSheet" role="dialog" aria-modal="true">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h3 id="detailTitle">詳細</h3>
+        <button type="button" class="close-x" onclick="closeSheet('detailSheet')" aria-label="閉じる">×</button>
+      </div>
+      <div id="detailBody"></div>
+    </div>
+  </div>
+
+  <!-- ====== 設定・バックアップシート（全設定まとめ） ====== -->
+  <div class="sheet-backdrop" id="settingsSheet" role="dialog" aria-modal="true" aria-labelledby="settingsSheetTitle">
+    <div class="sheet settings-sheet">
+      <div class="settings-sheet-head">
+        <div class="settings-sheet-head-top">
+          <h3 id="settingsSheetTitle">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="color:var(--primary);">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+            設定・バックアップ
+          </h3>
+          <button type="button" class="close-x" onclick="closeSheet('settingsSheet')" aria-label="閉じる">×</button>
+        </div>
+        <div class="settings-nav-pills" id="settingsNavPills">
+          <button type="button" class="settings-nav-pill active" data-sec="myProfileSection" onclick="scrollToSettingsSection('myProfileSection')">マイ設定</button>
+          <button type="button" class="settings-nav-pill" data-sec="tagCustomSection" onclick="scrollToSettingsSection('tagCustomSection')">タグ・部位</button>
+          <button type="button" class="settings-nav-pill" data-sec="dataSection" onclick="scrollToSettingsSection('dataSection')">データ管理</button>
+          <button type="button" class="settings-nav-pill" data-sec="fwConfigSection" onclick="scrollToSettingsSection('fwConfigSection')">FW連携</button>
+          <button type="button" class="settings-nav-pill" data-sec="aboutSection" onclick="scrollToSettingsSection('aboutSection')">アプリ情報</button>
+        </div>
+      </div>
+      <div class="settings-sheet-scroll" id="settingsSheetScroll">
+        <!-- 未バックアップ時だけ上部にクイック保存バーを表示 -->
+        <div class="banner backup-warn" id="settingsBackupAlert" style="display:none;">
+          <div id="settingsBackupAlertText"></div>
+          <div class="banner-actions">
+            <button type="button" class="btn btn-primary btn-xs" onclick="exportBackupJson()">JSON保存</button>
+          </div>
+        </div>
 
       <!-- ① マイ設定（ニックネーム・よく使う初期値） -->
       <div class="card" id="myProfileSection">
@@ -1369,7 +1547,7 @@
         </div>
 
         <div class="version-row">
-          <strong id="aboutVersionText">バージョン：v2.1.0</strong>
+          <strong id="aboutVersionText">バージョン：v2.2.0</strong>
           <span id="aboutDataSummaryText">記録 0件・自動履歴 0件</span>
         </div>
 
@@ -1389,87 +1567,7 @@
           <div class="hint">※テストデータを消したいときや、最初からはじめたいときに使えます。</div>
         </div>
       </div>
-    </section>
-
-    <!-- ====== 5. フットワークタブ ====== -->
-    <section id="tab-footwork" class="tab-pane">
-      <div class="fw-toolbar">
-        <div class="fw-toolbar-row">
-          <strong style="font-size:0.88rem; color:#166534;">🏸 フットワーク連携</strong>
-          <div style="display:flex; gap:6px;">
-            <button type="button" class="btn btn-green btn-xs" onclick="syncFootworkEntries(true)">🔄 同期</button>
-            <a class="btn btn-outline btn-xs" id="fwExternalLink" href="https://yuta607.github.io/-/" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">外部で開く ↗</a>
-          </div>
-        </div>
-        <div class="fw-toolbar-row">
-          <select id="fwTabPlayerSelect" aria-label="対象プレイヤー"></select>
-          <span class="fw-status-text" id="fwTabStatus">連携待機中</span>
-        </div>
       </div>
-
-      <div class="fw-iframe-wrap">
-        <iframe id="footworkIframe" src="about:blank" title="フットワーク練習アプリ" allow="wake-lock"></iframe>
-      </div>
-      <div class="hint" style="margin-top:6px;">
-        ※トレーニング終了時に保存すると自動でこのアプリの記録・カレンダー・分析グラフ（フットワーク達成率）へ反映されます。読み込めない場合は「外部で開く ↗」から開いてください。
-      </div>
-    </section>
-
-  </main>
-
-  <!-- ====== ボトムナビ（5タブ） ====== -->
-  <nav class="bottom-nav" aria-label="メインナビゲーション">
-    <button type="button" class="nav-btn active" data-tab="input" onclick="switchTab('input')">
-      <span class="nav-ico">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-      </span>
-      入力
-    </button>
-    <button type="button" class="nav-btn" data-tab="analytics" onclick="switchTab('analytics')">
-      <span class="nav-ico">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 14 4-4 4 3 5-6"/></svg>
-      </span>
-      分析
-    </button>
-    <button type="button" class="nav-btn" data-tab="calendar" onclick="switchTab('calendar')">
-      <span class="nav-ico">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-      </span>
-      カレンダー
-    </button>
-    <button type="button" class="nav-btn" data-tab="list" onclick="switchTab('list')">
-      <span class="nav-ico">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
-      </span>
-      一覧
-    </button>
-    <button type="button" class="nav-btn fw-nav" data-tab="footwork" onclick="switchTab('footwork')">
-      <span class="nav-ico">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-      </span>
-      フットワーク
-    </button>
-  </nav>
-
-  <!-- ====== 詳細ボトムシート ====== -->
-  <div class="sheet-backdrop" id="detailSheet" role="dialog" aria-modal="true">
-    <div class="sheet">
-      <div class="sheet-head">
-        <h3 id="detailTitle">詳細</h3>
-        <button type="button" class="close-x" onclick="closeSheet('detailSheet')" aria-label="閉じる">×</button>
-      </div>
-      <div id="detailBody"></div>
-    </div>
-  </div>
-
-  <!-- ====== クイックバックアップ・設定シート ====== -->
-  <div class="sheet-backdrop" id="quickDataSheet" role="dialog" aria-modal="true">
-    <div class="sheet">
-      <div class="sheet-head">
-        <h3>バックアップ・設定</h3>
-        <button type="button" class="close-x" onclick="closeSheet('quickDataSheet')" aria-label="閉じる">×</button>
-      </div>
-      <div id="quickDataBody"></div>
     </div>
   </div>
 
@@ -1488,7 +1586,7 @@
 
 <script>
   // ====== 設定定数 ======
-  const APP_VERSION = 'v2.1.0';
+  const APP_VERSION = 'v2.2.0';
   const APP_RELEASE_DATE = '2026-12-25';
   const FOOTWORK_URL = 'https://yuta607.github.io/-/';
   const PRODUCTION_ORIGIN = 'https://yuta607.github.io';
@@ -1518,7 +1616,7 @@
     input: '今日の記録を追加・編集',
     analytics: '変化グラフ・メニュー集計',
     calendar: '月間カレンダー',
-    list: '記録一覧・マイ設定・データ管理',
+    list: '記録一覧・絞り込み',
     footwork: 'フットワーク練習・自動連携'
   };
 
@@ -1669,11 +1767,22 @@
     toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
   }
 
+  function syncBodyScrollLock() {
+    const anyOpen = document.querySelectorAll('.sheet-backdrop.active').length > 0;
+    document.body.style.overflow = anyOpen ? 'hidden' : '';
+  }
+
   function openSheet(id) {
-    document.getElementById(id).classList.add('active');
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.classList.add('active');
+    syncBodyScrollLock();
   }
   function closeSheet(id) {
-    document.getElementById(id).classList.remove('active');
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.classList.remove('active');
+    syncBodyScrollLock();
   }
 
   // ====== ストレージ読み書き ======
@@ -2143,12 +2252,7 @@
   }
 
   function jumpToSettings(sectionId, tagTab) {
-    if (tagTab) switchTagCustomTab(tagTab);
-    switchTab('list');
-    setTimeout(() => {
-      const el = document.getElementById(sectionId);
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, 100);
+    openSettingsSheet(sectionId, tagTab);
   }
 
   // ====== ④ 保存のしくみ・バージョン・全データリセット（2段階確認） ======
@@ -2252,6 +2356,7 @@
     resetForm();
     renderAllViews();
     closeSheet('resetSheet');
+    closeSheet('settingsSheet');
     showToast(pendingResetMode === 'all' ? 'すべてのデータを初期化しました' : '記録と履歴をリセットしました');
   }
 
@@ -2464,6 +2569,21 @@
     } else {
       rem.style.display = 'none';
     }
+
+    const sAlert = document.getElementById('settingsBackupAlert');
+    const sAlertText = document.getElementById('settingsBackupAlertText');
+    if (sAlert && sAlertText) {
+      if (overdue) {
+        sAlert.className = `banner ${info.level === 'danger' ? 'backup-danger' : 'backup-warn'}`;
+        sAlertText.innerHTML =
+          info.days === Infinity
+            ? `<strong>JSONバックアップ未実施</strong>（現在 ${records.length}件）`
+            : `<strong>最終JSON保存から ${info.days}日</strong>経過しています`;
+        sAlert.style.display = 'flex';
+      } else {
+        sAlert.style.display = 'none';
+      }
+    }
   }
 
   function dismissBackupReminder() {
@@ -2472,37 +2592,41 @@
     renderBackupStatus();
   }
 
-  function openQuickDataSheet() {
-    const info = getBackupInfo();
-    const abkCount = loadAutoBackups().length;
-    const body = document.getElementById('quickDataBody');
-    const nameLine = settings.nickname
-      ? `<div style="margin-bottom:8px; font-size:0.84rem; color:#334155;">ユーザー：<strong>${escapeHtml(settings.nickname)}</strong></div>`
-      : '';
-    body.innerHTML = `
-      ${nameLine}
-      <div class="backup-status ${info.level}" style="margin-bottom:10px;">
-        <div>
-          <strong>${escapeHtml(info.title)}</strong>
-          <div style="font-size:0.75rem; opacity:0.9;">${escapeHtml(info.sub)}</div>
-        </div>
-        <span class="mini-tag">${escapeHtml(info.badge)}</span>
-      </div>
-      <div class="version-row" style="margin-bottom:12px;">
-        <span>アプリ内履歴：<strong>${abkCount} / ${settings.autoBackupLimit}件</strong></span>
-        <button type="button" class="btn btn-soft btn-xs" onclick="createManualSnapshot(); openQuickDataSheet();">今すぐ履歴を残す</button>
-      </div>
-      <button type="button" class="btn btn-primary" style="width:100%; margin-bottom:8px;" onclick="closeSheet('quickDataSheet'); exportBackupJson();">バックアップ保存（JSON）</button>
-      <button type="button" class="btn btn-outline" style="width:100%; margin-bottom:8px;" onclick="closeSheet('quickDataSheet'); exportCsv();">CSV出力</button>
-      <button type="button" class="btn btn-soft" style="width:100%; margin-bottom:8px;" onclick="closeSheet('quickDataSheet'); triggerJsonRestore();">バックアップから復元（JSON）</button>
-      <div class="data-btn-grid" style="margin-bottom:8px;">
-        <button type="button" class="btn btn-outline btn-sm" onclick="closeSheet('quickDataSheet'); jumpToSettings('myProfileSection');">マイ設定</button>
-        <button type="button" class="btn btn-outline btn-sm" onclick="closeSheet('quickDataSheet'); jumpToSettings('tagCustomSection');">タグ・部位</button>
-      </div>
-      <button type="button" class="btn btn-outline btn-sm" style="width:100%;" onclick="closeSheet('quickDataSheet'); jumpToSettings('aboutSection');">保存のしくみ・データ管理</button>
-      <div class="hint" style="text-align:center; margin-top:8px;">${escapeHtml(APP_VERSION)} ｜ データはこのスマホ内だけに保存されます</div>
-    `;
-    openSheet('quickDataSheet');
+  function setActiveSettingsPill(sectionId) {
+    document.querySelectorAll('#settingsNavPills .settings-nav-pill').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.sec === sectionId);
+    });
+  }
+
+  function scrollToSettingsSection(sectionId, instant = false) {
+    const scroller = document.getElementById('settingsSheetScroll');
+    const target = document.getElementById(sectionId);
+    if (!scroller || !target) return;
+    setActiveSettingsPill(sectionId);
+    const scrollerRect = scroller.getBoundingClientRect();
+    const targetRect = target.getBoundingClientRect();
+    const top = Math.max(0, scroller.scrollTop + (targetRect.top - scrollerRect.top) - 10);
+    scroller.scrollTo({ top, behavior: instant ? 'auto' : 'smooth' });
+  }
+
+  function openSettingsSheet(sectionId = null, tagTab = null) {
+    applyProfileToUi();
+    renderTagCustomList();
+    renderBackupStatus();
+    renderAutoBackupSection();
+    renderAboutSection();
+    updateFwToolbarStatus();
+    if (tagTab) switchTagCustomTab(tagTab);
+
+    openSheet('settingsSheet');
+
+    const scroller = document.getElementById('settingsSheetScroll');
+    if (sectionId) {
+      requestAnimationFrame(() => scrollToSettingsSection(sectionId, false));
+    } else if (scroller) {
+      scroller.scrollTo({ top: 0, behavior: 'auto' });
+      setActiveSettingsPill('myProfileSection');
+    }
   }
 
   // ====== タブ切替 ======
@@ -2530,9 +2654,6 @@
     } else if (tab === 'list') {
       renderList();
       renderBackupStatus();
-      renderAutoBackupSection();
-      renderTagCustomList();
-      renderAboutSection();
     } else if (tab === 'input') {
       checkSameDayRecords();
       renderInputFwBox(document.getElementById('inputDate').value);
@@ -3559,6 +3680,8 @@
     else if (currentTab === 'calendar') renderCalendar();
     else if (currentTab === 'list') {
       renderList();
+    }
+    if (document.getElementById('settingsSheet')?.classList.contains('active')) {
       renderTagCustomList();
     }
   }
@@ -3714,8 +3837,33 @@
   document.getElementById('fwTabPlayerSelect').addEventListener('change', (e) => onPlayerFilterChange(e.target.value));
 
   document.querySelectorAll('.sheet-backdrop').forEach(bg => {
-    bg.addEventListener('click', (e) => { if (e.target === bg) bg.classList.remove('active'); });
+    bg.addEventListener('click', (e) => { if (e.target === bg) closeSheet(bg.id); });
   });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    for (const id of ['resetSheet', 'detailSheet', 'settingsSheet']) {
+      if (document.getElementById(id)?.classList.contains('active')) {
+        closeSheet(id);
+        break;
+      }
+    }
+  });
+
+  // 設定シート内スクロールに応じて上部ナビピルの選択表示を連動
+  document.getElementById('settingsSheetScroll')?.addEventListener('scroll', () => {
+    const scroller = document.getElementById('settingsSheetScroll');
+    const secIds = ['myProfileSection', 'tagCustomSection', 'dataSection', 'fwConfigSection', 'aboutSection'];
+    const scrollerTop = scroller.getBoundingClientRect().top;
+    let activeId = secIds[0];
+    for (const id of secIds) {
+      const el = document.getElementById(id);
+      if (el && el.getBoundingClientRect().top - scrollerTop <= 80) {
+        activeId = id;
+      }
+    }
+    setActiveSettingsPill(activeId);
+  }, { passive: true });
 
   window.addEventListener('message', (e) => {
     if (e.origin !== PRODUCTION_ORIGIN && e.origin !== window.location.origin) return;
@@ -3763,13 +3911,17 @@
 
     const hash = window.location.hash.replace('#', '');
     if (hash === 'data') {
-      jumpToSettings('dataSection');
-    } else if (hash === 'profile' || hash === 'settings') {
-      jumpToSettings('myProfileSection');
+      openSettingsSheet('dataSection');
+    } else if (hash === 'profile') {
+      openSettingsSheet('myProfileSection');
+    } else if (hash === 'settings') {
+      openSettingsSheet();
     } else if (hash === 'tags') {
-      jumpToSettings('tagCustomSection');
+      openSettingsSheet('tagCustomSection');
+    } else if (hash === 'fwconfig') {
+      openSettingsSheet('fwConfigSection');
     } else if (hash === 'about') {
-      jumpToSettings('aboutSection');
+      openSettingsSheet('aboutSection');
     } else if (TAB_SUBTITLES[hash]) {
       switchTab(hash);
     }
