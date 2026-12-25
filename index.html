@@ -64,7 +64,24 @@
     background: rgba(255,255,255,0.2);
     flex-shrink: 0;
   }
-  .brand-text h1 { margin: 0; font-size: 1.12rem; line-height: 1.2; font-weight: 800; }
+  .brand-text { min-width: 0; }
+  .brand-title-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .brand-text h1 { margin: 0; font-size: 1.12rem; line-height: 1.2; font-weight: 800; flex-shrink: 0; }
+  .nickname-badge {
+    display: inline-flex;
+    align-items: center;
+    max-width: 130px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.22);
+    border: 1px solid rgba(255,255,255,0.34);
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
   .brand-text p { margin: 2px 0 0; font-size: 0.78rem; opacity: 0.92; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .icon-btn {
     position: relative;
@@ -161,11 +178,13 @@
     transition: transform 0.08s, opacity 0.15s;
   }
   .btn:active { transform: scale(0.98); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
   .btn-primary { background: var(--primary); color: #fff; }
   .btn-soft { background: var(--primary-soft); color: var(--primary); border: 1px solid var(--primary-border); }
   .btn-green { background: var(--green); color: #fff; }
   .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--input-border); }
   .btn-danger { background: var(--red-soft); color: var(--red); border: 1px solid #fca5a5; }
+  .btn-danger-solid { background: var(--red); color: #fff; }
   .btn-sm { min-height: 34px; padding: 6px 10px; font-size: 0.8rem; border-radius: 9px; }
   .btn-xs { min-height: 28px; padding: 4px 8px; font-size: 0.75rem; border-radius: 8px; }
   .close-x { background: transparent; border: none; font-size: 1.2rem; color: var(--muted); width: 32px; height: 32px; padding: 0; }
@@ -192,6 +211,9 @@
   }
   .mini-tag.manual { color: #b45309; background: var(--amber-soft); }
   .mini-tag.green { color: #166534; background: var(--green-soft); }
+  .mini-tag.preset { color: #6d28d9; background: #ede9fe; }
+  .mini-tag.muted { color: #475569; background: #f1f5f9; }
+  .mini-tag.red { color: #b91c1c; background: var(--red-soft); }
 
   input[type="text"],
   input[type="date"],
@@ -316,6 +338,7 @@
   }
   .chip.active { background: var(--primary); border-color: var(--primary); color: #fff; }
   .chip.tension.active { background: #dc2626; border-color: #dc2626; color: #fff; }
+  .chip.hidden-selected { border-style: dashed; }
 
   /* 疲労度 */
   .fatigue-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; }
@@ -329,7 +352,7 @@
     font-weight: 800;
   }
   .fatigue-btn.active { background: #f59e0b; border-color: #d97706; color: #fff; }
-  .hint { font-size: 0.76rem; color: var(--muted); margin-top: 5px; line-height: 1.4; }
+  .hint { font-size: 0.76rem; color: var(--muted); margin-top: 5px; line-height: 1.45; }
 
   /* 連携フットワークカード */
   .fw-linked-box {
@@ -533,7 +556,7 @@
   .rec-note { font-size: 0.8rem; color: #475569; margin-top: 6px; white-space: pre-wrap; line-height: 1.4; background: #f8fafc; padding: 6px 8px; border-radius: 8px; }
   .rec-actions { display: flex; justify-content: flex-end; gap: 6px; margin-top: 8px; }
 
-  /* ====== データ管理 ====== */
+  /* ====== データ管理 & 設定 ====== */
   .backup-status {
     padding: 10px 12px;
     border-radius: 12px;
@@ -560,6 +583,204 @@
   }
   .setting-row:last-child { border-bottom: none; }
   .setting-row input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--primary); }
+  .sub-section-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    color: var(--text);
+    margin: 0 0 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  /* ====== 自動バックアップ履歴 ====== */
+  .auto-backup-box {
+    border-top: 1px solid var(--border);
+    margin-top: 12px;
+    padding-top: 12px;
+  }
+  .auto-backup-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 8px;
+    max-height: 280px;
+    overflow-y: auto;
+  }
+  .auto-backup-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 10px;
+    font-size: 0.78rem;
+    flex-wrap: wrap;
+  }
+  .auto-backup-meta { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .auto-backup-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-weight: 700; color: var(--text); }
+  .auto-backup-sub { color: var(--muted); font-size: 0.72rem; }
+  .auto-backup-actions { display: flex; gap: 5px; flex-shrink: 0; }
+
+  /* ====== タグ・部位カスタマイズ ====== */
+  .tag-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    background: #f1f5f9;
+    border-radius: 11px;
+    padding: 4px;
+    margin-bottom: 10px;
+  }
+  .tag-tab-btn {
+    min-height: 36px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 0.84rem;
+    font-weight: 700;
+  }
+  .tag-tab-btn.active {
+    background: #fff;
+    color: var(--primary);
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+  }
+  .custom-tag-add-row {
+    display: flex;
+    gap: 7px;
+    margin-bottom: 8px;
+  }
+  .custom-tag-add-row input { min-height: 40px; padding: 8px 10px; font-size: 0.92rem; }
+  .custom-tag-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .custom-tag-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 7px 9px;
+  }
+  .custom-tag-row.is-hidden { opacity: 0.65; background: #f1f5f9; }
+  .custom-tag-name-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    flex: 1;
+    flex-wrap: wrap;
+  }
+  .custom-tag-name {
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--text);
+    word-break: break-word;
+  }
+  .custom-tag-row.is-hidden .custom-tag-name { text-decoration: line-through; color: var(--muted); }
+  .custom-tag-btns { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+  .order-btn {
+    min-width: 28px;
+    height: 28px;
+    padding: 0;
+    border-radius: 7px;
+    border: 1px solid var(--input-border);
+    background: #fff;
+    color: #334155;
+    font-size: 0.8rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .order-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+  /* ====== 保存のしくみ・安心案内 ====== */
+  .privacy-box {
+    background: #f0fdf4;
+    border: 1px solid #86efac;
+    border-radius: 12px;
+    padding: 11px 12px;
+    color: #14532d;
+    font-size: 0.83rem;
+    line-height: 1.5;
+    margin-bottom: 10px;
+  }
+  .privacy-box strong { display: block; font-size: 0.88rem; margin-bottom: 4px; }
+  .privacy-box ul { margin: 4px 0 0; padding-left: 18px; }
+  .privacy-box li { margin-bottom: 2px; }
+  .version-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 11px;
+    font-size: 0.8rem;
+    color: #334155;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .danger-zone {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+  .reset-warn-box {
+    background: var(--red-soft);
+    border: 1px solid #fca5a5;
+    color: #7f1d1d;
+    border-radius: 12px;
+    padding: 11px 12px;
+    font-size: 0.84rem;
+    line-height: 1.5;
+    margin-bottom: 12px;
+  }
+  .reset-radio-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .reset-radio-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    background: #f8fafc;
+    font-size: 0.83rem;
+    line-height: 1.4;
+    cursor: pointer;
+  }
+  .reset-radio-label input { margin-top: 3px; accent-color: var(--red); }
+  .reset-check-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px;
+    border: 1px solid #fca5a5;
+    border-radius: 11px;
+    background: #fff5f5;
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: #7f1d1d;
+    margin-bottom: 12px;
+    cursor: pointer;
+  }
+  .reset-check-label input { width: 18px; height: 18px; accent-color: var(--red); flex-shrink: 0; }
 
   /* ====== フットワーク埋め込みタブ ====== */
   .fw-toolbar {
@@ -642,7 +863,7 @@
   .sheet {
     width: 100%;
     max-width: 640px;
-    max-height: 82dvh;
+    max-height: 85dvh;
     overflow-y: auto;
     background: #fff;
     border-radius: 20px 20px 0 0;
@@ -694,11 +915,14 @@
     <div class="brand">
       <img src="./icon-192.png" alt="バド記録アイコン">
       <div class="brand-text">
-        <h1>バド記録</h1>
+        <div class="brand-title-row">
+          <h1>バド記録</h1>
+          <span class="nickname-badge" id="headerNicknameBadge" style="display:none;"></span>
+        </div>
         <p id="headerSubtitle">今日の記録を追加・編集</p>
       </div>
     </div>
-    <button type="button" class="icon-btn" id="quickBackupBtn" aria-label="バックアップ・データ出力" onclick="openQuickDataSheet()">
+    <button type="button" class="icon-btn" id="quickBackupBtn" aria-label="バックアップ・設定" onclick="openQuickDataSheet()">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
         <polyline points="7 10 12 15 17 10"/>
@@ -800,7 +1024,10 @@
           </div>
 
           <div class="field">
-            <label class="f-label" for="inputBone">推定骨量 (kg)</label>
+            <div class="field-label-row">
+              <label class="f-label" for="inputBone">推定骨量 (kg)</label>
+              <span class="mini-tag preset" id="boneAutoTag" style="display:none;">マイ設定</span>
+            </div>
             <input type="number" id="inputBone" step="0.1" inputmode="decimal" placeholder="2.5" enterkeyhint="next" autocomplete="off">
           </div>
 
@@ -820,8 +1047,12 @@
         </div>
 
         <div class="field">
-          <label class="f-label" for="inputSleep">睡眠時間 (h)</label>
+          <div class="field-label-row">
+            <label class="f-label" for="inputSleep">睡眠時間 (h)</label>
+            <span class="mini-tag preset" id="sleepAutoTag" style="display:none;">マイ設定</span>
+          </div>
           <input type="number" id="inputSleep" step="0.1" inputmode="decimal" placeholder="7.5" enterkeyhint="next" autocomplete="off">
+          <div class="hint" id="sleepGoalHint" style="display:none;"></div>
         </div>
 
         <div class="field">
@@ -837,12 +1068,18 @@
         </div>
 
         <div class="field">
-          <label class="f-label">体の張り・違和感（複数選択可）</label>
+          <div class="field-label-row">
+            <label class="f-label">体の張り・違和感（複数選択可）</label>
+            <button type="button" class="btn btn-outline btn-xs" onclick="jumpToSettings('tagCustomSection', 'tensions')">カスタマイズ</button>
+          </div>
           <div class="chip-group" id="tensionChips"></div>
         </div>
 
         <div class="field">
-          <label class="f-label">練習メニュー（タップで選択）</label>
+          <div class="field-label-row">
+            <label class="f-label">練習メニュー（タップで選択）</label>
+            <button type="button" class="btn btn-outline btn-xs" onclick="jumpToSettings('tagCustomSection', 'menus')">カスタマイズ</button>
+          </div>
           <div class="chip-group" id="menuChips"></div>
         </div>
 
@@ -856,7 +1093,7 @@
           <textarea id="inputMemo" placeholder="体調や気づいたことなど"></textarea>
         </div>
 
-        <div class="hint">※データと設定はこの端末のブラウザ内に保存されます（他の人には見えません）。</div>
+        <div class="hint">※データと設定はこのスマホ内だけに保存され、ほかの人には見えません。</div>
       </div>
 
       <!-- スティッキー保存ボタン（下部ナビ直上） -->
@@ -953,7 +1190,7 @@
       </div>
     </section>
 
-    <!-- ====== 4. 一覧・データ管理タブ ====== -->
+    <!-- ====== 4. 一覧・設定タブ ====== -->
     <section id="tab-list" class="tab-pane">
       <div class="card">
         <div class="card-head">
@@ -977,10 +1214,77 @@
         <div id="listContainer"></div>
       </div>
 
-      <!-- データ管理・アプリ化 -->
+      <!-- ① マイ設定（ニックネーム・よく使う初期値） -->
+      <div class="card" id="myProfileSection">
+        <div class="card-head">
+          <h2>マイ設定（ニックネーム・初期値）</h2>
+          <span class="head-sub">新規入力で自動セット</span>
+        </div>
+
+        <div class="field">
+          <label class="f-label" for="cfgNickname">ニックネーム（ヘッダーに表示・任意）</label>
+          <input type="text" id="cfgNickname" maxlength="20" placeholder="例：ゆうた" autocomplete="off">
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label class="f-label" for="cfgDefaultHeight">初期値：身長 (cm)</label>
+            <input type="number" id="cfgDefaultHeight" step="0.1" inputmode="decimal" placeholder="例：160.0" autocomplete="off">
+          </div>
+          <div class="field">
+            <label class="f-label" for="cfgDefaultSleep">目標の睡眠時間 (h)</label>
+            <input type="number" id="cfgDefaultSleep" step="0.1" inputmode="decimal" placeholder="例：7.5" autocomplete="off">
+          </div>
+          <div class="field">
+            <label class="f-label" for="cfgDefaultBone">初期値：推定骨量 (kg)</label>
+            <input type="number" id="cfgDefaultBone" step="0.1" inputmode="decimal" placeholder="任意" autocomplete="off">
+          </div>
+          <div class="field">
+            <label class="f-label" for="cfgDefaultTiming">よく使うタイミング</label>
+            <select id="cfgDefaultTiming"></select>
+          </div>
+        </div>
+
+        <div class="setting-row" style="border-top:1px solid var(--border); margin-top:4px;">
+          <span>新規入力に初期値を自動セットする</span>
+          <input type="checkbox" id="cfgAutoApplyDefaults" checked>
+        </div>
+
+        <div class="data-btn-grid" style="margin-top:8px; margin-bottom:0;">
+          <button type="button" class="btn btn-primary btn-sm" id="saveProfileBtn" onclick="saveProfileSettings()">マイ設定を保存</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="clearProfileDefaults()">初期値をクリア</button>
+        </div>
+        <div class="hint">※登録した初期値は「新規入力」を開いたときに自動セットされます。日々の入力で値を書き換えても、ここで登録した初期値は上書きされません。</div>
+      </div>
+
+      <!-- ② タグ・部位のカスタマイズ -->
+      <div class="card" id="tagCustomSection">
+        <div class="card-head">
+          <h2>タグ・部位のカスタマイズ</h2>
+          <span class="head-sub">追加・並び替え・非表示</span>
+        </div>
+
+        <div class="tag-tabs">
+          <button type="button" class="tag-tab-btn active" id="tagTabMenus" onclick="switchTagCustomTab('menus')">練習メニュー</button>
+          <button type="button" class="tag-tab-btn" id="tagTabTensions" onclick="switchTagCustomTab('tensions')">体の張り・部位</button>
+        </div>
+
+        <div class="custom-tag-add-row">
+          <input type="text" id="tagAddInput" maxlength="20" placeholder="例：サービス練習" autocomplete="off">
+          <button type="button" class="btn btn-primary btn-sm" id="tagAddBtn" onclick="addCustomTag()" style="flex-shrink:0;">追加</button>
+        </div>
+
+        <div class="hint" id="tagCustomHint" style="margin:0 0 8px;"></div>
+        <div class="custom-tag-list" id="tagCustomList"></div>
+
+        <button type="button" class="btn btn-outline btn-xs" id="tagResetDefaultBtn" onclick="resetCustomTagsToDefault()">初期の順番・表示に戻す</button>
+        <div class="hint">※非表示にした項目は新規入力ボタンから隠れますが、過去の記録に入っているデータは消えません（編集時はそのまま確認できます）。</div>
+      </div>
+
+      <!-- ③ データ管理・自動バックアップ -->
       <div class="card" id="dataSection">
         <div class="card-head">
-          <h2>データ管理・アプリ化</h2>
+          <h2>データ管理・バックアップ</h2>
         </div>
 
         <div class="backup-status warn" id="backupStatusBox">
@@ -996,27 +1300,77 @@
           <button type="button" class="btn btn-primary btn-sm" onclick="exportBackupJson()">バックアップ保存 (JSON)</button>
         </div>
         <button type="button" class="btn btn-soft btn-sm" style="width:100%; margin-bottom:8px;" onclick="triggerJsonRestore()">バックアップから復元（JSON）</button>
-        <button type="button" class="btn btn-outline btn-sm" style="width:100%; margin-bottom:12px;" onclick="scanLegacyLocalStorage()">端末内の旧データを確認・取込</button>
+        <button type="button" class="btn btn-outline btn-sm" style="width:100%;" onclick="scanLegacyLocalStorage()">端末内の旧データを確認・取込</button>
         <input type="file" id="jsonFileInput" accept=".json,application/json" style="display:none;">
 
-        <div style="border-top:1px solid var(--border); padding-top:10px; margin-bottom:12px;">
-          <div style="font-size:0.88rem; font-weight:800; color:var(--text); margin-bottom:4px;">フットワーク自動連携の設定</div>
+        <!-- ⑥ 自動バックアップのルール設定・履歴 -->
+        <div class="auto-backup-box" id="autoBackupSection">
+          <div class="sub-section-title">
+            <span>自動バックアップ（アプリ内履歴）</span>
+            <span class="head-sub" id="autoBackupStatsText">0 / 10件</span>
+          </div>
+
           <div class="setting-row">
-            <span>達成率・日付を自動で取り込む</span>
-            <input type="checkbox" id="cfgFwAutoSync" checked>
+            <span>保存・削除・復元時に履歴を残す</span>
+            <input type="checkbox" id="cfgAutoBackupEnabled" checked>
           </div>
           <div class="setting-row">
-            <span>未入力の日も自動で記録を作成する</span>
-            <input type="checkbox" id="cfgFwAutoCreate" checked>
+            <span>履歴の上限件数</span>
+            <select id="cfgAutoBackupLimit" style="width:auto; min-height:34px; padding:4px 10px; font-size:0.84rem;">
+              <option value="5">5件</option>
+              <option value="10">10件</option>
+              <option value="20">20件</option>
+            </select>
           </div>
-          <div class="setting-row">
-            <span>自動作成時のタイミング</span>
-            <select id="cfgFwTiming" style="width:auto; min-height:34px; padding:4px 8px; font-size:0.82rem;"></select>
-          </div>
-          <div class="setting-row">
-            <span>対象プレイヤー（誤混入防止）</span>
-            <select id="cfgFwPlayer" style="width:auto; min-height:34px; padding:4px 8px; font-size:0.82rem;"></select>
-          </div>
+
+          <button type="button" class="btn btn-soft btn-sm" id="manualSnapshotBtn" style="width:100%; margin-top:8px;" onclick="createManualSnapshot()">今すぐ履歴を残す</button>
+
+          <div class="hint">※この履歴も同じブラウザ内に保存されます。誤操作からの復元には便利ですが、<strong>機種変更・ブラウザのデータ消去対策</strong>には上の「バックアップ保存 (JSON)」をご利用ください。</div>
+          <div class="auto-backup-list" id="autoBackupList"></div>
+        </div>
+      </div>
+
+      <!-- フットワーク自動連携の設定 -->
+      <div class="card" id="fwConfigSection">
+        <div class="card-head">
+          <h2>フットワーク自動連携の設定</h2>
+        </div>
+        <div class="setting-row">
+          <span>達成率・日付を自動で取り込む</span>
+          <input type="checkbox" id="cfgFwAutoSync" checked>
+        </div>
+        <div class="setting-row">
+          <span>未入力の日も自動で記録を作成する</span>
+          <input type="checkbox" id="cfgFwAutoCreate" checked>
+        </div>
+        <div class="setting-row">
+          <span>自動作成時のタイミング</span>
+          <select id="cfgFwTiming" style="width:auto; min-height:34px; padding:4px 8px; font-size:0.82rem;"></select>
+        </div>
+        <div class="setting-row">
+          <span>対象プレイヤー（誤混入防止）</span>
+          <select id="cfgFwPlayer" style="width:auto; min-height:34px; padding:4px 8px; font-size:0.82rem;"></select>
+        </div>
+      </div>
+
+      <!-- ④ 保存のしくみ表示・バージョン・アプリ化・全データリセット -->
+      <div class="card" id="aboutSection">
+        <div class="card-head">
+          <h2>このアプリについて・保存のしくみ</h2>
+        </div>
+
+        <div class="privacy-box">
+          <strong>データはこのスマホ内だけに保存され、ほかの人には見えません</strong>
+          <ul>
+            <li>入力した記録・設定はサーバーへ送信されません。</li>
+            <li>同じURLを友達にシェアしても、それぞれのスマホ内で別々に保存されます。</li>
+            <li>機種変更やブラウザのデータ消去では消えるため、定期的なJSON保存がおすすめです。</li>
+          </ul>
+        </div>
+
+        <div class="version-row">
+          <strong id="aboutVersionText">バージョン：v2.1.0</strong>
+          <span id="aboutDataSummaryText">記録 0件・自動履歴 0件</span>
         </div>
 
         <div style="background:#f8fafc; border:1px solid var(--border); border-radius:12px; padding:10px 12px; margin-bottom:10px; font-size:0.82rem; line-height:1.5;">
@@ -1030,8 +1384,9 @@
 
         <div class="hint">※書き出したCSV・バックアップJSONは個人の記録なので、GitHub（Public）にはアップロードせずスマホ内など非公開の場所に保管してください。</div>
 
-        <div style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border);">
-          <button type="button" class="btn btn-danger btn-sm" style="width:100%;" onclick="clearAllData()">すべての記録を初期化</button>
+        <div class="danger-zone">
+          <button type="button" class="btn btn-danger btn-sm" id="openResetFlowBtn" style="width:100%;" onclick="openResetModalStep1()">全データをリセット（2段階確認）</button>
+          <div class="hint">※テストデータを消したいときや、最初からはじめたいときに使えます。</div>
         </div>
       </div>
     </section>
@@ -1107,14 +1462,25 @@
     </div>
   </div>
 
-  <!-- ====== クイックバックアップシート ====== -->
+  <!-- ====== クイックバックアップ・設定シート ====== -->
   <div class="sheet-backdrop" id="quickDataSheet" role="dialog" aria-modal="true">
     <div class="sheet">
       <div class="sheet-head">
-        <h3>バックアップ・出力</h3>
+        <h3>バックアップ・設定</h3>
         <button type="button" class="close-x" onclick="closeSheet('quickDataSheet')" aria-label="閉じる">×</button>
       </div>
       <div id="quickDataBody"></div>
+    </div>
+  </div>
+
+  <!-- ====== 全データリセット（2段階確認）シート ====== -->
+  <div class="sheet-backdrop" id="resetSheet" role="dialog" aria-modal="true">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h3 id="resetSheetTitle">全データリセット（1 / 2）</h3>
+        <button type="button" class="close-x" onclick="closeSheet('resetSheet')" aria-label="閉じる">×</button>
+      </div>
+      <div id="resetSheetBody"></div>
     </div>
   </div>
 
@@ -1122,17 +1488,19 @@
 
 <script>
   // ====== 設定定数 ======
-  // 別パスでフットワークを置く場合はここを変更（例: './footwork.html'）
+  const APP_VERSION = 'v2.1.0';
+  const APP_RELEASE_DATE = '2026-12-25';
   const FOOTWORK_URL = 'https://yuta607.github.io/-/';
   const PRODUCTION_ORIGIN = 'https://yuta607.github.io';
 
   const RECORDS_KEY = 'badminton_records_v2';
   const SETTINGS_KEY = 'badminton_settings_v2';
   const FW_SYNC_KEY = 'badminton_footwork_sync_v1';
+  const AUTO_BACKUPS_KEY = 'badminton_auto_backups_v1';
 
   const TIMINGS = ['朝', '練習前', '練習後', '風呂前', '風呂後'];
-  const TENSIONS = ['ふくらはぎ', '太もも', '膝', '足首', '腰', '背中', '肩', '肘', '手首', '股関節'];
-  const MENUS = ['フットワーク', 'ノック', '基礎打ち', 'パターン', 'ゲーム練習', '試合', '筋トレ', 'ストレッチ・ケア'];
+  const DEFAULT_TENSIONS = ['ふくらはぎ', '太もも', '膝', '足首', '腰', '背中', '肩', '肘', '手首', '股関節'];
+  const DEFAULT_MENUS = ['フットワーク', 'ノック', '基礎打ち', 'パターン', 'ゲーム練習', '試合', '筋トレ', 'ストレッチ・ケア'];
 
   const METRICS = [
     { key: 'weight', label: '体重 (kg)', short: '体重', unit: 'kg', decimals: 1, color: '#2563eb' },
@@ -1150,13 +1518,11 @@
     input: '今日の記録を追加・編集',
     analytics: '変化グラフ・メニュー集計',
     calendar: '月間カレンダー',
-    list: '記録一覧・データ管理',
+    list: '記録一覧・マイ設定・データ管理',
     footwork: 'フットワーク練習・自動連携'
   };
 
-  // ====== 状態 ======
-  let records = [];
-  let settings = {
+  const DEFAULT_SETTINGS = {
     autoBmi: true,
     lastHeight: null,
     lastBackupAt: null,
@@ -1165,9 +1531,34 @@
     fwAutoSync: true,
     fwAutoCreate: true,
     fwDefaultTiming: '練習後',
-    syncPlayerFilter: ''
+    syncPlayerFilter: '',
+    // ① マイ設定
+    nickname: '',
+    defaultHeight: null,
+    defaultBone: null,
+    defaultSleep: null,
+    defaultTiming: '',
+    autoApplyDefaults: true,
+    // ② カスタムタグ・部位
+    customMenus: DEFAULT_MENUS.map(name => ({ name, hidden: false })),
+    customTensions: DEFAULT_TENSIONS.map(name => ({ name, hidden: false })),
+    // ⑥ 自動バックアップルール
+    autoBackupEnabled: true,
+    autoBackupLimit: 10
   };
 
+  const SNAPSHOT_REASON_LABELS = {
+    manual: { text: '手動作成', cls: 'preset' },
+    save: { text: '記録保存時', cls: 'green' },
+    update: { text: '記録更新時', cls: '' },
+    delete: { text: '削除直前', cls: 'manual' },
+    import: { text: '復元直前', cls: 'manual' },
+    sync: { text: 'FW連携時', cls: 'green' }
+  };
+
+  // ====== 状態 ======
+  let records = [];
+  let settings = cloneDefaultSettings();
   let editingRecordId = null;
   let selectedTiming = '';
   let selectedFatigue = null;
@@ -1181,6 +1572,16 @@
   let deferredInstallPrompt = null;
   let fwIframeLoaded = false;
   let toastTimer = null;
+  let activeTagCustomTab = 'menus';
+  let pendingResetMode = 'all';
+
+  function cloneDefaultSettings() {
+    return {
+      ...DEFAULT_SETTINGS,
+      customMenus: DEFAULT_MENUS.map(name => ({ name, hidden: false })),
+      customTensions: DEFAULT_TENSIONS.map(name => ({ name, hidden: false }))
+    };
+  }
 
   // ====== ユーティリティ ======
   function escapeHtml(s) {
@@ -1210,6 +1611,18 @@
     return `${m}/${d}`;
   }
 
+  function formatDateTimeJp(isoStr) {
+    if (!isoStr) return '';
+    const dt = new Date(isoStr);
+    if (Number.isNaN(dt.getTime())) return String(isoStr);
+    return `${dt.getFullYear()}/${dt.getMonth() + 1}/${dt.getDate()} ${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`;
+  }
+
+  function formatBytes(bytes) {
+    if (bytes < 1024) return `${bytes} B`;
+    return `${(bytes / 1024).toFixed(1)} KB`;
+  }
+
   function toNumOrNull(val) {
     if (val === '' || val === null || val === undefined) return null;
     const n = Number(val);
@@ -1228,6 +1641,26 @@
     return normalizeTiming(t) || '未指定';
   }
 
+  function normalizeTagItems(savedList, defaults) {
+    if (!Array.isArray(savedList) || savedList.length === 0) {
+      return defaults.map(name => ({ name, hidden: false }));
+    }
+    const seen = new Set();
+    const out = [];
+    savedList.forEach(item => {
+      const name = String(typeof item === 'string' ? item : (item?.name ?? '')).trim().slice(0, 20);
+      if (!name || seen.has(name)) return;
+      seen.add(name);
+      out.push({ name, hidden: typeof item === 'object' ? Boolean(item?.hidden) : false });
+    });
+    return out.length > 0 ? out : defaults.map(name => ({ name, hidden: false }));
+  }
+
+  function normalizeAutoBackupLimit(val) {
+    const n = Number(val);
+    return [5, 10, 20].includes(n) ? n : 10;
+  }
+
   function showToast(msg) {
     const el = document.getElementById('toast');
     el.textContent = msg;
@@ -1244,6 +1677,25 @@
   }
 
   // ====== ストレージ読み書き ======
+  function normalizeSettings(raw) {
+    const base = cloneDefaultSettings();
+    const merged = { ...base, ...(raw || {}) };
+    merged.nickname = String(merged.nickname ?? '').trim().slice(0, 20);
+    merged.defaultHeight = toNumOrNull(merged.defaultHeight);
+    merged.defaultBone = toNumOrNull(merged.defaultBone);
+    merged.defaultSleep = toNumOrNull(merged.defaultSleep);
+    merged.defaultTiming = normalizeTiming(merged.defaultTiming);
+    if (merged.defaultTiming && !TIMINGS.includes(merged.defaultTiming)) {
+      merged.defaultTiming = '';
+    }
+    merged.autoApplyDefaults = merged.autoApplyDefaults !== false;
+    merged.customMenus = normalizeTagItems(merged.customMenus, DEFAULT_MENUS);
+    merged.customTensions = normalizeTagItems(merged.customTensions, DEFAULT_TENSIONS);
+    merged.autoBackupEnabled = merged.autoBackupEnabled !== false;
+    merged.autoBackupLimit = normalizeAutoBackupLimit(merged.autoBackupLimit);
+    return merged;
+  }
+
   function loadState() {
     try {
       const r = JSON.parse(localStorage.getItem(RECORDS_KEY) || '[]');
@@ -1251,16 +1703,30 @@
     } catch { records = []; }
     try {
       const s = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
-      settings = { ...settings, ...(s || {}) };
-    } catch {}
+      settings = normalizeSettings(s);
+    } catch {
+      settings = cloneDefaultSettings();
+    }
   }
 
   function saveRecords() {
-    localStorage.setItem(RECORDS_KEY, JSON.stringify(records));
+    try {
+      localStorage.setItem(RECORDS_KEY, JSON.stringify(records));
+      return true;
+    } catch {
+      showToast('端末の保存容量が不足しています。JSONバックアップを保存し、不要な自動履歴を削除してください');
+      return false;
+    }
   }
 
   function saveSettings() {
-    localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+    try {
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+      return true;
+    } catch {
+      showToast('設定の保存に失敗しました（容量不足の可能性）');
+      return false;
+    }
   }
 
   function normalizeRecord(raw) {
@@ -1278,8 +1744,8 @@
       bodyFat: toNumOrNull(raw.bodyFat ?? raw.fat ?? raw['体脂肪率']),
       sleep: toNumOrNull(raw.sleep ?? raw['睡眠時間']),
       fatigue: toNumOrNull(raw.fatigue ?? raw['疲労度']),
-      tensions: Array.isArray(raw.tensions) ? raw.tensions : [],
-      menus: Array.isArray(raw.menus) ? raw.menus : [],
+      tensions: Array.isArray(raw.tensions) ? raw.tensions.map(String) : [],
+      menus: Array.isArray(raw.menus) ? raw.menus.map(String) : [],
       menuNote: String(raw.menuNote ?? ''),
       memo: String(raw.memo ?? ''),
       footworkSessions: Array.isArray(raw.footworkSessions) ? raw.footworkSessions : [],
@@ -1296,9 +1762,500 @@
   }
 
   function saveFwSyncList(list) {
-    localStorage.setItem(FW_SYNC_KEY, JSON.stringify(list.slice(-300)));
+    try {
+      localStorage.setItem(FW_SYNC_KEY, JSON.stringify(list.slice(-300)));
+    } catch {}
   }
 
+  // ====== ⑥ 自動バックアップ履歴（アプリ内） ======
+  function loadAutoBackups() {
+    try {
+      const arr = JSON.parse(localStorage.getItem(AUTO_BACKUPS_KEY) || '[]');
+      return Array.isArray(arr) ? arr : [];
+    } catch { return []; }
+  }
+
+  function saveAutoBackups(list) {
+    let trimmed = [...list].slice(0, normalizeAutoBackupLimit(settings.autoBackupLimit));
+    while (trimmed.length >= 0) {
+      try {
+        localStorage.setItem(AUTO_BACKUPS_KEY, JSON.stringify(trimmed));
+        return true;
+      } catch {
+        if (trimmed.length === 0) return false;
+        trimmed.pop();
+      }
+    }
+    return false;
+  }
+
+  function captureAutoBackup(reason = 'save', force = false) {
+    if (!force && !settings.autoBackupEnabled) return false;
+    const fwSync = loadFwSyncList();
+    const snapshot = {
+      id: `abk_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      createdAt: new Date().toISOString(),
+      reason,
+      recordCount: records.length,
+      fwSyncCount: fwSync.length,
+      records: JSON.parse(JSON.stringify(records)),
+      footworkSync: JSON.parse(JSON.stringify(fwSync))
+    };
+    const list = loadAutoBackups();
+    list.unshift(snapshot);
+    const ok = saveAutoBackups(list);
+    renderAutoBackupSection();
+    renderAboutSection();
+    return ok;
+  }
+
+  function createManualSnapshot() {
+    const ok = captureAutoBackup('manual', true);
+    if (ok) {
+      const list = loadAutoBackups();
+      showToast(`履歴を残しました（現在 ${list.length} / ${settings.autoBackupLimit}件） ✓`);
+    } else {
+      showToast('容量不足のため履歴を保存できませんでした');
+    }
+  }
+
+  function restoreAutoBackup(snapshotId) {
+    const list = loadAutoBackups();
+    const snap = list.find(i => i.id === snapshotId);
+    if (!snap) return;
+    const when = formatDateTimeJp(snap.createdAt);
+    const ok = confirm(
+      `${when} の履歴（${snap.recordCount}件）を復元しますか？\n\n現在の記録はこの履歴の内容に置き換わります。\n（復元直前の状態も履歴に自動保存されます。マイ設定・カスタムタグはそのまま保持されます）`
+    );
+    if (!ok) return;
+
+    captureAutoBackup('import', true);
+
+    records = Array.isArray(snap.records) ? snap.records.map(normalizeRecord) : [];
+    saveRecords();
+    if (Array.isArray(snap.footworkSync)) {
+      saveFwSyncList(snap.footworkSync);
+    }
+    resetForm();
+    renderAllViews();
+    showToast(`${when} の履歴（${records.length}件）を復元しました ✓`);
+  }
+
+  function deleteAutoBackup(snapshotId) {
+    const list = loadAutoBackups();
+    const snap = list.find(i => i.id === snapshotId);
+    if (!snap) return;
+    if (!confirm(`${formatDateTimeJp(snap.createdAt)} の履歴（${snap.recordCount}件）を削除しますか？`)) return;
+    const next = list.filter(i => i.id !== snapshotId);
+    saveAutoBackups(next);
+    renderAutoBackupSection();
+    renderAboutSection();
+    showToast('履歴を削除しました');
+  }
+
+  function renderAutoBackupSection() {
+    const list = loadAutoBackups();
+    const limit = normalizeAutoBackupLimit(settings.autoBackupLimit);
+    let approxBytes = 0;
+    try { approxBytes = (localStorage.getItem(AUTO_BACKUPS_KEY) || '').length; } catch {}
+
+    const statsEl = document.getElementById('autoBackupStatsText');
+    if (statsEl) {
+      statsEl.textContent = `${list.length} / ${limit}件（約 ${formatBytes(approxBytes)}）`;
+    }
+
+    const enabledEl = document.getElementById('cfgAutoBackupEnabled');
+    if (enabledEl) enabledEl.checked = settings.autoBackupEnabled !== false;
+    const limitEl = document.getElementById('cfgAutoBackupLimit');
+    if (limitEl) limitEl.value = String(limit);
+
+    const container = document.getElementById('autoBackupList');
+    if (!container) return;
+
+    if (list.length === 0) {
+      container.innerHTML = '<div class="hint" style="text-align:center; padding:10px 0;">まだアプリ内履歴はありません。記録を保存するか「今すぐ履歴を残す」を押すとここに表示されます。</div>';
+      return;
+    }
+
+    container.innerHTML = list.map(snap => {
+      const meta = SNAPSHOT_REASON_LABELS[snap.reason] || { text: snap.reason || '保存', cls: 'muted' };
+      const sizeStr = formatBytes(JSON.stringify(snap).length);
+      return `
+        <div class="auto-backup-item">
+          <div class="auto-backup-meta">
+            <div class="auto-backup-top">
+              <span>${escapeHtml(formatDateTimeJp(snap.createdAt))}</span>
+              <span class="mini-tag ${meta.cls}">${escapeHtml(meta.text)}</span>
+            </div>
+            <div class="auto-backup-sub">記録 ${snap.recordCount}件 ｜ FW連携 ${snap.fwSyncCount ?? 0}件 ｜ 約 ${escapeHtml(sizeStr)}</div>
+          </div>
+          <div class="auto-backup-actions">
+            <button type="button" class="btn btn-soft btn-xs js-abk-restore" data-id="${escapeHtml(snap.id)}">復元</button>
+            <button type="button" class="btn btn-danger btn-xs js-abk-delete" data-id="${escapeHtml(snap.id)}">削除</button>
+          </div>
+        </div>`;
+    }).join('');
+
+    container.querySelectorAll('.js-abk-restore').forEach(btn => {
+      btn.addEventListener('click', () => restoreAutoBackup(btn.dataset.id));
+    });
+    container.querySelectorAll('.js-abk-delete').forEach(btn => {
+      btn.addEventListener('click', () => deleteAutoBackup(btn.dataset.id));
+    });
+  }
+
+  // ====== ① マイ設定 ======
+  function applyNicknameToHeader() {
+    const badge = document.getElementById('headerNicknameBadge');
+    if (!badge) return;
+    if (settings.nickname) {
+      badge.textContent = settings.nickname;
+      badge.style.display = 'inline-flex';
+    } else {
+      badge.textContent = '';
+      badge.style.display = 'none';
+    }
+  }
+
+  function applyProfileToUi() {
+    document.getElementById('cfgNickname').value = settings.nickname || '';
+    document.getElementById('cfgDefaultHeight').value = settings.defaultHeight ?? '';
+    document.getElementById('cfgDefaultBone').value = settings.defaultBone ?? '';
+    document.getElementById('cfgDefaultSleep').value = settings.defaultSleep ?? '';
+    document.getElementById('cfgDefaultTiming').value = settings.defaultTiming || '';
+    document.getElementById('cfgAutoApplyDefaults').checked = settings.autoApplyDefaults !== false;
+    applyNicknameToHeader();
+    updateSleepGoalHint();
+  }
+
+  function updateSleepGoalHint() {
+    const hint = document.getElementById('sleepGoalHint');
+    if (!hint) return;
+    if (settings.defaultSleep !== null) {
+      hint.textContent = `目標の睡眠時間：${settings.defaultSleep}時間`;
+      hint.style.display = 'block';
+    } else {
+      hint.style.display = 'none';
+    }
+  }
+
+  function saveProfileSettings() {
+    settings.nickname = document.getElementById('cfgNickname').value.trim().slice(0, 20);
+    settings.defaultHeight = toNumOrNull(document.getElementById('cfgDefaultHeight').value);
+    settings.defaultBone = toNumOrNull(document.getElementById('cfgDefaultBone').value);
+    settings.defaultSleep = toNumOrNull(document.getElementById('cfgDefaultSleep').value);
+    settings.defaultTiming = normalizeTiming(document.getElementById('cfgDefaultTiming').value);
+    settings.autoApplyDefaults = document.getElementById('cfgAutoApplyDefaults').checked;
+    saveSettings();
+    applyProfileToUi();
+    if (!editingRecordId) {
+      applyDefaultsToFormIfEmpty();
+    }
+    showToast('マイ設定を保存しました ✓');
+  }
+
+  function clearProfileDefaults() {
+    if (!confirm('初期値（身長・目標睡眠時間・推定骨量・よく使うタイミング）をクリアしますか？\n※ニックネームは残ります。')) return;
+    settings.defaultHeight = null;
+    settings.defaultBone = null;
+    settings.defaultSleep = null;
+    settings.defaultTiming = '';
+    saveSettings();
+    applyProfileToUi();
+    showToast('初期値をクリアしました');
+  }
+
+  function applyDefaultsToFormIfEmpty() {
+    const hTag = document.getElementById('heightAutoTag');
+    const bTag = document.getElementById('boneAutoTag');
+    const sTag = document.getElementById('sleepAutoTag');
+
+    const hEl = document.getElementById('inputHeight');
+    if (!hEl.value) {
+      if (settings.autoApplyDefaults && settings.defaultHeight !== null) {
+        hEl.value = settings.defaultHeight;
+        hTag.textContent = 'マイ設定';
+        hTag.className = 'mini-tag preset';
+        hTag.style.display = 'inline-block';
+      } else {
+        prefillLastHeightIfEmpty();
+      }
+    }
+
+    const bEl = document.getElementById('inputBone');
+    if (!bEl.value && settings.autoApplyDefaults && settings.defaultBone !== null) {
+      bEl.value = settings.defaultBone;
+      bTag.style.display = 'inline-block';
+    } else if (!bEl.value) {
+      bTag.style.display = 'none';
+    }
+
+    const sEl = document.getElementById('inputSleep');
+    if (!sEl.value && settings.autoApplyDefaults && settings.defaultSleep !== null) {
+      sEl.value = settings.defaultSleep;
+      sTag.style.display = 'inline-block';
+    } else if (!sEl.value) {
+      sTag.style.display = 'none';
+    }
+
+    updateSleepGoalHint();
+  }
+
+  // ====== ② タグ・部位のカスタマイズ ======
+  function getTagListKey(kind) {
+    return kind === 'tensions' ? 'customTensions' : 'customMenus';
+  }
+
+  function getTagDefaults(kind) {
+    return kind === 'tensions' ? DEFAULT_TENSIONS : DEFAULT_MENUS;
+  }
+
+  function switchTagCustomTab(kind) {
+    activeTagCustomTab = kind === 'tensions' ? 'tensions' : 'menus';
+    document.getElementById('tagTabMenus').classList.toggle('active', activeTagCustomTab === 'menus');
+    document.getElementById('tagTabTensions').classList.toggle('active', activeTagCustomTab === 'tensions');
+    document.getElementById('tagAddInput').placeholder = activeTagCustomTab === 'menus' ? '例：サービス練習' : '例：前腕・首';
+    renderTagCustomList();
+  }
+
+  function renderTagCustomList() {
+    const kind = activeTagCustomTab;
+    const key = getTagListKey(kind);
+    const defaults = getTagDefaults(kind);
+    const items = settings[key] || [];
+    const visibleCount = items.filter(i => !i.hidden).length;
+
+    document.getElementById('tagCustomHint').textContent =
+      `${kind === 'menus' ? '練習メニュー' : '体の張り・部位'}：表示中 ${visibleCount}件 / 全 ${items.length}件`;
+
+    const container = document.getElementById('tagCustomList');
+    container.innerHTML = items.map((item, idx) => {
+      const isDefault = defaults.includes(item.name);
+      const isFwMenu = (kind === 'menus' && item.name === 'フットワーク');
+      return `
+        <div class="custom-tag-row ${item.hidden ? 'is-hidden' : ''}">
+          <div class="custom-tag-name-wrap">
+            <span class="custom-tag-name">${escapeHtml(item.name)}</span>
+            ${item.hidden ? '<span class="mini-tag muted">非表示</span>' : ''}
+            ${isFwMenu ? '<span class="mini-tag green">連携</span>' : ''}
+            ${!isDefault ? '<span class="mini-tag preset">追加</span>' : ''}
+          </div>
+          <div class="custom-tag-btns">
+            <button type="button" class="order-btn js-tag-up" data-idx="${idx}" ${idx === 0 ? 'disabled' : ''} aria-label="上へ">↑</button>
+            <button type="button" class="order-btn js-tag-down" data-idx="${idx}" ${idx === items.length - 1 ? 'disabled' : ''} aria-label="下へ">↓</button>
+            <button type="button" class="btn ${item.hidden ? 'btn-soft' : 'btn-outline'} btn-xs js-tag-toggle" data-idx="${idx}">${item.hidden ? '表示' : '非表示'}</button>
+            ${!isDefault ? `<button type="button" class="btn btn-danger btn-xs js-tag-del" data-idx="${idx}">削除</button>` : ''}
+          </div>
+        </div>`;
+    }).join('');
+
+    container.querySelectorAll('.js-tag-up').forEach(btn => {
+      btn.addEventListener('click', () => moveCustomTag(Number(btn.dataset.idx), -1));
+    });
+    container.querySelectorAll('.js-tag-down').forEach(btn => {
+      btn.addEventListener('click', () => moveCustomTag(Number(btn.dataset.idx), 1));
+    });
+    container.querySelectorAll('.js-tag-toggle').forEach(btn => {
+      btn.addEventListener('click', () => toggleCustomTagHidden(Number(btn.dataset.idx)));
+    });
+    container.querySelectorAll('.js-tag-del').forEach(btn => {
+      btn.addEventListener('click', () => deleteCustomTag(Number(btn.dataset.idx)));
+    });
+  }
+
+  function addCustomTag() {
+    const input = document.getElementById('tagAddInput');
+    const name = input.value.trim().slice(0, 20);
+    if (!name) {
+      showToast('名前を入力してください');
+      return;
+    }
+    const key = getTagListKey(activeTagCustomTab);
+    const items = settings[key];
+    const existing = items.find(i => i.name === name);
+    if (existing) {
+      if (existing.hidden) {
+        existing.hidden = false;
+        saveSettings();
+        afterCustomTagsChanged();
+        input.value = '';
+        showToast(`「${name}」は既にあったため再表示しました`);
+      } else {
+        showToast(`「${name}」はすでに登録されています`);
+      }
+      return;
+    }
+    items.push({ name, hidden: false });
+    saveSettings();
+    input.value = '';
+    afterCustomTagsChanged();
+    showToast(`「${name}」を追加しました ✓`);
+  }
+
+  function moveCustomTag(idx, delta) {
+    const key = getTagListKey(activeTagCustomTab);
+    const items = settings[key];
+    const target = idx + delta;
+    if (target < 0 || target >= items.length) return;
+    const tmp = items[idx];
+    items[idx] = items[target];
+    items[target] = tmp;
+    saveSettings();
+    afterCustomTagsChanged();
+  }
+
+  function toggleCustomTagHidden(idx) {
+    const key = getTagListKey(activeTagCustomTab);
+    const item = settings[key][idx];
+    if (!item) return;
+    item.hidden = !item.hidden;
+    saveSettings();
+    afterCustomTagsChanged();
+    showToast(`「${item.name}」を${item.hidden ? '非表示にしました' : '表示に戻しました'}`);
+  }
+
+  function deleteCustomTag(idx) {
+    const key = getTagListKey(activeTagCustomTab);
+    const item = settings[key][idx];
+    if (!item) return;
+    if (!confirm(`追加項目「${item.name}」を削除しますか？\n※過去の記録に入っているテキストは残ります。`)) return;
+    settings[key].splice(idx, 1);
+    saveSettings();
+    afterCustomTagsChanged();
+    showToast(`「${item.name}」を削除しました`);
+  }
+
+  function resetCustomTagsToDefault() {
+    const label = activeTagCustomTab === 'menus' ? '練習メニュー' : '体の張り・部位';
+    if (!confirm(`「${label}」を初期の順番・表示に戻しますか？\n（追加したカスタム項目も削除されます。過去の記録は消えません）`)) return;
+    const key = getTagListKey(activeTagCustomTab);
+    settings[key] = getTagDefaults(activeTagCustomTab).map(name => ({ name, hidden: false }));
+    saveSettings();
+    afterCustomTagsChanged();
+    showToast(`${label}を初期状態に戻しました`);
+  }
+
+  function afterCustomTagsChanged() {
+    renderTagCustomList();
+    renderTensionChips();
+    renderMenuChips();
+    populateFilterSelects();
+  }
+
+  function jumpToSettings(sectionId, tagTab) {
+    if (tagTab) switchTagCustomTab(tagTab);
+    switchTab('list');
+    setTimeout(() => {
+      const el = document.getElementById(sectionId);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 100);
+  }
+
+  // ====== ④ 保存のしくみ・バージョン・全データリセット（2段階確認） ======
+  function renderAboutSection() {
+    const vEl = document.getElementById('aboutVersionText');
+    if (vEl) vEl.textContent = `バージョン：${APP_VERSION}（${APP_RELEASE_DATE}）`;
+    const sEl = document.getElementById('aboutDataSummaryText');
+    if (sEl) {
+      const abkCount = loadAutoBackups().length;
+      sEl.textContent = `記録 ${records.length}件・自動履歴 ${abkCount}件`;
+    }
+  }
+
+  function openResetModalStep1() {
+    const abkCount = loadAutoBackups().length;
+    const fwCount = loadFwSyncList().length;
+    pendingResetMode = 'all';
+    document.getElementById('resetSheetTitle').textContent = '全データリセット（1 / 2）';
+    document.getElementById('resetSheetBody').innerHTML = `
+      <div class="reset-warn-box">
+        <strong>現在のデータ</strong><br>
+        記録：${records.length}件 ／ 自動バックアップ履歴：${abkCount}件 ／ フットワーク連携履歴：${fwCount}件<br>
+        ※先にJSONバックアップを保存しておくと後から戻せます。
+      </div>
+      <button type="button" class="btn btn-soft btn-sm" style="width:100%; margin-bottom:12px;" onclick="exportBackupJson()">先にバックアップ保存 (JSON)</button>
+      <div style="font-size:0.84rem; font-weight:700; margin-bottom:6px;">リセットする範囲を選んでください</div>
+      <div class="reset-radio-group">
+        <label class="reset-radio-label">
+          <input type="radio" name="resetMode" value="all" checked>
+          <span><strong>すべて初期化（おすすめ）</strong><br><span style="color:var(--muted); font-size:0.78rem;">記録・自動履歴・連携履歴・マイ設定・カスタムタグをすべて消去します。</span></span>
+        </label>
+        <label class="reset-radio-label">
+          <input type="radio" name="resetMode" value="records">
+          <span><strong>記録・履歴だけ消去</strong><br><span style="color:var(--muted); font-size:0.78rem;">ニックネーム・初期値・カスタムタグは残して、テスト記録だけ消します。</span></span>
+        </label>
+      </div>
+      <div class="hint" style="margin:-4px 0 12px;">※外部フットワークアプリ本体の内部記録は別管理のため残ります。</div>
+      <div class="data-btn-grid" style="margin-bottom:0;">
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeSheet('resetSheet')">キャンセル</button>
+        <button type="button" class="btn btn-danger btn-sm" onclick="openResetModalStep2()">次へ（最終確認）</button>
+      </div>
+    `;
+    openSheet('resetSheet');
+  }
+
+  function openResetModalStep2() {
+    const selected = document.querySelector('input[name="resetMode"]:checked');
+    pendingResetMode = selected ? selected.value : 'all';
+    const scopeText = pendingResetMode === 'all'
+      ? '記録・自動履歴・連携履歴・マイ設定・カスタムタグをすべて'
+      : '記録・自動履歴・連携履歴をすべて（マイ設定・カスタムタグは残す）';
+
+    document.getElementById('resetSheetTitle').textContent = '最終確認（2 / 2）';
+    document.getElementById('resetSheetBody').innerHTML = `
+      <div class="reset-warn-box">
+        <strong>本当にリセットしますか？</strong><br>
+        ${escapeHtml(scopeText)}削除します。<br>
+        削除されたデータは復元できません。
+      </div>
+      <label class="reset-check-label">
+        <input type="checkbox" id="resetConfirmCheck">
+        <span>消去したデータは元に戻せないことを確認しました</span>
+      </label>
+      <div class="data-btn-grid" style="margin-bottom:0;">
+        <button type="button" class="btn btn-outline btn-sm" onclick="openResetModalStep1()">戻る</button>
+        <button type="button" class="btn btn-danger-solid btn-sm" id="executeResetFinalBtn" disabled onclick="executeFinalReset()">完全にリセットする</button>
+      </div>
+    `;
+
+    const chk = document.getElementById('resetConfirmCheck');
+    const execBtn = document.getElementById('executeResetFinalBtn');
+    chk.addEventListener('change', () => {
+      execBtn.disabled = !chk.checked;
+    });
+  }
+
+  function executeFinalReset() {
+    const chk = document.getElementById('resetConfirmCheck');
+    if (!chk || !chk.checked) return;
+
+    records = [];
+    localStorage.removeItem(RECORDS_KEY);
+    localStorage.removeItem(AUTO_BACKUPS_KEY);
+    localStorage.removeItem(FW_SYNC_KEY);
+
+    if (pendingResetMode === 'all') {
+      localStorage.removeItem(SETTINGS_KEY);
+      localStorage.removeItem('hide_install_banner');
+      settings = cloneDefaultSettings();
+    } else {
+      settings.lastBackupAt = null;
+      settings.lastCsvAt = null;
+      settings.lastHeight = null;
+      settings.backupReminderDismissedDate = null;
+      saveSettings();
+    }
+
+    populateFilterSelects();
+    applySettingsToUi();
+    renderTagCustomList();
+    resetForm();
+    renderAllViews();
+    closeSheet('resetSheet');
+    showToast(pendingResetMode === 'all' ? 'すべてのデータを初期化しました' : '記録と履歴をリセットしました');
+  }
+
+  // ====== プレイヤー一覧 ======
   function getKnownPlayers() {
     const set = new Set();
     loadFwSyncList().forEach(e => { if (e.player) set.add(e.player); });
@@ -1406,12 +2363,12 @@
     if (importedNow > 0) {
       saveRecords();
       saveFwSyncList(syncList);
+      captureAutoBackup('sync');
       showToast(`フットワーク ${importedNow}件を自動連携しました ✓`);
       const iframe = document.getElementById('footworkIframe');
       if (iframe && iframe.contentWindow) {
         try { iframe.contentWindow.postMessage({ type: 'SYNC_UPDATED' }, getTargetOrigin()); } catch {}
       }
-      // 今開いている入力画面が同日ならメニューチップと連携ボックスだけ反映（入力中の数値は保持）
       const curDate = document.getElementById('inputDate').value;
       if (curDate) {
         renderInputFwBox(curDate);
@@ -1464,8 +2421,8 @@
       return {
         days: Infinity,
         level: records.length > 0 ? 'warn' : 'ok',
-        title: '最終バックアップ：未実施',
-        sub: records.length > 0 ? `${records.length}件の記録をまだバックアップしていません` : '記録を始めるとここでお知らせします',
+        title: '最終JSON保存：未実施',
+        sub: records.length > 0 ? `${records.length}件の記録をまだJSON保存していません` : '記録を始めるとここでお知らせします',
         badge: records.length > 0 ? '未保存' : '記録なし'
       };
     }
@@ -1474,12 +2431,12 @@
     const dateStr = `${dt.getFullYear()}/${dt.getMonth() + 1}/${dt.getDate()} ${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`;
     const when = diffDays <= 0 ? '今日' : `${diffDays}日前`;
     if (diffDays >= 14) {
-      return { days: diffDays, level: 'danger', title: `最終バックアップ：${when}（${dateStr}）`, sub: '2週間以上あいています。念のため保存がおすすめです。', badge: '要注意' };
+      return { days: diffDays, level: 'danger', title: `最終JSON保存：${when}（${dateStr}）`, sub: '2週間以上あいています。念のため保存がおすすめです。', badge: '要注意' };
     }
     if (diffDays >= 7) {
-      return { days: diffDays, level: 'warn', title: `最終バックアップ：${when}（${dateStr}）`, sub: '1週間以上あいています。時間があるときに保存を。', badge: `${diffDays}日前` };
+      return { days: diffDays, level: 'warn', title: `最終JSON保存：${when}（${dateStr}）`, sub: '1週間以上あいています。時間があるときに保存を。', badge: `${diffDays}日前` };
     }
-    return { days: diffDays, level: 'ok', title: `最終バックアップ：${when}（${dateStr}）`, sub: '最新の状態です。', badge: 'OK' };
+    return { days: diffDays, level: 'ok', title: `最終JSON保存：${when}（${dateStr}）`, sub: '最新の状態です。', badge: 'OK' };
   }
 
   function renderBackupStatus() {
@@ -1501,8 +2458,8 @@
       rem.className = `banner ${info.level === 'danger' ? 'backup-danger' : 'backup-warn'}`;
       document.getElementById('backupReminderText').innerHTML =
         info.days === Infinity
-          ? `<strong>バックアップ未実施</strong>（現在 ${records.length}件）。機種変更・誤削除対策に保存しましょう。`
-          : `<strong>最終バックアップから ${info.days}日</strong>経過しています。`;
+          ? `<strong>JSONバックアップ未実施</strong>（現在 ${records.length}件）。機種変更・誤削除対策に保存しましょう。`
+          : `<strong>最終JSON保存から ${info.days}日</strong>経過しています。`;
       rem.style.display = 'flex';
     } else {
       rem.style.display = 'none';
@@ -1517,19 +2474,33 @@
 
   function openQuickDataSheet() {
     const info = getBackupInfo();
+    const abkCount = loadAutoBackups().length;
     const body = document.getElementById('quickDataBody');
+    const nameLine = settings.nickname
+      ? `<div style="margin-bottom:8px; font-size:0.84rem; color:#334155;">ユーザー：<strong>${escapeHtml(settings.nickname)}</strong></div>`
+      : '';
     body.innerHTML = `
-      <div class="backup-status ${info.level}" style="margin-bottom:12px;">
+      ${nameLine}
+      <div class="backup-status ${info.level}" style="margin-bottom:10px;">
         <div>
           <strong>${escapeHtml(info.title)}</strong>
           <div style="font-size:0.75rem; opacity:0.9;">${escapeHtml(info.sub)}</div>
         </div>
         <span class="mini-tag">${escapeHtml(info.badge)}</span>
       </div>
+      <div class="version-row" style="margin-bottom:12px;">
+        <span>アプリ内履歴：<strong>${abkCount} / ${settings.autoBackupLimit}件</strong></span>
+        <button type="button" class="btn btn-soft btn-xs" onclick="createManualSnapshot(); openQuickDataSheet();">今すぐ履歴を残す</button>
+      </div>
       <button type="button" class="btn btn-primary" style="width:100%; margin-bottom:8px;" onclick="closeSheet('quickDataSheet'); exportBackupJson();">バックアップ保存（JSON）</button>
       <button type="button" class="btn btn-outline" style="width:100%; margin-bottom:8px;" onclick="closeSheet('quickDataSheet'); exportCsv();">CSV出力</button>
       <button type="button" class="btn btn-soft" style="width:100%; margin-bottom:8px;" onclick="closeSheet('quickDataSheet'); triggerJsonRestore();">バックアップから復元（JSON）</button>
-      <button type="button" class="btn btn-outline" style="width:100%;" onclick="closeSheet('quickDataSheet'); switchTab('list'); setTimeout(() => document.getElementById('dataSection').scrollIntoView({behavior:'smooth'}), 120);">データ管理・連携設定を開く</button>
+      <div class="data-btn-grid" style="margin-bottom:8px;">
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeSheet('quickDataSheet'); jumpToSettings('myProfileSection');">マイ設定</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeSheet('quickDataSheet'); jumpToSettings('tagCustomSection');">タグ・部位</button>
+      </div>
+      <button type="button" class="btn btn-outline btn-sm" style="width:100%;" onclick="closeSheet('quickDataSheet'); jumpToSettings('aboutSection');">保存のしくみ・データ管理</button>
+      <div class="hint" style="text-align:center; margin-top:8px;">${escapeHtml(APP_VERSION)} ｜ データはこのスマホ内だけに保存されます</div>
     `;
     openSheet('quickDataSheet');
   }
@@ -1559,6 +2530,9 @@
     } else if (tab === 'list') {
       renderList();
       renderBackupStatus();
+      renderAutoBackupSection();
+      renderTagCustomList();
+      renderAboutSection();
     } else if (tab === 'input') {
       checkSameDayRecords();
       renderInputFwBox(document.getElementById('inputDate').value);
@@ -1594,8 +2568,23 @@
 
   function renderTensionChips() {
     const wrap = document.getElementById('tensionChips');
-    wrap.innerHTML = TENSIONS.map(t =>
-      `<button type="button" class="chip tension ${selectedTensions.has(t) ? 'active' : ''}" data-v="${escapeHtml(t)}">${escapeHtml(t)}</button>`
+    const items = settings.customTensions || [];
+    const visible = items.filter(i => !i.hidden);
+    const hiddenMap = new Map(items.map(i => [i.name, i.hidden]));
+    const displayList = visible.map(i => ({ name: i.name, extraHidden: false }));
+    selectedTensions.forEach(name => {
+      if (!displayList.some(d => d.name === name)) {
+        displayList.push({ name, extraHidden: hiddenMap.has(name) ? hiddenMap.get(name) : true });
+      }
+    });
+
+    if (displayList.length === 0) {
+      wrap.innerHTML = '<div class="hint" style="margin-top:0;">すべて非表示になっています。「カスタマイズ」から表示できます。</div>';
+      return;
+    }
+
+    wrap.innerHTML = displayList.map(d =>
+      `<button type="button" class="chip tension ${selectedTensions.has(d.name) ? 'active' : ''} ${d.extraHidden ? 'hidden-selected' : ''}" data-v="${escapeHtml(d.name)}">${escapeHtml(d.name)}${d.extraHidden ? ' (非表示)' : ''}</button>`
     ).join('');
     wrap.querySelectorAll('.chip').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -1608,8 +2597,23 @@
 
   function renderMenuChips() {
     const wrap = document.getElementById('menuChips');
-    wrap.innerHTML = MENUS.map(m =>
-      `<button type="button" class="chip ${selectedMenus.has(m) ? 'active' : ''}" data-v="${escapeHtml(m)}">${escapeHtml(m)}</button>`
+    const items = settings.customMenus || [];
+    const visible = items.filter(i => !i.hidden);
+    const hiddenMap = new Map(items.map(i => [i.name, i.hidden]));
+    const displayList = visible.map(i => ({ name: i.name, extraHidden: false }));
+    selectedMenus.forEach(name => {
+      if (!displayList.some(d => d.name === name)) {
+        displayList.push({ name, extraHidden: hiddenMap.has(name) ? hiddenMap.get(name) : true });
+      }
+    });
+
+    if (displayList.length === 0) {
+      wrap.innerHTML = '<div class="hint" style="margin-top:0;">すべて非表示になっています。「カスタマイズ」から表示できます。</div>';
+      return;
+    }
+
+    wrap.innerHTML = displayList.map(d =>
+      `<button type="button" class="chip ${selectedMenus.has(d.name) ? 'active' : ''} ${d.extraHidden ? 'hidden-selected' : ''}" data-v="${escapeHtml(d.name)}">${escapeHtml(d.name)}${d.extraHidden ? ' (非表示)' : ''}</button>`
     ).join('');
     wrap.querySelectorAll('.chip').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -1662,6 +2666,8 @@
     const fallbackH = lastWithHeight ? lastWithHeight.height : settings.lastHeight;
     if (fallbackH !== null && fallbackH !== undefined) {
       hEl.value = fallbackH;
+      tag.textContent = '前回値';
+      tag.className = 'mini-tag';
       tag.style.display = 'inline-block';
     } else {
       tag.style.display = 'none';
@@ -1703,8 +2709,11 @@
       box.style.display = 'block';
       pills.innerHTML = sameDay.map(r => {
         const w = r.weight !== null ? ` ${r.weight}kg` : (r.footworkSessions?.length ? ' FW' : '');
-        return `<button type="button" class="same-day-pill" onclick="startEditRecord('${r.id}')">${escapeHtml(timingDisplay(r.timing))}${escapeHtml(w)}</button>`;
+        return `<button type="button" class="same-day-pill js-same-day-pill" data-id="${escapeHtml(r.id)}">${escapeHtml(timingDisplay(r.timing))}${escapeHtml(w)}</button>`;
       }).join('');
+      pills.querySelectorAll('.js-same-day-pill').forEach(btn => {
+        btn.addEventListener('click', () => startEditRecord(btn.dataset.id));
+      });
     } else {
       box.style.display = 'none';
       pills.innerHTML = '';
@@ -1740,6 +2749,8 @@
     renderTimingChips();
     document.getElementById('inputHeight').value = r.height ?? '';
     document.getElementById('heightAutoTag').style.display = 'none';
+    document.getElementById('boneAutoTag').style.display = 'none';
+    document.getElementById('sleepAutoTag').style.display = 'none';
     document.getElementById('inputWeight').value = r.weight ?? '';
     document.getElementById('autoBmiToggle').checked = r.autoBmi !== false;
     document.getElementById('inputBmi').value = r.bmi ?? '';
@@ -1767,14 +2778,17 @@
     document.getElementById('editModeBanner').style.display = 'none';
     const d = overrideDate || getLocalDateStr();
     document.getElementById('inputDate').value = d;
-    selectedTiming = '';
+    selectedTiming = (settings.autoApplyDefaults && settings.defaultTiming) ? settings.defaultTiming : '';
     renderTimingChips();
     ['inputHeight', 'inputWeight', 'inputBmi', 'inputMuscle', 'inputBone', 'inputBodyFat', 'inputSleep', 'inputMenuNote', 'inputMemo'].forEach(id => {
       document.getElementById(id).value = '';
     });
+    document.getElementById('heightAutoTag').style.display = 'none';
+    document.getElementById('boneAutoTag').style.display = 'none';
+    document.getElementById('sleepAutoTag').style.display = 'none';
     document.getElementById('autoBmiToggle').checked = settings.autoBmi !== false;
     updateBmiUi();
-    prefillLastHeightIfEmpty();
+    applyDefaultsToFormIfEmpty();
     selectedFatigue = null;
     renderFatigueButtons();
     selectedTensions = new Set();
@@ -1804,6 +2818,8 @@
     if (prev.bodyFat !== null) document.getElementById('inputBodyFat').value = prev.bodyFat;
     if (prev.sleep !== null) document.getElementById('inputSleep').value = prev.sleep;
     document.getElementById('heightAutoTag').style.display = 'none';
+    document.getElementById('boneAutoTag').style.display = 'none';
+    document.getElementById('sleepAutoTag').style.display = 'none';
     if (document.getElementById('autoBmiToggle').checked) calcBmi();
     else if (prev.bmi !== null) document.getElementById('inputBmi').value = prev.bmi;
     showToast(`${formatShortDate(prev.date)}（${timingDisplay(prev.timing)}）の値をコピーしました`);
@@ -1879,7 +2895,6 @@
     else records.push(obj);
     saveRecords();
 
-    // 同期リスト側を imported 済みに
     if (fwSessions.length > 0) {
       const ids = new Set(fwSessions.map(s => s.id));
       const syncList = loadFwSyncList();
@@ -1887,6 +2902,7 @@
       saveFwSyncList(syncList);
     }
 
+    captureAutoBackup(idx >= 0 ? 'update' : 'save');
     resetForm(date);
     renderAllViews();
     showToast(idx >= 0 ? '記録を更新しました ✓' : '記録を保存しました ✓');
@@ -1896,12 +2912,13 @@
     const r = records.find(i => i.id === id);
     if (!r) return;
     if (!confirm(`${formatDateJp(r.date)}（${timingDisplay(r.timing)}）の記録を削除しますか？`)) return;
+    captureAutoBackup('delete');
     records = records.filter(i => i.id !== id);
     saveRecords();
     if (editingRecordId === id) resetForm();
     closeSheet('detailSheet');
     renderAllViews();
-    showToast('記録を削除しました');
+    showToast('記録を削除しました（自動履歴から戻せます）');
   }
 
   // ====== フィルタ共通 ======
@@ -1960,7 +2977,6 @@
     const uniqueDays = new Set(filtered.map(r => r.date)).size;
     document.getElementById('analyticsCountText').textContent = `該当 ${filtered.length}件 / ${uniqueDays}日`;
 
-    // メトリックチップ
     const mWrap = document.getElementById('metricChips');
     mWrap.innerHTML = METRICS.map(m =>
       `<button type="button" class="metric-chip ${m.isFw ? 'fw-chip' : ''} ${activeMetric === m.key ? 'active' : ''}" data-m="${m.key}">${escapeHtml(m.label)}</button>`
@@ -1972,7 +2988,6 @@
       });
     });
 
-    // グラフポイント抽出
     const metric = METRICS.find(m => m.key === activeMetric) || METRICS[0];
     let points = [];
     if (metric.isFw) {
@@ -2019,7 +3034,6 @@
     const xOf = (i) => points.length === 1 ? (width / 2) : padL + i * ((width - padL - padR) / (points.length - 1));
     const yOf = (v) => padT + innerH - ((v - minV) / (maxV - minV)) * innerH;
 
-    // グリッド
     let gridSvg = '';
     const ticks = 4;
     for (let i = 0; i <= ticks; i++) {
@@ -2029,7 +3043,6 @@
       gridSvg += `<text x="${padL - 6}" y="${y + 4}" text-anchor="end" font-size="10" fill="#64748b">${tv.toFixed(metric.decimals)}</text>`;
     }
 
-    // 平均ライン
     let avgSvg = '';
     if (document.getElementById('avgLineToggle').checked) {
       const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
@@ -2038,7 +3051,6 @@
         <text x="${width - padR}" y="${ay - 4}" text-anchor="end" font-size="9.5" fill="#475569" font-weight="700">平均 ${avg.toFixed(metric.decimals)}${metric.unit}</text>`;
     }
 
-    // 折れ線 + 塗りつぶし
     const pathD = points.map((p, i) => `${i === 0 ? 'M' : 'L'}${xOf(i).toFixed(1)},${yOf(p.value).toFixed(1)}`).join(' ');
     const areaD = points.length > 1
       ? `${pathD} L${xOf(points.length - 1).toFixed(1)},${padT + innerH} L${xOf(0).toFixed(1)},${padT + innerH} Z`
@@ -2122,15 +3134,25 @@
     const sorted = [...counts.entries()].sort((a, b) => b[1] - a[1]);
     const max = sorted[0][1];
     box.innerHTML = sorted.map(([name, cnt]) => `
-      <div class="menu-bar-item" onclick="jumpToListByMenu('${escapeHtml(name)}')">
+      <div class="menu-bar-item js-menu-jump" data-menu="${escapeHtml(name)}">
         <span class="menu-bar-name">${escapeHtml(name)}</span>
         <div class="menu-bar-track"><div class="menu-bar-fill ${name === 'フットワーク' ? 'fw' : ''}" style="width:${(cnt / max) * 100}%"></div></div>
         <span class="menu-bar-count">${cnt}回</span>
       </div>`).join('');
+    box.querySelectorAll('.js-menu-jump').forEach(el => {
+      el.addEventListener('click', () => jumpToListByMenu(el.dataset.menu));
+    });
   }
 
   function jumpToListByMenu(menu) {
-    document.getElementById('listMenuFilter').value = menu;
+    const sel = document.getElementById('listMenuFilter');
+    if (![...sel.options].some(o => o.value === menu)) {
+      const opt = document.createElement('option');
+      opt.value = menu;
+      opt.textContent = menu;
+      sel.appendChild(opt);
+    }
+    sel.value = menu;
     switchTab('list');
   }
 
@@ -2260,8 +3282,8 @@
           </div>` : ''}
         ${noteCombined ? `<div class="rec-note">${escapeHtml(noteCombined)}</div>` : ''}
         <div class="rec-actions">
-          <button type="button" class="btn btn-soft btn-xs" onclick="${inSheet ? "closeSheet('detailSheet');" : ''} startEditRecord('${r.id}')">編集</button>
-          <button type="button" class="btn btn-danger btn-xs" onclick="deleteRecord('${r.id}')">削除</button>
+          <button type="button" class="btn btn-soft btn-xs" onclick="${inSheet ? "closeSheet('detailSheet');" : ''} startEditRecord('${escapeHtml(r.id)}')">編集</button>
+          <button type="button" class="btn btn-danger btn-xs" onclick="deleteRecord('${escapeHtml(r.id)}')">削除</button>
         </div>
       </div>`;
   }
@@ -2355,17 +3377,19 @@
   }
 
   function exportBackupJson() {
+    const exportedAt = new Date().toISOString();
     const payload = {
       app: 'badminton-record',
-      version: 2,
-      exportedAt: new Date().toISOString(),
+      version: 3,
+      appVersion: APP_VERSION,
+      exportedAt,
       records,
-      settings: { ...settings, lastBackupAt: new Date().toISOString() },
+      settings: { ...settings, lastBackupAt: exportedAt },
       footworkSync: loadFwSyncList(),
       footworkPlayers: collectFwPlayerData()
     };
     downloadTextFile(`badminton-backup-${getLocalDateStr()}.json`, JSON.stringify(payload, null, 2), 'application/json');
-    settings.lastBackupAt = payload.exportedAt;
+    settings.lastBackupAt = exportedAt;
     settings.backupReminderDismissedDate = null;
     saveSettings();
     renderBackupStatus();
@@ -2391,13 +3415,15 @@
         else throw new Error('対応する記録配列が見つかりません');
 
         const normalized = incomingRecords.map(normalizeRecord);
-        const replace = confirm(`バックアップに ${normalized.length}件の記録があります。\n\nOK：既存データと統合（重複IDは更新）\nキャンセル：全データをバックアップで置き換えるかを次で確認`);
-        if (replace) {
+        const mergeMode = confirm(`バックアップに ${normalized.length}件の記録があります。\n\nOK：既存データと統合（重複IDは更新）\nキャンセル：全データをバックアップで置き換えるかを次で確認`);
+        if (mergeMode) {
+          captureAutoBackup('import', true);
           const map = new Map(records.map(r => [r.id, r]));
           normalized.forEach(r => map.set(r.id, r));
           records = [...map.values()];
         } else {
           if (!confirm('本当に現在のデータをすべてバックアップ内容で置き換えますか？')) return;
+          captureAutoBackup('import', true);
           records = normalized;
         }
         saveRecords();
@@ -2415,9 +3441,12 @@
           });
         }
         if (data.settings && typeof data.settings === 'object') {
-          settings = { ...settings, ...data.settings };
+          settings = normalizeSettings({ ...settings, ...data.settings });
           saveSettings();
         }
+        populateFilterSelects();
+        applySettingsToUi();
+        renderTagCustomList();
         renderAllViews();
         showToast(`${normalized.length}件を復元しました ✓`);
       } catch (err) {
@@ -2431,7 +3460,7 @@
     const candidates = [];
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
-      if (!k || k === RECORDS_KEY || k === SETTINGS_KEY || k === FW_SYNC_KEY || k.startsWith('fw_')) continue;
+      if (!k || k === RECORDS_KEY || k === SETTINGS_KEY || k === FW_SYNC_KEY || k === AUTO_BACKUPS_KEY || k.startsWith('fw_')) continue;
       try {
         const parsed = JSON.parse(localStorage.getItem(k) || 'null');
         const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.records) ? parsed.records : null);
@@ -2446,6 +3475,7 @@
     }
     const summary = candidates.map(c => `・${c.key}（${c.arr.length}件）`).join('\n');
     if (!confirm(`以下の旧データが見つかりました。現在の記録に統合しますか？\n\n${summary}`)) return;
+    captureAutoBackup('import', true);
     let added = 0;
     const existKeys = new Set(records.map(r => `${r.date}|${r.timing}|${r.weight ?? ''}`));
     candidates.forEach(c => {
@@ -2464,48 +3494,73 @@
     showToast(`旧データから ${added}件を取り込みました ✓`);
   }
 
-  function clearAllData() {
-    if (!confirm('保存されているすべての記録を削除します。\n先に「バックアップ保存 (JSON)」をしておくことをおすすめします。続けますか？')) return;
-    if (!confirm('本当によろしいですか？（元に戻せません）')) return;
-    records = [];
-    saveRecords();
-    resetForm();
-    renderAllViews();
-    showToast('記録を初期化しました');
-  }
-
   // ====== フィルタ選択肢初期化 ======
   function populateFilterSelects() {
+    const aTimeEl = document.getElementById('analyticsTimingFilter');
+    const lTimeEl = document.getElementById('listTimingFilter');
+    const lMenuEl = document.getElementById('listMenuFilter');
+    const prevAT = aTimeEl.value || '__all__';
+    const prevLT = lTimeEl.value || '__all__';
+    const prevLM = lMenuEl.value || '__all__';
+
     const tOpts = `<option value="__all__">タイミング：すべて</option>` +
       TIMINGS.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('') +
       `<option value="__none__">未指定</option>`;
-    document.getElementById('analyticsTimingFilter').innerHTML = tOpts;
-    document.getElementById('listTimingFilter').innerHTML = tOpts;
+    aTimeEl.innerHTML = tOpts;
+    lTimeEl.innerHTML = tOpts;
+    aTimeEl.value = [...aTimeEl.options].some(o => o.value === prevAT) ? prevAT : '__all__';
+    lTimeEl.value = [...lTimeEl.options].some(o => o.value === prevLT) ? prevLT : '__all__';
 
-    document.getElementById('listMenuFilter').innerHTML =
+    const menuSeen = new Set();
+    const menuOptions = [];
+    (settings.customMenus || []).forEach(item => {
+      menuSeen.add(item.name);
+      menuOptions.push({ value: item.name, label: item.hidden ? `${item.name}（非表示）` : item.name });
+    });
+    records.forEach(r => (r.menus || []).forEach(name => {
+      if (!menuSeen.has(name)) {
+        menuSeen.add(name);
+        menuOptions.push({ value: name, label: `${name}（過去記録）` });
+      }
+    }));
+
+    lMenuEl.innerHTML =
       `<option value="__all__">メニュー：すべて</option>` +
-      MENUS.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join('');
+      menuOptions.map(m => `<option value="${escapeHtml(m.value)}">${escapeHtml(m.label)}</option>`).join('');
+    lMenuEl.value = [...lMenuEl.options].some(o => o.value === prevLM) ? prevLM : '__all__';
 
+    const timingSelectHtml =
+      `<option value="">未指定</option>` +
+      TIMINGS.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
     document.getElementById('cfgFwTiming').innerHTML =
       TIMINGS.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('') +
       `<option value="">未指定</option>`;
+    document.getElementById('cfgDefaultTiming').innerHTML = timingSelectHtml;
   }
 
   function applySettingsToUi() {
     document.getElementById('cfgFwAutoSync').checked = settings.fwAutoSync !== false;
     document.getElementById('cfgFwAutoCreate').checked = settings.fwAutoCreate !== false;
     document.getElementById('cfgFwTiming').value = settings.fwDefaultTiming ?? '練習後';
+    applyProfileToUi();
+    renderAutoBackupSection();
+    renderAboutSection();
     updateFwToolbarStatus();
   }
 
   function renderAllViews() {
     renderBackupStatus();
+    renderAutoBackupSection();
+    renderAboutSection();
     renderInputFwBox(document.getElementById('inputDate').value);
     checkSameDayRecords();
     updateFwToolbarStatus();
     if (currentTab === 'analytics') renderAnalytics();
     else if (currentTab === 'calendar') renderCalendar();
-    else if (currentTab === 'list') renderList();
+    else if (currentTab === 'list') {
+      renderList();
+      renderTagCustomList();
+    }
   }
 
   // ====== PWA インストール & Service Worker ======
@@ -2555,6 +3610,12 @@
   document.getElementById('inputHeight').addEventListener('input', () => {
     document.getElementById('heightAutoTag').style.display = 'none';
     calcBmi();
+  });
+  document.getElementById('inputBone').addEventListener('input', () => {
+    document.getElementById('boneAutoTag').style.display = 'none';
+  });
+  document.getElementById('inputSleep').addEventListener('input', () => {
+    document.getElementById('sleepAutoTag').style.display = 'none';
   });
   document.getElementById('inputWeight').addEventListener('input', calcBmi);
   document.getElementById('autoBmiToggle').addEventListener('change', () => {
@@ -2609,6 +3670,39 @@
     saveSettings();
   });
 
+  document.getElementById('cfgAutoBackupEnabled').addEventListener('change', (e) => {
+    settings.autoBackupEnabled = e.target.checked;
+    saveSettings();
+    showToast(settings.autoBackupEnabled ? '自動バックアップをONにしました' : '自動バックアップをOFFにしました');
+  });
+  document.getElementById('cfgAutoBackupLimit').addEventListener('change', (e) => {
+    const newLimit = normalizeAutoBackupLimit(e.target.value);
+    const list = loadAutoBackups();
+    if (list.length > newLimit) {
+      const ok = confirm(`現在の履歴は ${list.length}件あります。上限を ${newLimit}件にすると古い ${list.length - newLimit}件が削除されます。よろしいですか？`);
+      if (!ok) {
+        e.target.value = String(settings.autoBackupLimit);
+        return;
+      }
+      settings.autoBackupLimit = newLimit;
+      saveSettings();
+      saveAutoBackups(list);
+    } else {
+      settings.autoBackupLimit = newLimit;
+      saveSettings();
+    }
+    renderAutoBackupSection();
+    renderAboutSection();
+    showToast(`自動バックアップの上限を ${newLimit}件に設定しました`);
+  });
+
+  document.getElementById('tagAddInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      addCustomTag();
+    }
+  });
+
   function onPlayerFilterChange(val) {
     settings.syncPlayerFilter = val;
     saveSettings();
@@ -2619,12 +3713,10 @@
   document.getElementById('cfgFwPlayer').addEventListener('change', (e) => onPlayerFilterChange(e.target.value));
   document.getElementById('fwTabPlayerSelect').addEventListener('change', (e) => onPlayerFilterChange(e.target.value));
 
-  // シートの外側タップで閉じる
   document.querySelectorAll('.sheet-backdrop').forEach(bg => {
     bg.addEventListener('click', (e) => { if (e.target === bg) bg.classList.remove('active'); });
   });
 
-  // フットワーク iframe / 別タブからのリアルタイム連携
   window.addEventListener('message', (e) => {
     if (e.origin !== PRODUCTION_ORIGIN && e.origin !== window.location.origin) return;
     if (e.data?.type === 'FOOTWORK_COMPLETED' && e.data.entry) {
@@ -2652,6 +3744,8 @@
     if (document.visibilityState === 'visible') {
       syncFootworkEntries(false);
       renderBackupStatus();
+      renderAutoBackupSection();
+      renderAboutSection();
     }
   });
 
@@ -2660,14 +3754,22 @@
     loadState();
     populateFilterSelects();
     applySettingsToUi();
+    renderTagCustomList();
     resetForm();
     syncFootworkEntries(false);
     renderBackupStatus();
+    renderAutoBackupSection();
+    renderAboutSection();
 
     const hash = window.location.hash.replace('#', '');
     if (hash === 'data') {
-      switchTab('list');
-      setTimeout(() => document.getElementById('dataSection').scrollIntoView({ behavior: 'auto' }), 80);
+      jumpToSettings('dataSection');
+    } else if (hash === 'profile' || hash === 'settings') {
+      jumpToSettings('myProfileSection');
+    } else if (hash === 'tags') {
+      jumpToSettings('tagCustomSection');
+    } else if (hash === 'about') {
+      jumpToSettings('aboutSection');
     } else if (TAB_SUBTITLES[hash]) {
       switchTab(hash);
     }
