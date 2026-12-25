@@ -9,6 +9,202 @@
 <link rel="icon" href="./icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <style>
+  /* ====== 追加項目（カスタムサブ項目） ====== */
+.cf-section {
+  border: 1px solid var(--primary-border);
+  background: #f8fbff;
+  border-radius: 14px;
+  padding: 11px;
+  margin-bottom: 12px;
+}
+.cf-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+.cf-head-title {
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: var(--primary);
+}
+.cf-head-btns { display: flex; gap: 5px; }
+.cf-card-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.cf-item-card {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 11px;
+  border-radius: 12px;
+  border: 1px solid var(--input-border);
+  background: #fff;
+  color: var(--text);
+  text-align: left;
+  min-height: 52px;
+}
+.cf-item-card.filled {
+  border-color: #86efac;
+  background: #f0fdf4;
+}
+.cf-item-card.is-hidden-val { border-style: dashed; }
+.cf-item-ico {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: #f1f5f9;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.05rem;
+  flex-shrink: 0;
+}
+.cf-item-card.filled .cf-item-ico { background: var(--green-soft); }
+.cf-item-main { flex: 1; min-width: 0; }
+.cf-item-name {
+  font-size: 0.88rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.cf-item-preview {
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cf-item-card.filled .cf-item-preview { color: #166534; font-weight: 700; }
+.cf-item-chevron { color: var(--muted); font-size: 1.1rem; font-weight: 700; flex-shrink: 0; }
+.cf-empty-box {
+  background: #fff;
+  border: 1px dashed var(--input-border);
+  border-radius: 12px;
+  padding: 10px;
+  font-size: 0.8rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+.cf-tpl-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.cf-tpl-chip {
+  min-height: 34px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--primary-border);
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.cf-type-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.cf-type-btn {
+  min-height: 54px;
+  padding: 6px 4px;
+  border-radius: 11px;
+  border: 1px solid var(--input-border);
+  background: #fff;
+  color: #334155;
+  font-size: 0.75rem;
+  font-weight: 700;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+.cf-type-btn.active {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+.cf-icon-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.cf-icon-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  border: 1px solid var(--input-border);
+  background: #fff;
+  font-size: 1.05rem;
+  padding: 0;
+}
+.cf-icon-btn.active {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+.cf-check-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: #f8fafc;
+  cursor: pointer;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+.cf-check-row input { width: 19px; height: 19px; accent-color: var(--primary); flex-shrink: 0; }
+.cf-check-row.checked { background: var(--green-soft); border-color: #86efac; color: #14532d; }
+.cf-note-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  border: 1px solid var(--border);
+  background: #f8fafc;
+  border-radius: 11px;
+  padding: 9px 10px;
+}
+.cf-note-text { flex: 1; min-width: 0; font-size: 0.84rem; line-height: 1.4; }
+.cf-note-title { font-weight: 800; color: var(--text); }
+.cf-note-detail { color: #334155; white-space: pre-wrap; margin-top: 2px; }
+.cf-step-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.cf-opt-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #f1f5f9;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 4px 9px;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.cf-opt-del {
+  border: none;
+  background: transparent;
+  color: var(--red);
+  font-size: 0.9rem;
+  padding: 0 2px;
+  line-height: 1;
+}
+.rec-cf-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 6px;
+}
+.rec-cf-item {
+  font-size: 0.78rem;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #14532d;
+  border-radius: 8px;
+  padding: 5px 8px;
+  line-height: 1.35;
+}
+#customFieldInputSheet { z-index: 88; }
+#customFieldManageSheet { z-index: 90; }
   :root {
     --primary: #1d4ed8;
     --primary-2: #2563eb;
