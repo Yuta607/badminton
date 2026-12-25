@@ -1926,7 +1926,32 @@
   let toastTimer = null;
   let activeTagCustomTab = 'menus';
   let pendingResetMode = 'all';
+const CUSTOM_FIELD_TYPES = [
+    { key: 'text', icon: '📝', label: '自由メモ' },
+    { key: 'number', icon: '🔢', label: '数値' },
+    { key: 'choice', icon: '🏷️', label: '選択肢' },
+    { key: 'check', icon: '✅', label: 'チェック' },
+    { key: 'rating', icon: '⭐', label: '5段階' },
+    { key: 'note_list', icon: '📋', label: 'サブ項目' }
+  ];
+  const CUSTOM_FIELD_ICONS = ['📝', '💧', '🏸', '🎯', '🔥', '🍽️', '⭐', '✅', '⏱️', '💪', '👟', '🧠'];
+  const CUSTOM_FIELD_TEMPLATES = [
+    { icon: '💧', name: '水分補給', type: 'number', unit: 'L', step: 0.1, placeholder: '1.5' },
+    { icon: '🎯', name: '今日の課題', type: 'text', placeholder: '例：クリアを奥まで飛ばす' },
+    { icon: '🏸', name: '試合スコア', type: 'note_list', keyPlaceholder: '例：1試合目', valPlaceholder: '例：21-15 ◯' },
+    { icon: '🔥', name: '使用ラケット', type: 'choice', multi: false, options: ['メイン', 'サブ'] },
+    { icon: '✅', name: '練習後チェック', type: 'check', options: ['準備運動', 'ストレッチ', '水分補給', 'アイシング'] },
+    { icon: '⭐', name: '集中力', type: 'rating', minLabel: '低い', maxLabel: '高い' }
+  ];
 
+  let draftCustomValues = {};
+  let activeCfId = null;
+  let cfTempValue = null;
+  let cfEditingFieldId = null;
+  let cfManageIcon = '📝';
+  let cfManageType = 'text';
+  let cfManageOptions = [];
+  let cfEditingNoteIdx = null;
   function cloneDefaultSettings() {
     return {
       ...DEFAULT_SETTINGS,
