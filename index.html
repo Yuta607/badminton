@@ -1357,18 +1357,6 @@
           <label class="f-label" for="inputMenuNote">メニュー補足（時間や内容など・自由入力）</label>
           <textarea id="inputMenuNote" placeholder="例：基礎打ち20分、パターン30分"></textarea>
         </div>
-        <!-- 追加項目（タップして入力・保存） -->
-        <div class="cf-section" id="customFieldsInputBlock">
-          <div class="cf-head">
-            <span class="cf-head-title">追加項目（タップで入力）</span>
-            <div class="cf-head-btns">
-              <button type="button" class="btn btn-outline btn-xs" onclick="jumpToSettings('customFieldsConfigSection')">管理</button>
-              <button type="button" class="btn btn-primary btn-xs" onclick="openCustomFieldManageSheet()">＋ 項目作成</button>
-            </div>
-          </div>
-          <div class="cf-card-list" id="customFieldsCardList"></div>
-          <div class="hint" id="customFieldsDirtyHint" style="display:none; color:#166534; font-weight:700;">※追加項目の内容は、下の「記録を保存する」で日別記録に保存されます。</div>
-        </div>
 
         <div class="field">
           <label class="f-label" for="inputMemo">体調・メモ</label>
@@ -1654,15 +1642,6 @@
           <button type="button" class="tag-tab-btn active" id="tagTabMenus" onclick="switchTagCustomTab('menus')">練習メニュー</button>
           <button type="button" class="tag-tab-btn" id="tagTabTensions" onclick="switchTagCustomTab('tensions')">体の張り・部位</button>
         </div>
-      <!-- ②-2 追加項目（カスタム入力項目） -->
-      <div class="card" id="customFieldsConfigSection">
-        <div class="card-head">
-          <h2>追加項目（入力欄を自由に作成）</h2>
-          <button type="button" class="btn btn-primary btn-xs" onclick="openCustomFieldManageSheet()">＋ 項目作成</button>
-        </div>
-        <div class="hint" style="margin:0 0 8px;">入力画面に好きな項目を追加し、タップして中身を入力・保存できます。</div>
-        <div class="custom-tag-list" id="customFieldsConfigList"></div>
-      </div>
 
         <div class="custom-tag-add-row">
           <input type="text" id="tagAddInput" maxlength="20" placeholder="例：サービス練習" autocomplete="off">
