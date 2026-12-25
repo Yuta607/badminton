@@ -1353,6 +1353,11 @@
           <div class="chip-group" id="menuChips"></div>
         </div>
 
+        <div class="field cf-section">
+          <div class="cf-head"><span class="cf-head-title">追加項目</span><button type="button" class="btn btn-outline btn-xs" onclick="jumpToSettings('customFieldsConfigSection')">項目をカスタマイズ</button></div>
+          <div class="cf-card-list" id="customFieldCards"></div>
+        </div>
+
         <div class="field">
           <label class="f-label" for="inputMenuNote">メニュー補足（時間や内容など・自由入力）</label>
           <textarea id="inputMenuNote" placeholder="例：基礎打ち20分、パターン30分"></textarea>
@@ -1753,7 +1758,7 @@
         </div>
 
         <div class="version-row">
-          <strong id="aboutVersionText">バージョン：v2.2.0</strong>
+          <strong id="aboutVersionText">バージョン：v2.3.0</strong>
           <span id="aboutDataSummaryText">記録 0件・自動履歴 0件</span>
         </div>
 
@@ -1840,7 +1845,7 @@
 
 <script>
   // ====== 設定定数 ======
-  const APP_VERSION = 'v2.2.0';
+  const APP_VERSION = 'v2.3.0';
   const APP_RELEASE_DATE = '2026-12-25';
   const FOOTWORK_URL = 'https://yuta607.github.io/-/';
   const PRODUCTION_ORIGIN = 'https://yuta607.github.io';
@@ -1894,6 +1899,7 @@
     // ② カスタムタグ・部位
     customMenus: DEFAULT_MENUS.map(name => ({ name, hidden: false })),
     customTensions: DEFAULT_TENSIONS.map(name => ({ name, hidden: false })),
+    customFields: [],
     // ⑥ 自動バックアップルール
     autoBackupEnabled: true,
     autoBackupLimit: 10
@@ -1956,8 +1962,158 @@ const CUSTOM_FIELD_TYPES = [
     return {
       ...DEFAULT_SETTINGS,
       customMenus: DEFAULT_MENUS.map(name => ({ name, hidden: false })),
-      customTensions: DEFAULT_TENSIONS.map(name => ({ name, hidden: false }))
+      customTensions: DEFAULT_TENSIONS.map(name => ({ name, hidden: false })),
+      customFields: []
     };
+  }
+
+
+  // ====== 追加項目（カスタム入力） ======
+  function normalizeCustomFields(list) {
+    if (!Array.isArray(list)) return [];
+    const ids = new Set();
+    return list.slice(0, 50).map((f, i) => {
+      if (!f || typeof f !== 'object') return null;
+      const id = String(f.id || `cf_${Date.now()}_${i}`).slice(0, 80);
+      if (ids.has(id)) return null;
+      ids.add(id);
+      const types = CUSTOM_FIELD_TYPES.map(t => t.key);
+      return {
+        id, name: String(f.name || '追加項目').trim().slice(0,30) || '追加項目',
+        icon: CUSTOM_FIELD_ICONS.includes(f.icon) ? f.icon : '📝',
+        type: types.includes(f.type) ? f.type : 'text', hidden: !!f.hidden,
+        unit: String(f.unit || '').slice(0,12), step: Number(f.step)>0 ? Number(f.step) : 1,
+        placeholder: String(f.placeholder || '').slice(0,80), multi: !!f.multi,
+        options: Array.isArray(f.options) ? f.options.map(x=>String(x).trim()).filter(Boolean).slice(0,30) : [],
+        minLabel: String(f.minLabel || '低い').slice(0,20), maxLabel: String(f.maxLabel || '高い').slice(0,20),
+        keyPlaceholder: String(f.keyPlaceholder || '項目名').slice(0,40), valPlaceholder: String(f.valPlaceholder || '内容').slice(0,40)
+      };
+    }).filter(Boolean);
+  }
+  function normalizeCustomValues(values) {
+    if (!values || typeof values !== 'object' || Array.isArray(values)) return {};
+    const out = {};
+    Object.entries(values).slice(0,100).forEach(([id,v]) => {
+      if (v == null) return;
+      if (Array.isArray(v)) out[id] = v.map(x => x && typeof x === 'object' ? {key:String(x.key||'').slice(0,200),value:String(x.value||'').slice(0,500)} : String(x).slice(0,500)).slice(0,100);
+      else out[id] = String(v).slice(0,2000);
+    });
+    return out;
+  }
+  function cloneCustomValue(v) { return v === undefined ? undefined : JSON.parse(JSON.stringify(v)); }
+  function buildCleanCustomValuesSnapshot(values) {
+    const out = {};
+    (settings.customFields || []).forEach(def => {
+      const v = values?.[def.id];
+      if (def.type === 'note_list') {
+        const rows = Array.isArray(v) ? v.filter(x=>x && (String(x.key||'').trim() || String(x.value||'').trim())).map(x=>({key:String(x.key||'').trim(),value:String(x.value||'').trim()})) : [];
+        if (rows.length) out[def.id] = rows;
+      } else if (def.type === 'check' || (def.type === 'choice' && def.multi)) {
+        if (Array.isArray(v) && v.length) out[def.id] = v.map(String);
+      } else if (v !== undefined && v !== null && String(v).trim() !== '') out[def.id] = String(v).trim();
+    });
+    return out;
+  }
+  function customFieldValuePreview(def, v) {
+    if (v == null || v === '' || (Array.isArray(v) && !v.length)) return '未入力';
+    if (def.type === 'note_list') return Array.isArray(v) ? v.map(x=>[x.key,x.value].filter(Boolean).join('：')).join(' / ') : '';
+    if (Array.isArray(v)) return v.join('・');
+    return def.type === 'rating' ? `${v}/5` : `${v}${def.unit ? ' '+def.unit : ''}`;
+  }
+  function renderCustomFieldCards() {
+    const wrap = document.getElementById('customFieldCards');
+    if (!wrap) return;
+    const defs = (settings.customFields || []).filter(d=>!d.hidden || draftCustomValues[d.id] !== undefined);
+    if (!defs.length) { wrap.innerHTML='<div class="cf-empty-box">追加項目はまだありません。「項目をカスタマイズ」から作成できます。</div>'; return; }
+    wrap.innerHTML = defs.map(d => {
+      const v=draftCustomValues[d.id], preview=customFieldValuePreview(d,v), filled=preview!=='未入力';
+      return `<button type="button" class="cf-item-card ${filled?'filled':''}" data-cf-id="${escapeHtml(d.id)}"><span class="cf-item-ico">${escapeHtml(d.icon)}</span><span class="cf-item-main"><span class="cf-item-name">${escapeHtml(d.name)}</span><span class="cf-item-preview">${escapeHtml(preview)}</span></span><span class="cf-item-chevron">›</span></button>`;
+    }).join('');
+    wrap.querySelectorAll('[data-cf-id]').forEach(btn=>btn.addEventListener('click',()=>openCustomFieldInput(btn.dataset.cfId)));
+  }
+  function renderCustomFieldsConfigList() {
+    const wrap=document.getElementById('customFieldsConfigList'); if(!wrap)return;
+    const defs=settings.customFields||[];
+    if(!defs.length){wrap.innerHTML='<div class="cf-empty-box">追加項目はまだありません。「＋ 項目作成」から作れます。</div>';return;}
+    wrap.innerHTML=defs.map((d,i)=>`<div class="custom-tag-row ${d.hidden?'is-hidden':''}"><div class="custom-tag-name-wrap"><span class="custom-tag-name">${escapeHtml(d.icon)} ${escapeHtml(d.name)}</span><span class="mini-tag">${escapeHtml(CUSTOM_FIELD_TYPES.find(t=>t.key===d.type)?.label||d.type)}</span>${d.hidden?'<span class="mini-tag muted">非表示</span>':''}</div><div class="custom-tag-btns"><button class="order-btn" data-cf-up="${i}" ${i===0?'disabled':''}>↑</button><button class="order-btn" data-cf-down="${i}" ${i===defs.length-1?'disabled':''}>↓</button><button class="btn btn-outline btn-xs" data-cf-edit="${escapeHtml(d.id)}">編集</button><button class="btn btn-soft btn-xs" data-cf-hide="${escapeHtml(d.id)}">${d.hidden?'表示':'非表示'}</button><button class="btn btn-danger btn-xs" data-cf-del="${escapeHtml(d.id)}">削除</button></div></div>`).join('');
+    wrap.querySelectorAll('[data-cf-up]').forEach(x=>x.onclick=()=>moveCustomField(+x.dataset.cfUp,-1));
+    wrap.querySelectorAll('[data-cf-down]').forEach(x=>x.onclick=()=>moveCustomField(+x.dataset.cfDown,1));
+    wrap.querySelectorAll('[data-cf-edit]').forEach(x=>x.onclick=()=>openCustomFieldManageSheet(x.dataset.cfEdit));
+    wrap.querySelectorAll('[data-cf-hide]').forEach(x=>x.onclick=()=>toggleCustomFieldHidden(x.dataset.cfHide));
+    wrap.querySelectorAll('[data-cf-del]').forEach(x=>x.onclick=()=>deleteCustomField(x.dataset.cfDel));
+  }
+  function moveCustomField(i,d){const a=settings.customFields||[],n=i+d;if(n<0||n>=a.length)return;[a[i],a[n]]=[a[n],a[i]];saveSettings();renderCustomFieldsConfigList();renderCustomFieldCards();}
+  function toggleCustomFieldHidden(id){const f=(settings.customFields||[]).find(x=>x.id===id);if(!f)return;f.hidden=!f.hidden;saveSettings();renderCustomFieldsConfigList();renderCustomFieldCards();}
+  function deleteCustomField(id){const f=(settings.customFields||[]).find(x=>x.id===id);if(!f||!confirm(`「${f.name}」を削除しますか？`))return;settings.customFields=settings.customFields.filter(x=>x.id!==id);saveSettings();renderCustomFieldsConfigList();renderCustomFieldCards();showToast('追加項目を削除しました');}
+  function openCustomFieldManageSheet(id=null){
+    const f=id?(settings.customFields||[]).find(x=>x.id===id):null;
+    cfEditingFieldId=f?.id||null;cfManageIcon=f?.icon||'📝';cfManageType=f?.type||'text';cfManageOptions=[...(f?.options||[])];
+    document.getElementById('cfManageTitle').textContent=f?'項目を編集':'新しい項目を作る';
+    document.getElementById('cfManageName').value=f?.name||'';
+    renderCfManageControls(f);openSheet('customFieldManageSheet');
+  }
+  function renderCfManageControls(f=null){
+    const icons=document.getElementById('cfManageIcons');
+    icons.innerHTML=CUSTOM_FIELD_ICONS.map(i=>`<button type="button" class="cf-icon-btn ${i===cfManageIcon?'active':''}" data-ico="${escapeHtml(i)}">${i}</button>`).join('');
+    icons.querySelectorAll('[data-ico]').forEach(b=>b.onclick=()=>{cfManageIcon=b.dataset.ico;renderCfManageControls(f);});
+    const types=document.getElementById('cfManageTypes');
+    types.innerHTML=CUSTOM_FIELD_TYPES.map(t=>`<button type="button" class="cf-type-btn ${t.key===cfManageType?'active':''}" data-type="${t.key}"><span>${t.icon}</span>${t.label}</button>`).join('');
+    types.querySelectorAll('[data-type]').forEach(b=>b.onclick=()=>{cfManageType=b.dataset.type;renderCfManageControls(f);});
+    const area=document.getElementById('cfManageExtraArea');
+    if(cfManageType==='number') area.innerHTML=`<div class="field"><label class="f-label">単位</label><input id="cfManageUnit" value="${escapeHtml(f?.unit||'')}" placeholder="例：回、L、点"></div><div class="field"><label class="f-label">刻み幅</label><input id="cfManageStep" type="number" min="0.01" step="any" value="${f?.step||1}"></div><div class="field"><label class="f-label">入力例</label><input id="cfManagePlaceholder" value="${escapeHtml(f?.placeholder||'')}"></div>`;
+    else if(cfManageType==='choice'||cfManageType==='check') area.innerHTML=`<div class="field"><label class="f-label">選択肢（1行に1つ）</label><textarea id="cfManageOptions" rows="4">${escapeHtml((f?.options||cfManageOptions).join('\\n'))}</textarea>${cfManageType==='choice'?`<label class="cf-check-row"><input type="checkbox" id="cfManageMulti" ${f?.multi?'checked':''}>複数選択</label>`:''}</div>`;
+    else if(cfManageType==='rating') area.innerHTML=`<div class="grid-2"><div class="field"><label class="f-label">1の表示</label><input id="cfManageMinLabel" value="${escapeHtml(f?.minLabel||'低い')}"></div><div class="field"><label class="f-label">5の表示</label><input id="cfManageMaxLabel" value="${escapeHtml(f?.maxLabel||'高い')}"></div></div>`;
+    else if(cfManageType==='note_list') area.innerHTML=`<div class="grid-2"><div class="field"><label class="f-label">項目名の例</label><input id="cfManageKeyPlaceholder" value="${escapeHtml(f?.keyPlaceholder||'項目名')}"></div><div class="field"><label class="f-label">内容の例</label><input id="cfManageValPlaceholder" value="${escapeHtml(f?.valPlaceholder||'内容')}"></div></div>`;
+    else area.innerHTML=`<div class="field"><label class="f-label">入力例</label><input id="cfManagePlaceholder" value="${escapeHtml(f?.placeholder||'')}"></div>`;
+  }
+  function saveCustomFieldDef(){
+    const name=document.getElementById('cfManageName').value.trim();if(!name){showToast('項目名を入力してください');return;}
+    const old=cfEditingFieldId?(settings.customFields||[]).find(x=>x.id===cfEditingFieldId):null;
+    const f={id:old?.id||`cf_${Date.now()}_${Math.random().toString(36).slice(2,8)}`,name,icon:cfManageIcon,type:cfManageType,hidden:old?.hidden||false,unit:'',step:1,placeholder:'',multi:false,options:[],minLabel:'低い',maxLabel:'高い',keyPlaceholder:'項目名',valPlaceholder:'内容'};
+    if(cfManageType==='number'){f.unit=document.getElementById('cfManageUnit')?.value.trim()||'';f.step=Number(document.getElementById('cfManageStep')?.value)||1;f.placeholder=document.getElementById('cfManagePlaceholder')?.value||'';}
+    if(cfManageType==='text')f.placeholder=document.getElementById('cfManagePlaceholder')?.value||'';
+    if(cfManageType==='choice'||cfManageType==='check'){f.options=(document.getElementById('cfManageOptions')?.value||'').split('\n').map(x=>x.trim()).filter(Boolean);f.multi=cfManageType==='check'||!!document.getElementById('cfManageMulti')?.checked;if(!f.options.length){showToast('選択肢を1つ以上入力してください');return;}}
+    if(cfManageType==='rating'){f.minLabel=document.getElementById('cfManageMinLabel')?.value||'低い';f.maxLabel=document.getElementById('cfManageMaxLabel')?.value||'高い';}
+    if(cfManageType==='note_list'){f.keyPlaceholder=document.getElementById('cfManageKeyPlaceholder')?.value||'項目名';f.valPlaceholder=document.getElementById('cfManageValPlaceholder')?.value||'内容';}
+    if(old)Object.assign(old,f);else(settings.customFields||=[]).push(f);
+    saveSettings();renderCustomFieldsConfigList();renderCustomFieldCards();closeSheet('customFieldManageSheet');showToast('追加項目を保存しました ✓');
+  }
+  function openCustomFieldInput(id){
+    const f=(settings.customFields||[]).find(x=>x.id===id);if(!f)return;
+    activeCfId=id;cfTempValue=cloneCustomValue(draftCustomValues[id]);
+    document.getElementById('cfInputTitle').textContent=`${f.icon} ${f.name}`;
+    document.getElementById('cfInputSubtitle').textContent=CUSTOM_FIELD_TYPES.find(t=>t.key===f.type)?.label||'';
+    document.getElementById('cfInputEditDefBtn').onclick=()=>{closeSheet('customFieldInputSheet');openCustomFieldManageSheet(id);};
+    document.getElementById('cfInputClearBtn').onclick=()=>{delete draftCustomValues[id];cfTempValue=undefined;renderCustomFieldCards();closeSheet('customFieldInputSheet');};
+    document.getElementById('cfInputSaveBtn').onclick=()=>{if(cfTempValue===undefined)delete draftCustomValues[id];else draftCustomValues[id]=cfTempValue;renderCustomFieldCards();closeSheet('customFieldInputSheet');};
+    renderCustomFieldInputBody(f);openSheet('customFieldInputSheet');
+  }
+  function renderCustomFieldInputBody(f){
+    const body=document.getElementById('cfInputBody'),v=cfTempValue;
+    if(f.type==='text')body.innerHTML=`<textarea id="cfTempText" rows="4" placeholder="${escapeHtml(f.placeholder||'入力してください')}">${escapeHtml(v||'')}</textarea>`,body.querySelector('#cfTempText').oninput=e=>cfTempValue=e.target.value;
+    else if(f.type==='number')body.innerHTML=`<input id="cfTempNumber" type="number" step="${f.step||1}" inputmode="decimal" placeholder="${escapeHtml(f.placeholder||'')}" value="${escapeHtml(v??'')}">${f.unit?`<div class="hint">${escapeHtml(f.unit)}</div>`:''}`,body.querySelector('#cfTempNumber').oninput=e=>cfTempValue=e.target.value;
+    else if(f.type==='choice'||f.type==='check'){
+      const multi=f.type==='check'||f.multi,selected=multi?(Array.isArray(v)?v:[]):[v||''];
+      body.innerHTML=`<div class="cf-card-list">${f.options.map(o=>`<label class="cf-check-row ${selected.includes(o)?'checked':''}"><input type="${multi?'checkbox':'radio'}" name="cfChoice" value="${escapeHtml(o)}" ${selected.includes(o)?'checked':''}>${escapeHtml(o)}</label>`).join('')}</div>`;
+      body.querySelectorAll('input').forEach(i=>i.onchange=()=>{const vals=[...body.querySelectorAll('input:checked')].map(x=>x.value);cfTempValue=multi?vals:(vals[0]||'');body.querySelectorAll('label').forEach(l=>l.classList.toggle('checked',l.querySelector('input').checked));});
+    } else if(f.type==='rating'){
+      const n=Number(v)||0;body.innerHTML=`<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">${[1,2,3,4,5].map(i=>`<button type="button" class="btn ${n===i?'btn-primary':'btn-outline'}" data-rate="${i}">${i} ⭐</button>`).join('')}</div><div class="hint" style="text-align:center;">${escapeHtml(f.minLabel)}　→　${escapeHtml(f.maxLabel)}</div>`;
+      body.querySelectorAll('[data-rate]').forEach(b=>b.onclick=()=>{cfTempValue=Number(b.dataset.rate);renderCustomFieldInputBody(f);});
+    } else if(f.type==='note_list'){
+      const rows=Array.isArray(v)?v:[];
+      body.innerHTML=`<div class="cf-card-list">${rows.map((r,i)=>`<div class="cf-note-item"><div class="cf-note-text"><input data-nk="${i}" value="${escapeHtml(r.key||'')}" placeholder="${escapeHtml(f.keyPlaceholder)}"><input data-nv="${i}" value="${escapeHtml(r.value||'')}" placeholder="${escapeHtml(f.valPlaceholder)}" style="margin-top:5px"></div><button type="button" class="btn btn-danger btn-xs" data-nd="${i}">削除</button></div>`).join('')}</div><button type="button" class="btn btn-soft btn-sm" id="cfAddNote" style="width:100%;margin-top:8px">＋ サブ項目を追加</button>`;
+      body.querySelectorAll('[data-nk],[data-nv]').forEach(i=>i.oninput=()=>{const n=Number(i.dataset.nk??i.dataset.nv),arr=Array.isArray(cfTempValue)?cfTempValue:[];arr[n] ||= {key:'',value:''};if(i.dataset.nk!==undefined)arr[n].key=i.value;else arr[n].value=i.value;cfTempValue=arr;});
+      body.querySelectorAll('[data-nd]').forEach(b=>b.onclick=()=>{const arr=Array.isArray(cfTempValue)?cfTempValue:[];arr.splice(+b.dataset.nd,1);cfTempValue=arr;renderCustomFieldInputBody(f);});
+      body.querySelector('#cfAddNote').onclick=()=>{const arr=Array.isArray(cfTempValue)?cfTempValue:[];arr.push({key:'',value:''});cfTempValue=arr;renderCustomFieldInputBody(f);};
+    }
+  }
+  function renderCustomValuesHtml(values){
+    const entries=(settings.customFields||[]).map(f=>({f,v:values?.[f.id]})).filter(x=>x.v!==undefined&&x.v!==null&&x.v!==''&&!(Array.isArray(x.v)&&!x.v.length));
+    if(!entries.length)return '';
+    return `<div class="rec-cf-list">${entries.map(({f,v})=>`<div class="rec-cf-item"><strong>${escapeHtml(f.icon)} ${escapeHtml(f.name)}：</strong>${escapeHtml(customFieldValuePreview(f,v))}</div>`).join('')}</div>`;
+  }
+  function formatCustomValuesForCsv(values){
+    return (settings.customFields||[]).map(f=>{const v=values?.[f.id];return Array.isArray(v)?v.map(x=>typeof x==='object'?[x.key,x.value].filter(Boolean).join('：'):x).join('・'):(v??'');});
   }
 
   // ====== ユーティリティ ======
@@ -2079,6 +2235,7 @@ const CUSTOM_FIELD_TYPES = [
     merged.autoApplyDefaults = merged.autoApplyDefaults !== false;
     merged.customMenus = normalizeTagItems(merged.customMenus, DEFAULT_MENUS);
     merged.customTensions = normalizeTagItems(merged.customTensions, DEFAULT_TENSIONS);
+    merged.customFields = normalizeCustomFields(merged.customFields);
     merged.autoBackupEnabled = merged.autoBackupEnabled !== false;
     merged.autoBackupLimit = normalizeAutoBackupLimit(merged.autoBackupLimit);
     return merged;
@@ -2136,6 +2293,7 @@ const CUSTOM_FIELD_TYPES = [
       menus: Array.isArray(raw.menus) ? raw.menus.map(String) : [],
       menuNote: String(raw.menuNote ?? ''),
       memo: String(raw.memo ?? ''),
+      customValues: normalizeCustomValues(raw.customValues),
       footworkSessions: Array.isArray(raw.footworkSessions) ? raw.footworkSessions : [],
       source: raw.source || 'manual',
       updatedAt: raw.updatedAt || new Date().toISOString()
@@ -2632,6 +2790,7 @@ const CUSTOM_FIELD_TYPES = [
     populateFilterSelects();
     applySettingsToUi();
     renderTagCustomList();
+    renderCustomFieldsConfigList();
     resetForm();
     renderAllViews();
     closeSheet('resetSheet');
@@ -2891,6 +3050,8 @@ const CUSTOM_FIELD_TYPES = [
   function openSettingsSheet(sectionId = null, tagTab = null) {
     applyProfileToUi();
     renderTagCustomList();
+    renderCustomFieldsConfigList();
+    renderCustomFieldCards();
     renderBackupStatus();
     renderAutoBackupSection();
     renderAboutSection();
@@ -3167,6 +3328,8 @@ const CUSTOM_FIELD_TYPES = [
     renderMenuChips();
     document.getElementById('inputMenuNote').value = r.menuNote || '';
     document.getElementById('inputMemo').value = r.memo || '';
+    draftCustomValues = cloneCustomValue(r.customValues || {}) || {};
+    renderCustomFieldCards();
     renderInputFwBox(r.date);
     checkSameDayRecords();
     switchTab('input');
@@ -3180,6 +3343,8 @@ const CUSTOM_FIELD_TYPES = [
     document.getElementById('inputDate').value = d;
     selectedTiming = (settings.autoApplyDefaults && settings.defaultTiming) ? settings.defaultTiming : '';
     renderTimingChips();
+    draftCustomValues = {};
+    renderCustomFieldCards();
     ['inputHeight', 'inputWeight', 'inputBmi', 'inputMuscle', 'inputBone', 'inputBodyFat', 'inputSleep', 'inputMenuNote', 'inputMemo'].forEach(id => {
       document.getElementById(id).value = '';
     });
@@ -3255,7 +3420,7 @@ const CUSTOM_FIELD_TYPES = [
     if (
       height === null && weight === null && muscle === null && bone === null && bodyFat === null &&
       sleep === null && selectedFatigue === null && selectedTensions.size === 0 &&
-      selectedMenus.size === 0 && !menuNote && !memo && fwSessions.length === 0
+      selectedMenus.size === 0 && !menuNote && !memo && fwSessions.length === 0 && Object.keys(buildCleanCustomValuesSnapshot(draftCustomValues)).length === 0
     ) {
       showToast('何か1つ以上入力してください');
       return;
@@ -3285,6 +3450,7 @@ const CUSTOM_FIELD_TYPES = [
       menus: menusArr,
       menuNote,
       memo,
+      customValues: buildCleanCustomValuesSnapshot(draftCustomValues),
       footworkSessions: fwSessions,
       source: 'manual',
       updatedAt: new Date().toISOString()
@@ -3681,6 +3847,7 @@ const CUSTOM_FIELD_TYPES = [
             ${r.tensions.map(t => `<span class="r-pill tension">張り: ${escapeHtml(t)}</span>`).join('')}
           </div>` : ''}
         ${noteCombined ? `<div class="rec-note">${escapeHtml(noteCombined)}</div>` : ''}
+        ${renderCustomValuesHtml(r.customValues)}
         <div class="rec-actions">
           <button type="button" class="btn btn-soft btn-xs" onclick="${inSheet ? "closeSheet('detailSheet');" : ''} startEditRecord('${escapeHtml(r.id)}')">編集</button>
           <button type="button" class="btn btn-danger btn-xs" onclick="deleteRecord('${escapeHtml(r.id)}')">削除</button>
@@ -3745,7 +3912,7 @@ const CUSTOM_FIELD_TYPES = [
   }
 
   function exportCsv() {
-    const headers = ['日付', 'タイミング', '身長(cm)', '体重(kg)', 'BMI', '筋肉量(kg)', '推定骨量(kg)', '体脂肪率(%)', '睡眠時間(h)', '疲労度', '体の張り', '練習メニュー', 'フットワーク平均達成率(%)', 'フットワーク回数', 'メニュー補足', 'メモ'];
+    const headers = ['日付', 'タイミング', '身長(cm)', '体重(kg)', 'BMI', '筋肉量(kg)', '推定骨量(kg)', '体脂肪率(%)', '睡眠時間(h)', '疲労度', '体の張り', '練習メニュー', 'フットワーク平均達成率(%)', 'フットワーク回数', 'メニュー補足', 'メモ', ...(settings.customFields || []).map(f => f.name)];
     const sorted = [...records].sort((a, b) => a.date.localeCompare(b.date));
     const rows = sorted.map(r => {
       const fw = r.footworkSessions || [];
@@ -3755,7 +3922,7 @@ const CUSTOM_FIELD_TYPES = [
       return [
         r.date, timingDisplay(r.timing), r.height ?? '', r.weight ?? '', r.bmi ?? '',
         r.muscle ?? '', r.bone ?? '', r.bodyFat ?? '', r.sleep ?? '', r.fatigue ?? '',
-        (r.tensions || []).join('・'), (r.menus || []).join('・'), fwAvg, fwReps, r.menuNote || '', r.memo || ''
+        (r.tensions || []).join('・'), (r.menus || []).join('・'), fwAvg, fwReps, r.menuNote || '', r.memo || '', ...formatCustomValuesForCsv(r.customValues)
       ].map(csvEscape).join(',');
     });
     const bom = '\uFEFF';
@@ -4182,6 +4349,7 @@ const CUSTOM_FIELD_TYPES = [
     populateFilterSelects();
     applySettingsToUi();
     renderTagCustomList();
+    renderCustomFieldsConfigList();
     resetForm();
     syncFootworkEntries(false);
     renderBackupStatus();
@@ -4195,6 +4363,8 @@ const CUSTOM_FIELD_TYPES = [
       openSettingsSheet('myProfileSection');
     } else if (hash === 'settings') {
       openSettingsSheet();
+    } else if (hash === 'customfields') {
+      openSettingsSheet('customFieldsConfigSection');
     } else if (hash === 'tags') {
       openSettingsSheet('tagCustomSection');
     } else if (hash === 'fwconfig') {
