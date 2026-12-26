@@ -726,6 +726,30 @@
   .cal-mini { font-size: 0.62rem; font-weight: 700; color: #334155; line-height: 1.05; white-space: nowrap; }
   .cal-mini.fw { color: #166534; }
 
+
+  /* ====== 予定カレンダー拡張 ====== */
+  .schedule-toolbar{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:10px 0}
+  .schedule-toolbar .btn{flex:1;min-width:92px}
+  .schedule-day-panel{margin-top:14px;padding-top:12px;border-top:1px solid var(--border)}
+  .schedule-item{border:1px solid var(--border);border-left:5px solid var(--event-color,#2563eb);border-radius:12px;padding:10px;margin:8px 0;background:#fff}
+  .schedule-item-head{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+  .schedule-item-title{font-weight:800;overflow-wrap:anywhere}
+  .schedule-meta{font-size:.77rem;color:var(--muted);margin-top:4px;white-space:pre-wrap;overflow-wrap:anywhere}
+  .schedule-actions{display:flex;gap:6px;margin-top:8px}
+  .schedule-actions button{flex:1}
+  .event-dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin:1px}
+  .cal-cell.has-events{background:#f8fbff}
+  .cal-cell.selected-day{outline:2px solid var(--primary);outline-offset:-2px}
+  .schedule-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .schedule-form-grid .full{grid-column:1/-1}
+  .schedule-form-grid label{display:block;font-size:.78rem;font-weight:700;color:#475569;margin-bottom:4px}
+  .schedule-form-grid input,.schedule-form-grid select,.schedule-form-grid textarea{width:100%;min-height:42px;padding:9px;border:1px solid var(--input-border);border-radius:9px;background:#fff;font-size:.9rem}
+  .schedule-form-grid textarea{min-height:68px}
+  .schedule-legend{display:flex;flex-wrap:wrap;gap:8px;font-size:.7rem;color:var(--muted);margin-top:8px}
+  .schedule-legend span{display:inline-flex;align-items:center;gap:3px}
+  .schedule-warning{padding:9px;background:#fff7ed;color:#9a3412;border:1px solid #fed7aa;border-radius:9px;font-size:.8rem;margin:8px 0}
+  @media(max-width:420px){.schedule-form-grid{grid-template-columns:1fr}.schedule-form-grid .full{grid-column:auto}.cal-cell{min-height:52px}}
+
   /* ====== 一覧タブ ====== */
   .rec-card {
     border: 1px solid var(--border);
@@ -1456,7 +1480,17 @@
           <div class="cal-dow sun">日</div><div class="cal-dow">月</div><div class="cal-dow">火</div>
           <div class="cal-dow">水</div><div class="cal-dow">木</div><div class="cal-dow">金</div><div class="cal-dow sat">土</div>
         </div>
+        <div class="schedule-toolbar">
+          <button type="button" class="btn btn-outline btn-sm" id="calMonthViewBtn" onclick="setCalendarView('month')">月表示</button>
+          <button type="button" class="btn btn-outline btn-sm" id="calWeekViewBtn" onclick="setCalendarView('week')">週表示</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="openScheduleForm()">＋ 予定を追加</button>
+        </div>
         <div class="cal-grid" id="calGrid" style="margin-top:4px;"></div>
+        <div class="schedule-legend" id="scheduleLegend"></div>
+        <div class="schedule-day-panel">
+          <div class="card-head"><h2 id="scheduleDayTitle">選択日の予定</h2><span class="head-sub" id="scheduleDayCount">0件</span></div>
+          <div id="scheduleDayList" class="hint">日付を選択すると予定が表示されます。</div>
+        </div>
         <div class="hint" style="margin-top:10px;">
           <span style="color:var(--primary-2);">●</span> 体組成・練習記録　
           <span style="color:var(--green);">●</span> フットワーク記録<br>
@@ -1689,6 +1723,12 @@
           <button type="button" class="btn btn-primary btn-sm" onclick="exportBackupJson()">バックアップ保存 (JSON)</button>
         </div>
         <button type="button" class="btn btn-soft btn-sm" style="width:100%; margin-bottom:8px;" onclick="triggerJsonRestore()">バックアップから復元（JSON）</button>
+        <div class="card" style="padding:11px;margin:10px 0;background:#f8fbff;box-shadow:none;">
+          <strong style="font-size:.86rem;">📅 カレンダー予定のバックアップ</strong>
+          <div class="hint">既存の体組成・練習記録とは別ファイル・別データで管理します。</div>
+          <div class="data-btn-grid"><button type="button" class="btn btn-outline btn-sm" onclick="exportScheduleJson()">予定JSON保存</button><button type="button" class="btn btn-soft btn-sm" onclick="importScheduleJson()">予定JSON復元</button></div>
+          <input type="file" id="scheduleJsonInput" accept=".json,application/json" style="display:none" onchange="if(this.files[0])handleScheduleJsonImport(this.files[0])">
+        </div>
         <button type="button" class="btn btn-outline btn-sm" style="width:100%;" onclick="scanLegacyLocalStorage()">端末内の旧データを確認・取込</button>
         <input type="file" id="jsonFileInput" accept=".json,application/json" style="display:none;">
 
@@ -1841,6 +1881,39 @@
     </div>
   </div>
 
+
+  <div class="sheet-backdrop" id="scheduleSheet" role="dialog" aria-modal="true" aria-labelledby="scheduleSheetTitle">
+    <div class="sheet" style="max-height:92vh;">
+      <div class="sheet-head"><h3 id="scheduleSheetTitle">予定を追加</h3><button type="button" class="close-x" onclick="closeSheet('scheduleSheet')">×</button></div>
+      <div class="sheet-body">
+        <div class="schedule-toolbar" id="scheduleQuickPresets">
+          <button type="button" class="btn btn-soft btn-sm" onclick="applySchedulePreset('通常練習')">通常練習</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="applySchedulePreset('練習試合')">練習試合</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="applySchedulePreset('公式戦')">公式戦</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="applySchedulePreset('大会')">大会</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="applySchedulePreset('部活休み')">部活休み</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="applySchedulePreset('練習時間変更')">時間変更</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="applySchedulePreset('集合時間')">集合時間</button>
+        </div>
+        <form id="scheduleForm" onsubmit="saveScheduleEvent(event)">
+          <div class="schedule-form-grid">
+            <div class="full"><label for="schTitle">予定名 *</label><input id="schTitle" required maxlength="80" placeholder="例：通常練習・地区大会"></div>
+            <div><label for="schDate">日付 *</label><input id="schDate" type="date" required></div>
+            <div><label for="schType">予定の種類</label><select id="schType"><option>部活</option><option>試合</option><option>練習</option><option>大会</option><option>個人練習</option><option>休み</option><option>その他</option></select></div>
+            <div><label for="schStart">開始時間</label><input id="schStart" type="time"></div>
+            <div><label for="schEnd">終了時間</label><input id="schEnd" type="time"></div>
+            <div class="full"><label for="schPlace">場所・体育館・会場</label><input id="schPlace" maxlength="120" placeholder="例：学校体育館"></div>
+            <div class="full"><label for="schMemo">詳細・メモ（集合時間など）</label><textarea id="schMemo" maxlength="1000" placeholder="集合時間、持ち物、練習内容など"></textarea></div>
+            <div class="full"><label for="schRepeat">繰り返し登録</label><select id="schRepeat"><option value="none">繰り返さない</option><option value="weekly">毎週同じ曜日</option><option value="daily">毎日</option></select></div>
+            <div class="full" id="schRepeatEndWrap" style="display:none"><label for="schRepeatEnd">繰り返し終了日</label><input id="schRepeatEnd" type="date"></div>
+          </div>
+          <div id="scheduleOverlapWarning" class="schedule-warning" style="display:none"></div>
+          <div class="data-btn-grid" style="margin-top:12px"><button type="submit" class="btn btn-primary" id="scheduleSaveBtn">予定を保存</button><button type="button" class="btn btn-outline" onclick="closeSheet('scheduleSheet')">キャンセル</button></div>
+          <button type="button" class="btn btn-outline btn-sm" id="scheduleDeleteBtn" style="display:none;width:100%;margin-top:8px;color:#b91c1c" onclick="deleteScheduleEvent()">この予定を削除</button>
+        </form>
+      </div>
+    </div>
+  </div>
   <div class="toast" id="toast"></div>
 
 <script>
@@ -1927,6 +2000,13 @@
   let analyticsDays = 0;
   let calYear = new Date().getFullYear();
   let calMonth = new Date().getMonth();
+  const SCHEDULE_KEY = 'badminton_schedule_events_v1';
+  const SCHEDULE_TYPES = ['部活','試合','練習','大会','個人練習','休み','その他'];
+  const SCHEDULE_COLORS = {'部活':'#2563eb','試合':'#ea580c','練習':'#16a34a','大会':'#9333ea','個人練習':'#0891b2','休み':'#64748b','その他':'#d97706'};
+  let scheduleEvents = [];
+  let calendarView = 'month';
+  let selectedScheduleDate = getLocalDateStr();
+  let editingScheduleId = null;
   let deferredInstallPrompt = null;
   let fwIframeLoaded = false;
   let toastTimer = null;
@@ -3722,8 +3802,96 @@ const CUSTOM_FIELD_TYPES = [
     switchTab('list');
   }
 
+  // ====== アプリ内予定管理（記録データとは別キーで保存） ======
+  function loadScheduleEvents() {
+    try { const v = JSON.parse(localStorage.getItem(SCHEDULE_KEY) || '[]'); scheduleEvents = Array.isArray(v) ? v : []; }
+    catch { scheduleEvents = []; }
+  }
+  function persistScheduleEvents() { localStorage.setItem(SCHEDULE_KEY, JSON.stringify(scheduleEvents)); }
+  function setCalendarView(view) { calendarView = view === 'week' ? 'week' : 'month'; renderCalendar(); }
+  function scheduleEventsForDate(date) { return scheduleEvents.filter(e => e.date === date).sort((a,b) => (a.start || '99:99').localeCompare(b.start || '99:99')); }
+  function openScheduleForm(id = null, date = selectedScheduleDate) {
+    editingScheduleId = id;
+    const e = id ? scheduleEvents.find(x => x.id === id) : null;
+    document.getElementById('scheduleSheetTitle').textContent = e ? '予定を編集' : '予定を追加';
+    document.getElementById('schTitle').value = e?.title || '';
+    document.getElementById('schDate').value = e?.date || date || getLocalDateStr();
+    document.getElementById('schStart').value = e?.start || '';
+    document.getElementById('schEnd').value = e?.end || '';
+    document.getElementById('schPlace').value = e?.place || '';
+    document.getElementById('schMemo').value = e?.memo || '';
+    document.getElementById('schType').value = e?.type || '部活';
+    document.getElementById('schRepeat').value = 'none';
+    document.getElementById('schRepeatEndWrap').style.display = 'none';
+    document.getElementById('schRepeatEnd').value = '';
+    document.getElementById('scheduleDeleteBtn').style.display = e ? 'block' : 'none';
+    document.getElementById('scheduleOverlapWarning').style.display = 'none';
+    openSheet('scheduleSheet');
+  }
+  function applySchedulePreset(preset) {
+    const map = {
+      '通常練習': ['通常練習','練習','部活'], '練習試合':['練習試合','試合','試合'],
+      '公式戦':['公式戦','試合','試合'], '大会':['大会','大会','大会'],
+      '部活休み':['部活休み','休み','休み'], '練習時間変更':['練習時間変更','部活','部活'], '集合時間':['集合時間','部活','部活']
+    };
+    const v = map[preset]; if (!v) return;
+    document.getElementById('schTitle').value = v[0];
+    document.getElementById('schType').value = v[2];
+    if (preset === '通常練習') { document.getElementById('schStart').value = '16:00'; document.getElementById('schEnd').value = '18:00'; }
+    if (preset === '練習試合' || preset === '公式戦' || preset === '大会') { document.getElementById('schMemo').value = '集合時間：\n持ち物：'; }
+    if (preset === '部活休み') { document.getElementById('schStart').value = ''; document.getElementById('schEnd').value = ''; }
+    if (preset === '集合時間') document.getElementById('schMemo').value = '集合時間：';
+  }
+  function hasScheduleOverlap(candidate, ignoreId = null) {
+    if (!candidate.start || !candidate.end) return [];
+    const a = candidate.start, b = candidate.end;
+    return scheduleEvents.filter(e => e.id !== ignoreId && e.date === candidate.date && e.start && e.end && a < e.end && b > e.start);
+  }
+  function saveScheduleEvent(ev) {
+    ev.preventDefault();
+    const start = document.getElementById('schStart').value, end = document.getElementById('schEnd').value;
+    if (start && end && end <= start) { alert('終了時間は開始時間より後にしてください。'); return; }
+    const base = { id: editingScheduleId || `sch_${Date.now()}_${Math.random().toString(36).slice(2,7)}`, title: document.getElementById('schTitle').value.trim(), date: document.getElementById('schDate').value, start, end, place: document.getElementById('schPlace').value.trim(), memo: document.getElementById('schMemo').value.trim(), type: document.getElementById('schType').value, seriesId: editingScheduleId ? (scheduleEvents.find(x=>x.id===editingScheduleId)?.seriesId || null) : null, createdAt: new Date().toISOString() };
+    if (!base.title || !base.date) return;
+    const overlaps = hasScheduleOverlap(base, editingScheduleId);
+    if (overlaps.length && !confirm(`同じ時間帯に重なる予定があります：\n${overlaps.map(x=>x.title).join('、')}\n\nこのまま保存しますか？`)) return;
+    if (editingScheduleId) scheduleEvents = scheduleEvents.map(x => x.id === editingScheduleId ? {...x,...base} : x);
+    else {
+      const repeat = document.getElementById('schRepeat').value;
+      const until = document.getElementById('schRepeatEnd').value;
+      if (repeat !== 'none' && (!until || until < base.date)) { alert('繰り返し終了日を正しく指定してください。'); return; }
+      const dates = [base.date];
+      if (repeat !== 'none' && until && until >= base.date) {
+        let d = new Date(`${base.date}T12:00:00`), last = new Date(`${until}T12:00:00`), step = repeat === 'weekly' ? 7 : 1;
+        while (dates.length < 366) { d.setDate(d.getDate()+step); if (d>last) break; dates.push(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`); }
+      }
+      const seriesId = dates.length > 1 ? base.id : null;
+      dates.forEach((date,i) => scheduleEvents.push({...base,id:i===0?base.id:`${base.id}_${i}`,date,seriesId}));
+    }
+    persistScheduleEvents(); selectedScheduleDate = base.date; closeSheet('scheduleSheet'); renderCalendar(); showToast('予定を保存しました ✓');
+  }
+  function deleteScheduleEvent() {
+    if (!editingScheduleId || !confirm('この予定を削除しますか？')) return;
+    scheduleEvents = scheduleEvents.filter(x => x.id !== editingScheduleId); persistScheduleEvents(); closeSheet('scheduleSheet'); renderCalendar(); showToast('予定を削除しました');
+  }
+  function renderScheduleDayList() {
+    const date = selectedScheduleDate || getLocalDateStr(), list = scheduleEventsForDate(date);
+    document.getElementById('scheduleDayTitle').textContent = `${date} の予定`;
+    document.getElementById('scheduleDayCount').textContent = `${list.length}件`;
+    const box = document.getElementById('scheduleDayList');
+    if (!list.length) { box.innerHTML = '<div class="hint">この日の予定はありません。上の「＋ 予定を追加」から登録できます。</div>'; return; }
+    box.innerHTML = list.map(e => `<div class="schedule-item" style="--event-color:${SCHEDULE_COLORS[e.type] || SCHEDULE_COLORS['その他']}"><div class="schedule-item-head"><div><div class="schedule-item-title">${escapeHtml(e.title)}</div><div class="schedule-meta">${escapeHtml(e.type)}　${e.start ? `${escapeHtml(e.start)}${e.end ? '〜'+escapeHtml(e.end):''}` : '時間未設定'}${e.place ? '\n📍 '+escapeHtml(e.place):''}${e.memo ? '\n'+escapeHtml(e.memo):''}</div></div><span class="mini-tag">${escapeHtml(e.type)}</span></div><div class="schedule-actions"><button class="btn btn-outline btn-sm" onclick="openScheduleForm('${e.id}')">編集</button><button class="btn btn-outline btn-sm" onclick="deleteScheduleById('${e.id}')">削除</button></div></div>`).join('');
+  }
+  function deleteScheduleById(id) { if (!confirm('この予定を削除しますか？')) return; scheduleEvents=scheduleEvents.filter(x=>x.id!==id); persistScheduleEvents(); renderCalendar(); }
+  function exportScheduleJson() { const payload={app:'badminton-in-app-calendar',version:1,exportedAt:new Date().toISOString(),events:scheduleEvents}; downloadTextFile(`badminton-calendar-${getLocalDateStr()}.json`,JSON.stringify(payload,null,2),'application/json'); showToast('予定のJSONバックアップを保存しました'); }
+  function importScheduleJson() { const input=document.getElementById('scheduleJsonInput'); input.value=''; input.click(); }
+  function handleScheduleJsonImport(file) { const reader=new FileReader(); reader.onload=()=>{ try { const data=JSON.parse(String(reader.result||'{}')); if(!Array.isArray(data.events)) throw new Error(); const incoming=data.events.filter(e=>e && e.id && e.date && e.title).map(e=>({...e,type:SCHEDULE_TYPES.includes(e.type)?e.type:'その他'})); if(!confirm(`${incoming.length}件の予定を復元します。既存予定と統合しますか？\nOK：同じIDは更新\nキャンセル：何もしない`)) return; const map=new Map(scheduleEvents.map(e=>[String(e.id),e])); incoming.forEach(e=>map.set(String(e.id),e)); scheduleEvents=[...map.values()]; persistScheduleEvents(); renderCalendar(); showToast(`${incoming.length}件の予定を復元しました`); } catch { alert('予定バックアップJSONを読み込めませんでした。'); } }; reader.readAsText(file,'utf-8'); }
+  document.addEventListener('change', e => { if(e.target?.id==='schRepeat') document.getElementById('schRepeatEndWrap').style.display=e.target.value==='none'?'none':'block'; });
+  document.getElementById('scheduleDayList');
+
   // ====== カレンダータブ ======
   function shiftMonth(delta) {
+    if (calendarView === 'week') { const d = new Date(`${selectedScheduleDate || getLocalDateStr()}T12:00:00`); d.setDate(d.getDate() + delta * 7); selectedScheduleDate = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; calYear=d.getFullYear(); calMonth=d.getMonth(); renderCalendar(); return; }
     calMonth += delta;
     if (calMonth < 0) { calMonth = 11; calYear--; }
     if (calMonth > 11) { calMonth = 0; calYear++; }
@@ -3734,45 +3902,25 @@ const CUSTOM_FIELD_TYPES = [
     const now = new Date();
     calYear = now.getFullYear();
     calMonth = now.getMonth();
+    selectedScheduleDate = getLocalDateStr();
     renderCalendar();
   }
 
   function renderCalendar() {
-    document.getElementById('calTitle').textContent = `${calYear}年 ${calMonth + 1}月`;
-    const firstDow = new Date(calYear, calMonth, 1).getDay();
-    const lastDay = new Date(calYear, calMonth + 1, 0).getDate();
-    const todayStr = getLocalDateStr();
-    const grid = document.getElementById('calGrid');
-    let html = '';
-    for (let i = 0; i < firstDow; i++) html += '<div class="cal-cell empty"></div>';
-
-    for (let d = 1; d <= lastDay; d++) {
-      const dateStr = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-      const dayRecs = records.filter(r => r.date === dateStr);
-      const fwList = getFwSessionsForDate(dateStr);
-      const hasBody = dayRecs.some(r => r.weight !== null || r.bodyFat !== null || r.height !== null || r.source !== 'footwork');
-      const hasFw = fwList.length > 0;
-      const latestW = dayRecs.filter(r => r.weight !== null).sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)))[0]?.weight;
-      const fwNums = fwList.map(s => s.achievement).filter(v => v !== null && v !== undefined && !Number.isNaN(Number(v)));
-      const fwAvg = fwNums.length ? Math.round(fwNums.reduce((a, b) => a + Number(b), 0) / fwNums.length) : null;
-
-      const classes = ['cal-cell'];
-      if (dateStr === todayStr) classes.push('today');
-      if (dayRecs.length > 0) classes.push('has-rec');
-      else if (hasFw) classes.push('has-fw');
-
-      html += `<div class="${classes.join(' ')}" onclick="onCalendarDayTap('${dateStr}')">
-        <div class="cal-day-num">${d}</div>
-        <div class="cal-dots">
-          ${hasBody ? '<span class="dot body"></span>' : ''}
-          ${hasFw ? '<span class="dot fw"></span>' : ''}
-        </div>
-        ${latestW !== undefined ? `<div class="cal-mini">${latestW}</div>` : ''}
-        ${fwAvg !== null ? `<div class="cal-mini fw">${fwAvg}%</div>` : ''}
-      </div>`;
-    }
-    grid.innerHTML = html;
+    if (calendarView === 'week') { const a=new Date(`${selectedScheduleDate||getLocalDateStr()}T12:00:00`); a.setDate(a.getDate()-a.getDay()); const b=new Date(a); b.setDate(a.getDate()+6); const f=d=>`${d.getMonth()+1}/${d.getDate()}`; document.getElementById('calTitle').textContent=`${a.getFullYear()}年 ${f(a)}〜${f(b)}`; }
+    else document.getElementById('calTitle').textContent = `${calYear}年 ${calMonth + 1}月`;
+    document.getElementById('calMonthViewBtn').classList.toggle('btn-primary',calendarView==='month');
+    document.getElementById('calWeekViewBtn').classList.toggle('btn-primary',calendarView==='week');
+    const grid=document.getElementById('calGrid'); const todayStr=getLocalDateStr(); let html='';
+    let dates=[];
+    if(calendarView==='month') { const firstDow=new Date(calYear,calMonth,1).getDay(), lastDay=new Date(calYear,calMonth+1,0).getDate(); for(let i=0;i<firstDow;i++) html+='<div class="cal-cell empty"></div>'; for(let d=1;d<=lastDay;d++) dates.push(`${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`); }
+    else { const base=new Date(`${selectedScheduleDate||todayStr}T12:00:00`); const offset=base.getDay(); base.setDate(base.getDate()-offset); for(let i=0;i<7;i++){const d=new Date(base);d.setDate(base.getDate()+i);dates.push(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`);} }
+    dates.forEach(dateStr=>{ const d=new Date(`${dateStr}T12:00:00`), dayRecs=records.filter(r=>r.date===dateStr), fwList=getFwSessionsForDate(dateStr), events=scheduleEventsForDate(dateStr); const hasBody=dayRecs.some(r=>r.weight!==null||r.bodyFat!==null||r.height!==null||r.source!=='footwork'), hasFw=fwList.length>0; const classes=['cal-cell']; if(dateStr===todayStr)classes.push('today'); if(dateStr===selectedScheduleDate)classes.push('selected-day'); if(dayRecs.length)classes.push('has-rec');else if(hasFw)classes.push('has-fw');if(events.length)classes.push('has-events'); const dots=[...(hasBody?['<span class="dot body"></span>']:[]),...(hasFw?['<span class="dot fw"></span>']:[]),...events.slice(0,4).map(e=>`<span class="event-dot" style="background:${SCHEDULE_COLORS[e.type]||SCHEDULE_COLORS['その他']}"></span>`)]; const latestW=dayRecs.filter(r=>r.weight!==null).sort((a,b)=>String(b.updatedAt).localeCompare(String(a.updatedAt)))[0]?.weight; html+=`<button type="button" class="${classes.join(' ')}" onclick="selectCalendarDate('${dateStr}')"><div class="cal-day-num">${d.getDate()}</div><div class="cal-dots">${dots.join('')}</div>${events.length?`<div class="cal-mini">${events.length}予定</div>`:''}${latestW!==undefined?`<div class="cal-mini">${latestW}</div>`:''}</button>`; });
+    grid.innerHTML=html;
+    document.getElementById('scheduleLegend').innerHTML=SCHEDULE_TYPES.map(t=>`<span><i class="event-dot" style="background:${SCHEDULE_COLORS[t]}"></i>${t}</span>`).join('');
+    renderScheduleDayList();
   }
+  function selectCalendarDate(dateStr){ selectedScheduleDate=dateStr; const d=new Date(`${dateStr}T12:00:00`);calYear=d.getFullYear();calMonth=d.getMonth();renderCalendar(); }
 
   function onCalendarDayTap(dateStr) {
     const dayRecs = records.filter(r => r.date === dateStr);
@@ -4345,6 +4493,7 @@ const CUSTOM_FIELD_TYPES = [
 
   // ====== 初期化 ======
   (function init() {
+    loadScheduleEvents();
     loadState();
     populateFilterSelects();
     applySettingsToUi();
