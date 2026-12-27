@@ -1,7 +1,9 @@
-const CACHE_NAME = 'badminton-record-v4';
+const CACHE_NAME = 'badminton-record-v5';
 const PRECACHE_URLS = [
   './',
   './index.html',
+  './enhancements.css',
+  './enhancements.js',
   './manifest.json',
   './icon-192.png',
   './icon-512.png'
@@ -43,9 +45,15 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // HTML はネットワーク優先（更新反映を早くしつつオフライン時はキャッシュ表示）
+  // HTML / CSS / JS はネットワーク優先（更新反映を早くしつつオフライン時はキャッシュ表示）
   const accept = req.headers.get('accept') || '';
-  if (req.mode === 'navigate' || accept.includes('text/html') || url.pathname.endsWith('.html')) {
+  if (
+    req.mode === 'navigate' ||
+    accept.includes('text/html') ||
+    url.pathname.endsWith('.html') ||
+    url.pathname.endsWith('.css') ||
+    url.pathname.endsWith('.js')
+  ) {
     event.respondWith(
       fetch(req)
         .then((res) => {

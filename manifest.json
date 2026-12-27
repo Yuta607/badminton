@@ -1,13 +1,13 @@
 {
   "name": "バドミントン部 体組成・練習記録",
   "short_name": "バド記録",
-  "description": "毎日の体組成・疲労度・練習メニューをスマホで簡単管理できる記録アプリ",
+  "description": "毎日の体組成・疲労度・練習メニュー・試合・食事・ガットをスマホで簡単管理できる記録アプリ",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#f1f5f9",
-  "theme_color": "#2563eb",
+  "background_color": "#f3f6fb",
+  "theme_color": "#1d4ed8",
   "lang": "ja",
   "icons": [
     {
@@ -33,6 +33,74 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "試合を記録",
+      "short_name": "試合",
+      "url": "./#match",
+      "icons": [
+        {
+          "src": "./icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "練習を記録",
+      "short_name": "練習",
+      "url": "./#practice",
+      "icons": [
+        {
+          "src": "./icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "健康を記録",
+      "short_name": "健康",
+      "url": "./#input",
+      "icons": [
+        {
+          "src": "./icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "食事を記録",
+      "short_name": "食事",
+      "url": "./#meal",
+      "icons": [
+        {
+          "src": "./icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "ガットを記録",
+      "short_name": "ガット",
+      "url": "./#gut",
+      "icons": [
+        {
+          "src": "./icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "カレンダー",
+      "short_name": "予定",
+      "url": "./#calendar",
+      "icons": [
+        {
+          "src": "./icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
     }
   ]
 }

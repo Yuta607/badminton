@@ -8,6 +8,7 @@
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="stylesheet" href="./enhancements.css">
 <style>
   /* ====== 追加項目（カスタムサブ項目） ====== */
 .cf-section {
@@ -1316,10 +1317,20 @@
           <span class="home-name">目標</span>
           <span class="home-desc">目標・達成状況</span>
         </button>
-        <button type="button" class="home-card wide" data-screen="tournament" onclick="switchTab('tournament')">
+        <button type="button" class="home-card" data-screen="tournament" onclick="switchTab('tournament')">
           <span class="home-ico" aria-hidden="true">🥇</span>
           <span class="home-name">大会</span>
           <span class="home-desc">大会名・順位・成績</span>
+        </button>
+        <button type="button" class="home-card" data-screen="meal" onclick="switchTab('meal')">
+          <span class="home-ico" aria-hidden="true">🍙</span>
+          <span class="home-name">食事</span>
+          <span class="home-desc">朝食・昼食・夕食・間食</span>
+        </button>
+        <button type="button" class="home-card wide" data-screen="gut" onclick="switchTab('gut')">
+          <span class="home-ico" aria-hidden="true">🕸️</span>
+          <span class="home-name">ガット</span>
+          <span class="home-desc">ストリング・テンション・張り方</span>
         </button>
       </div>
 
@@ -1336,6 +1347,7 @@
     <!-- ====== 1. 健康（既存の入力画面） ====== -->
     <section id="tab-input" class="tab-pane">
       <div class="screen-head"><button type="button" class="back-btn" onclick="switchTab('home')">‹ ホーム</button><h2>❤️ 健康</h2></div>
+      <div class="quick-nav-wrap"><div class="quick-nav"><button type="button" class="quick-nav-btn" onclick="switchTab('match')">🏆 試合</button><button type="button" class="quick-nav-btn" onclick="switchTab('practice')">🏸 練習</button><button type="button" class="quick-nav-btn active" onclick="switchTab('input')">❤️ 健康</button><button type="button" class="quick-nav-btn" onclick="switchTab('goal')">🎯 目標</button><button type="button" class="quick-nav-btn" onclick="switchTab('tournament')">🥇 大会</button><button type="button" class="quick-nav-btn" onclick="switchTab('meal')">🍙 食事</button><button type="button" class="quick-nav-btn" onclick="switchTab('gut')">🕸️ ガット</button></div></div>
 
       <div class="card">
         <div class="card-head">
@@ -1371,7 +1383,7 @@
             <label class="f-label">測定タイミング（任意・もう一度タップで解除）</label>
             <span class="head-sub" id="timingLabelCurrent">未指定</span>
           </div>
-          <div class="timing-row" id="timingRow"></div>
+          <div class="scroll-fade-wrap"><div class="timing-row" id="timingRow"></div></div>
         </div>
 
         <!-- 体組成（2列グリッド・BMI自動切替はラベル横にコンパクト配置） -->
@@ -1496,29 +1508,82 @@
       </div>
     </section>
 
-    <!-- ====== 試合 ====== -->
+    <!-- ====== 試合（3963.jpg 参考レイアウト準拠） ====== -->
     <section id="tab-match" class="tab-pane">
-      <div class="screen-head"><button type="button" class="back-btn" onclick="switchTab('home')">‹ ホーム</button><h2>🏆 試合</h2></div>
+      <div class="quick-nav-wrap"><div class="quick-nav"><button type="button" class="quick-nav-btn active" onclick="switchTab('match')">🏆 試合</button><button type="button" class="quick-nav-btn" onclick="switchTab('practice')">🏸 練習</button><button type="button" class="quick-nav-btn" onclick="switchTab('input')">❤️ 健康</button><button type="button" class="quick-nav-btn" onclick="switchTab('goal')">🎯 目標</button><button type="button" class="quick-nav-btn" onclick="switchTab('tournament')">🥇 大会</button><button type="button" class="quick-nav-btn" onclick="switchTab('meal')">🍙 食事</button><button type="button" class="quick-nav-btn" onclick="switchTab('gut')">🕸️ ガット</button></div></div>
       <form class="card act-form" id="matchForm" data-type="match" novalidate>
+        <div class="match-top-bar">
+          <div class="left-area">
+            <button type="button" class="back-btn" onclick="switchTab('calendar')">‹ カレンダー</button>
+          </div>
+          <label class="date-center" title="日付を変更">
+            <span id="mDateLabel">2026年12月25日</span>
+            <input type="date" id="mDate" aria-label="試合日">
+          </label>
+          <button type="submit" form="matchForm" class="btn btn-primary send-btn" id="matchTopSendBtn">送信</button>
+        </div>
+
         <div class="banner edit-mode" id="matchEditBanner" style="display:none;">
           <div><strong>記録を編集中です</strong></div>
           <button type="button" class="btn btn-outline btn-xs" onclick="resetActivityForm('match')">キャンセル</button>
         </div>
-        <div class="field"><label class="f-label" for="mDate">日付</label><input type="date" id="mDate"></div>
-        <div class="field"><label class="f-label" for="mOpponent">対戦相手</label><input type="text" id="mOpponent" maxlength="80" list="opponentOptions" placeholder="例：〇〇中 山田さん" autocomplete="off"><datalist id="opponentOptions"></datalist></div>
-        <div class="field">
-          <label class="f-label">スコア</label>
-          <div class="score-row head"><span></span><span>自分</span><span></span><span>相手</span></div>
-          <div class="score-row"><span>第1ゲーム</span><input type="number" id="mG1a" min="0" step="1" inputmode="numeric" aria-label="第1ゲーム 自分の点"><span>−</span><input type="number" id="mG1b" min="0" step="1" inputmode="numeric" aria-label="第1ゲーム 相手の点"></div>
-          <div class="score-row"><span>第2ゲーム</span><input type="number" id="mG2a" min="0" step="1" inputmode="numeric" aria-label="第2ゲーム 自分の点"><span>−</span><input type="number" id="mG2b" min="0" step="1" inputmode="numeric" aria-label="第2ゲーム 相手の点"></div>
-          <div class="score-row"><span>第3ゲーム</span><input type="number" id="mG3a" min="0" step="1" inputmode="numeric" aria-label="第3ゲーム 自分の点"><span>−</span><input type="number" id="mG3b" min="0" step="1" inputmode="numeric" aria-label="第3ゲーム 相手の点"></div>
-        </div>
-        <div class="field"><label class="f-label">勝敗</label><div class="choice-row" id="mResult"></div><div class="hint">スコアを入れると自動で選ばれます（タップで変更できます）</div></div>
-        <div class="field"><label class="f-label" for="mReview">振り返り</label><textarea id="mReview" maxlength="2000" placeholder="良かった点・次に直したい点"></textarea></div>
 
+        <div class="seg-control cols-2" id="mDisciplineSeg" role="group" aria-label="種目">
+          <button type="button" class="active" data-mode="singles" onclick="setMatchDiscipline('singles')">シングルス</button>
+          <button type="button" data-mode="doubles" onclick="setMatchDiscipline('doubles')">ダブルス</button>
+        </div>
+
+        <div class="seg-control cols-3" id="mSetCountSeg" role="group" aria-label="セット数">
+          <button type="button" data-sets="1" onclick="setMatchSetCount(1)">1セット</button>
+          <button type="button" data-sets="2" onclick="setMatchSetCount(2)">2セット</button>
+          <button type="button" class="active" data-sets="3" onclick="setMatchSetCount(3)">3セット</button>
+        </div>
+
+        <div class="vs-players-box">
+          <div class="vs-side self-side">
+            <input type="text" id="mSelfPlayer" maxlength="60" placeholder="自分" autocomplete="off">
+            <input type="text" id="mPartner" maxlength="60" placeholder="パートナー名" autocomplete="off" style="display:none;">
+          </div>
+          <div class="vs-label">vs</div>
+          <div class="vs-side">
+            <input type="text" id="mOpponent" maxlength="80" list="opponentOptions" placeholder="相手" autocomplete="off">
+            <input type="text" id="mOpponent2" maxlength="80" list="opponentOptions" placeholder="相手2" autocomplete="off" style="display:none;">
+          </div>
+        </div>
+        <datalist id="opponentOptions"></datalist>
+
+        <div class="vs-scores-wrap">
+          <div class="vs-score-line" id="mScoreRow1">
+            <input type="number" id="mG1a" min="0" step="1" inputmode="numeric" placeholder="0" aria-label="第1セット 自分">
+            <span class="vs-score-dash">-</span>
+            <input type="number" id="mG1b" min="0" step="1" inputmode="numeric" placeholder="0" aria-label="第1セット 相手">
+          </div>
+          <div class="vs-score-line" id="mScoreRow2">
+            <input type="number" id="mG2a" min="0" step="1" inputmode="numeric" placeholder="0" aria-label="第2セット 自分">
+            <span class="vs-score-dash">-</span>
+            <input type="number" id="mG2b" min="0" step="1" inputmode="numeric" placeholder="0" aria-label="第2セット 相手">
+          </div>
+          <div class="vs-score-line" id="mScoreRow3">
+            <input type="number" id="mG3a" min="0" step="1" inputmode="numeric" placeholder="0" aria-label="第3セット 自分">
+            <span class="vs-score-dash">-</span>
+            <input type="number" id="mG3b" min="0" step="1" inputmode="numeric" placeholder="0" aria-label="第3セット 相手">
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="f-label">勝敗</label>
+          <div class="choice-row" id="mResult"></div>
+          <div class="hint">スコアを入れると自動で選ばれます（タップで変更できます）</div>
+        </div>
+
+        <div class="field">
+          <label class="f-label" for="mReview">メモ・振り返り</label>
+          <textarea id="mReview" rows="4" maxlength="2000" placeholder="良かった点・次に直したい点・相手の戦術など"></textarea>
+        </div>
       </form>
       <div class="sticky-save-bar">
         <button type="submit" form="matchForm" class="btn btn-primary" id="matchSaveBtn">試合を保存する</button>
+        <button type="button" class="btn btn-outline" onclick="resetActivityForm('match')">クリア</button>
       </div>
       <div class="card">
         <div class="card-head"><h2>試合の記録</h2><span class="head-sub" id="matchCount">0件</span></div>
@@ -1529,6 +1594,7 @@
     <!-- ====== 練習 ====== -->
     <section id="tab-practice" class="tab-pane">
       <div class="screen-head"><button type="button" class="back-btn" onclick="switchTab('home')">‹ ホーム</button><h2>🏸 練習</h2></div>
+      <div class="quick-nav-wrap"><div class="quick-nav"><button type="button" class="quick-nav-btn" onclick="switchTab('match')">🏆 試合</button><button type="button" class="quick-nav-btn active" onclick="switchTab('practice')">🏸 練習</button><button type="button" class="quick-nav-btn" onclick="switchTab('input')">❤️ 健康</button><button type="button" class="quick-nav-btn" onclick="switchTab('goal')">🎯 目標</button><button type="button" class="quick-nav-btn" onclick="switchTab('tournament')">🥇 大会</button><button type="button" class="quick-nav-btn" onclick="switchTab('meal')">🍙 食事</button><button type="button" class="quick-nav-btn" onclick="switchTab('gut')">🕸️ ガット</button></div></div>
       <form class="card act-form" id="practiceForm" data-type="practice" novalidate>
         <div class="banner edit-mode" id="practiceEditBanner" style="display:none;">
           <div><strong>記録を編集中です</strong></div>
@@ -1561,6 +1627,7 @@
     <!-- ====== 目標 ====== -->
     <section id="tab-goal" class="tab-pane">
       <div class="screen-head"><button type="button" class="back-btn" onclick="switchTab('home')">‹ ホーム</button><h2>🎯 目標</h2></div>
+      <div class="quick-nav-wrap"><div class="quick-nav"><button type="button" class="quick-nav-btn" onclick="switchTab('match')">🏆 試合</button><button type="button" class="quick-nav-btn" onclick="switchTab('practice')">🏸 練習</button><button type="button" class="quick-nav-btn" onclick="switchTab('input')">❤️ 健康</button><button type="button" class="quick-nav-btn active" onclick="switchTab('goal')">🎯 目標</button><button type="button" class="quick-nav-btn" onclick="switchTab('tournament')">🥇 大会</button><button type="button" class="quick-nav-btn" onclick="switchTab('meal')">🍙 食事</button><button type="button" class="quick-nav-btn" onclick="switchTab('gut')">🕸️ ガット</button></div></div>
       <form class="card act-form" id="goalForm" data-type="goal" novalidate>
         <div class="banner edit-mode" id="goalEditBanner" style="display:none;">
           <div><strong>記録を編集中です</strong></div>
@@ -1585,6 +1652,7 @@
     <!-- ====== 大会 ====== -->
     <section id="tab-tournament" class="tab-pane">
       <div class="screen-head"><button type="button" class="back-btn" onclick="switchTab('home')">‹ ホーム</button><h2>🥇 大会</h2></div>
+      <div class="quick-nav-wrap"><div class="quick-nav"><button type="button" class="quick-nav-btn" onclick="switchTab('match')">🏆 試合</button><button type="button" class="quick-nav-btn" onclick="switchTab('practice')">🏸 練習</button><button type="button" class="quick-nav-btn" onclick="switchTab('input')">❤️ 健康</button><button type="button" class="quick-nav-btn" onclick="switchTab('goal')">🎯 目標</button><button type="button" class="quick-nav-btn active" onclick="switchTab('tournament')">🥇 大会</button><button type="button" class="quick-nav-btn" onclick="switchTab('meal')">🍙 食事</button><button type="button" class="quick-nav-btn" onclick="switchTab('gut')">🕸️ ガット</button></div></div>
       <form class="card act-form" id="tournamentForm" data-type="tournament" novalidate>
         <div class="banner edit-mode" id="tournamentEditBanner" style="display:none;">
           <div><strong>記録を編集中です</strong></div>
@@ -1603,6 +1671,136 @@
       <div class="card">
         <div class="card-head"><h2>大会の記録</h2><span class="head-sub" id="tournamentCount">0件</span></div>
         <div id="tournamentList"></div>
+      </div>
+    </section>
+
+    <!-- ====== 食事（3959.jpg 参考レイアウト準拠） ====== -->
+    <section id="tab-meal" class="tab-pane">
+      <div class="screen-head">
+        <button type="button" class="back-btn" onclick="switchTab('home')">‹ ホーム</button>
+        <h2>🍙 食事</h2>
+      </div>
+      <div class="quick-nav-wrap"><div class="quick-nav"><button type="button" class="quick-nav-btn" onclick="switchTab('match')">🏆 試合</button><button type="button" class="quick-nav-btn" onclick="switchTab('practice')">🏸 練習</button><button type="button" class="quick-nav-btn" onclick="switchTab('input')">❤️ 健康</button><button type="button" class="quick-nav-btn" onclick="switchTab('goal')">🎯 目標</button><button type="button" class="quick-nav-btn" onclick="switchTab('tournament')">🥇 大会</button><button type="button" class="quick-nav-btn active" onclick="switchTab('meal')">🍙 食事</button><button type="button" class="quick-nav-btn" onclick="switchTab('gut')">🕸️ ガット</button></div></div>
+      <div class="card">
+        <div class="sub-date-header">
+          <label class="date-pill-btn" title="日付を変更">
+            <span id="mealDateLabel">2026年12月25日</span> ▾
+            <input type="date" id="mealDate" aria-label="食事の日付">
+          </label>
+          <button type="button" class="btn btn-outline btn-xs" onclick="resetMealForm()">クリア</button>
+        </div>
+        <div class="banner edit-mode" id="mealEditBanner" style="display:none;">
+          <div><strong>食事記録を編集中です</strong></div>
+          <button type="button" class="btn btn-outline btn-xs" onclick="resetMealForm()">キャンセル</button>
+        </div>
+
+        <div class="meal-grid">
+          <div class="field" style="margin-bottom:0;">
+            <label class="f-label" for="mealWeight">体重 (kg)</label>
+            <input type="number" id="mealWeight" step="0.1" inputmode="decimal" placeholder="例：55.0">
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label class="f-label" for="mealBodyFat">体脂肪率 (%)</label>
+            <input type="number" id="mealBodyFat" step="0.1" inputmode="decimal" placeholder="例：14.0">
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="meal-slot-label" for="mealBreakfast">🌅 朝食</label>
+          <textarea id="mealBreakfast" rows="2" placeholder="例：ごはん、味噌汁、納豆、卵"></textarea>
+        </div>
+        <div class="field">
+          <label class="meal-slot-label" for="mealLunch">☀️ 昼食</label>
+          <textarea id="mealLunch" rows="2" placeholder="例：鶏むね肉弁当、おにぎり"></textarea>
+        </div>
+        <div class="field">
+          <label class="meal-slot-label" for="mealDinner">🌙 夜食</label>
+          <textarea id="mealDinner" rows="2" placeholder="例：豚の生姜焼き、サラダ、ごはん"></textarea>
+        </div>
+        <div class="field">
+          <label class="meal-slot-label" for="mealSnack">🍪 間食</label>
+          <textarea id="mealSnack" rows="2" placeholder="例：プロテイン、バナナ、おにぎり"></textarea>
+        </div>
+      </div>
+
+      <div class="sticky-save-bar">
+        <button type="button" class="btn btn-primary" id="mealSaveBtn" onclick="saveMealRecord()">食事を保存する</button>
+        <button type="button" class="btn btn-outline" onclick="resetMealForm()">やめる</button>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>食事の記録</h2><span class="head-sub" id="mealCount">0件</span></div>
+        <div id="mealList"></div>
+      </div>
+    </section>
+
+    <!-- ====== ガット（3960.jpg 参考レイアウト準拠） ====== -->
+    <section id="tab-gut" class="tab-pane">
+      <div class="screen-head">
+        <button type="button" class="back-btn" onclick="switchTab('home')">‹ ホーム</button>
+        <h2>🕸️ ガット</h2>
+      </div>
+      <div class="quick-nav-wrap"><div class="quick-nav"><button type="button" class="quick-nav-btn" onclick="switchTab('match')">🏆 試合</button><button type="button" class="quick-nav-btn" onclick="switchTab('practice')">🏸 練習</button><button type="button" class="quick-nav-btn" onclick="switchTab('input')">❤️ 健康</button><button type="button" class="quick-nav-btn" onclick="switchTab('goal')">🎯 目標</button><button type="button" class="quick-nav-btn" onclick="switchTab('tournament')">🥇 大会</button><button type="button" class="quick-nav-btn" onclick="switchTab('meal')">🍙 食事</button><button type="button" class="quick-nav-btn active" onclick="switchTab('gut')">🕸️ ガット</button></div></div>
+      <div class="card">
+        <div class="sub-date-header">
+          <label class="date-pill-btn" title="日付を変更">
+            <span id="gutDateLabel">2026年12月25日</span> ▾
+            <input type="date" id="gutDate" aria-label="ガット張り替え日">
+          </label>
+        </div>
+        <div class="banner edit-mode" id="gutEditBanner" style="display:none;">
+          <div><strong>ガット記録を編集中です</strong></div>
+          <button type="button" class="btn btn-outline btn-xs" onclick="resetGutForm()">キャンセル</button>
+        </div>
+
+        <div class="field">
+          <label class="f-label" for="gutRacket">ラケット名</label>
+          <input type="text" id="gutRacket" maxlength="80" placeholder="例：ASTROX 88D PRO">
+        </div>
+
+        <div class="field">
+          <label class="f-label">貼り方</label>
+          <div class="seg-control cols-2" id="gutStyleSeg" role="group" aria-label="貼り方">
+            <button type="button" class="active" data-style="normal" onclick="setGutStyle('normal')">通常</button>
+            <button type="button" data-style="hybrid" onclick="setGutStyle('hybrid')">ハイブリッド</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="f-label" id="gutStringLabel" for="gutString">ストリング名</label>
+          <input type="text" id="gutString" maxlength="80" placeholder="例：BG66 ULTIMAX">
+        </div>
+
+        <div class="field" id="gutStringCrossWrap" style="display:none;">
+          <label class="f-label" for="gutStringCross">ストリング名（横糸）</label>
+          <input type="text" id="gutStringCross" maxlength="80" placeholder="例：AEROSONIC">
+        </div>
+
+        <div class="gut-tension-row field">
+          <div>
+            <label class="f-label" for="gutTensionMain">テンション（縦糸）</label>
+            <input type="number" id="gutTensionMain" step="1" inputmode="numeric" placeholder="例：24">
+          </div>
+          <div>
+            <label class="f-label" for="gutTensionCross">テンション（横糸）</label>
+            <input type="number" id="gutTensionCross" step="1" inputmode="numeric" placeholder="例：25">
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="f-label" for="gutMemo">メモ</label>
+          <textarea id="gutMemo" rows="3" maxlength="1000" placeholder="打球感・音・切れやすさなど"></textarea>
+        </div>
+
+        <div class="data-btn-grid" style="margin-top:12px; margin-bottom:0;">
+          <button type="button" class="btn btn-outline" onclick="resetGutForm()">キャンセル</button>
+          <button type="button" class="btn btn-primary" id="gutSaveBtn" onclick="saveGutRecord()">登録</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>ガット張り替え履歴</h2><span class="head-sub" id="gutCount">0件</span></div>
+        <div id="gutList"></div>
       </div>
     </section>
 
@@ -1632,7 +1830,7 @@
           <h2>変化グラフ</h2>
           <span class="head-sub">点タップで詳細</span>
         </div>
-        <div class="metric-chips" id="metricChips"></div>
+        <div class="scroll-fade-wrap"><div class="metric-chips" id="metricChips"></div></div>
         <div class="chart-tools">
           <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer; font-weight:700; color:#334155;">
             <input type="checkbox" id="avgLineToggle" checked style="width:16px; height:16px; accent-color:var(--primary);">
@@ -1694,6 +1892,13 @@
           <button type="button" class="btn btn-primary btn-sm" onclick="openScheduleForm()">＋ 予定を追加</button>
           <button type="button" class="btn btn-soft btn-sm" onclick="openRuleForm()">🔁 毎週の自動登録</button>
         </div>
+        <div class="cal-mode-row" id="calColorModeRow">
+          <button type="button" class="cal-mode-btn active" data-mode="default" onclick="setCalColorMode('default')">標準</button>
+          <button type="button" class="cal-mode-btn" data-mode="activity" onclick="setCalColorMode('activity')">練習/休養</button>
+          <button type="button" class="cal-mode-btn" data-mode="fatigue" onclick="setCalColorMode('fatigue')">疲労度</button>
+          <button type="button" class="cal-mode-btn" data-mode="soreness" onclick="setCalColorMode('soreness')">体の張り</button>
+          <button type="button" class="cal-mode-btn" data-mode="count" onclick="setCalColorMode('count')">件数</button>
+        </div>
         <div class="cal-grid" id="calDowRow">
           <div class="cal-dow sun">日</div><div class="cal-dow">月</div><div class="cal-dow">火</div>
           <div class="cal-dow">水</div><div class="cal-dow">木</div><div class="cal-dow">金</div><div class="cal-dow sat">土</div>
@@ -1736,6 +1941,7 @@
         </div>
         <div id="listActivityBlock" style="display:none;"></div>
         <div id="listHealthBlock">
+        <div class="search-input-wrap"><span class="search-ico" aria-hidden="true">🔍</span><input type="search" id="listSearchInput" placeholder="メモ・メニュー・部位で検索..." oninput="renderList()"></div>
         <div class="grid-2" style="margin-bottom:8px;">
           <select id="listTimingFilter" aria-label="タイミング絞り込み"></select>
           <select id="listMenuFilter" aria-label="メニュー絞り込み"></select>
@@ -1819,6 +2025,7 @@
   <!-- ====== 詳細ボトムシート ====== -->
   <div class="sheet-backdrop" id="detailSheet" role="dialog" aria-modal="true">
     <div class="sheet">
+      <div class="sheet-handle" aria-hidden="true"></div>
       <div class="sheet-head">
         <h3 id="detailTitle">詳細</h3>
         <button type="button" class="close-x" onclick="closeSheet('detailSheet')" aria-label="閉じる">×</button>
@@ -1831,6 +2038,7 @@
   <div class="sheet-backdrop" id="settingsSheet" role="dialog" aria-modal="true" aria-labelledby="settingsSheetTitle">
     <div class="sheet settings-sheet">
       <div class="settings-sheet-head">
+        <div class="sheet-handle" aria-hidden="true"></div>
         <div class="settings-sheet-head-top">
           <h3 id="settingsSheetTitle">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="color:var(--primary);">
@@ -1931,7 +2139,9 @@
           <h2>追加項目（入力欄を自由に作成）</h2>
           <button type="button" class="btn btn-primary btn-xs" onclick="openCustomFieldManageSheet()">＋ 項目作成</button>
         </div>
-        <div class="hint" style="margin:0 0 8px;">入力画面に好きな項目を追加し、タップして中身を入力・保存できます。</div>
+        <div class="hint" style="margin:0 0 6px;">入力画面に好きな項目を追加し、タップして中身を入力・保存できます。</div>
+        <div style="font-size:0.76rem; font-weight:700; color:var(--muted); margin-bottom:4px;">ワンタップでテンプレートを追加：</div>
+        <div class="tpl-grid" id="cfTemplateButtons"></div>
         <div class="custom-tag-list" id="customFieldsConfigList"></div>
       </div>
 
@@ -1949,6 +2159,9 @@
           <span class="mini-tag" id="backupBadge">未保存</span>
         </div>
 
+        <div style="font-size:0.75rem; color:var(--muted); margin-bottom:6px;" id="lastCsvAtText">最終CSV出力：未実施</div>
+        <div class="storage-bar-track"><div class="storage-bar-fill" id="storageBarFill" style="width:2%;"></div></div>
+        <div style="font-size:0.72rem; color:var(--muted); margin-bottom:8px;" id="storageUsageText">使用量：計算中...</div>
         <div class="data-btn-grid">
           <button type="button" class="btn btn-outline btn-sm" onclick="exportCsv()">CSV出力</button>
           <button type="button" class="btn btn-primary btn-sm" onclick="exportBackupJson()">バックアップ保存 (JSON)</button>
@@ -2115,7 +2328,7 @@
 
   <div class="sheet-backdrop" id="scheduleSheet" role="dialog" aria-modal="true" aria-labelledby="scheduleSheetTitle">
     <div class="sheet" style="max-height:92vh;">
-      <div class="sheet-head"><h3 id="scheduleSheetTitle">予定を追加</h3><button type="button" class="close-x" onclick="closeSheet('scheduleSheet')">×</button></div>
+      <div class="sheet-handle" aria-hidden="true"></div><div class="sheet-head"><h3 id="scheduleSheetTitle">予定を追加</h3><button type="button" class="close-x" onclick="closeSheet('scheduleSheet')" aria-label="閉じる">×</button></div>
       <div class="sheet-body">
         <div class="schedule-toolbar" id="scheduleQuickPresets">
           <button type="button" class="btn btn-soft btn-sm" onclick="applySchedulePreset('通常練習')">通常練習</button>
@@ -2206,7 +2419,7 @@
     goal: { name: '目標', ico: '🎯' },
     tournament: { name: '大会', ico: '🥇' }
   };
-  const HOME_SCREENS = ['home', 'match', 'practice', 'input', 'goal', 'tournament'];
+  const HOME_SCREENS = ['home', 'match', 'practice', 'input', 'goal', 'tournament', 'meal', 'gut'];
   const WEEKDAYS = ['日', '月', '火', '水', '木', '金', '土'];
   const RULE_WEEKS_AHEAD = 12;
 
@@ -2216,6 +2429,8 @@
     practice: '練習内容・時間・振り返り',
     goal: '目標・期限・達成状況',
     tournament: '大会名・順位・成績',
+    meal: '体重・体脂肪率・食事記録',
+    gut: 'ストリング・テンション・張り方',
     input: '健康・体調の記録',
     analytics: '変化グラフ・メニュー集計',
     calendar: '月間カレンダー',
@@ -3429,6 +3644,7 @@ const CUSTOM_FIELD_TYPES = [
     renderAutoBackupSection();
     renderAboutSection();
     updateFwToolbarStatus();
+    if (typeof updateStorageGauge === 'function') updateStorageGauge();
     if (tagTab) switchTagCustomTab(tagTab);
 
     openSheet('settingsSheet');
@@ -4192,7 +4408,7 @@ const CUSTOM_FIELD_TYPES = [
   }
   function renderScheduleDayList() {
     const date = selectedScheduleDate || getLocalDateStr(), list = scheduleEventsForDate(date);
-    document.getElementById('scheduleDayTitle').textContent = `${date} の予定`;
+    document.getElementById('scheduleDayTitle').textContent = `${formatDateJp(date)} の予定`;
     document.getElementById('scheduleDayCount').textContent = `${list.length}件`;
     const box = document.getElementById('scheduleDayList');
     renderDayRecords(date);
@@ -4233,7 +4449,7 @@ const CUSTOM_FIELD_TYPES = [
     let dates=[];
     if(calendarView==='month') { const firstDow=new Date(calYear,calMonth,1).getDay(), lastDay=new Date(calYear,calMonth+1,0).getDate(); for(let i=0;i<firstDow;i++) html+='<div class="cal-cell empty"></div>'; for(let d=1;d<=lastDay;d++) dates.push(`${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`); }
     else { const base=new Date(`${selectedScheduleDate||todayStr}T12:00:00`); const offset=base.getDay(); base.setDate(base.getDate()-offset); for(let i=0;i<7;i++){const d=new Date(base);d.setDate(base.getDate()+i);dates.push(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`);} }
-    dates.forEach(dateStr=>{ const d=new Date(`${dateStr}T12:00:00`), dayRecs=records.filter(r=>r.date===dateStr), fwList=getFwSessionsForDate(dateStr), events=scheduleEventsForDate(dateStr), acts=activitiesOn(dateStr); const hasBody=dayRecs.some(r=>r.weight!==null||r.bodyFat!==null||r.height!==null||r.source!=='footwork'), hasFw=fwList.length>0; const classes=['cal-cell']; if(dateStr===todayStr)classes.push('today'); if(dateStr===selectedScheduleDate)classes.push('selected-day'); if(dayRecs.length||acts.length)classes.push('has-rec');else if(hasFw)classes.push('has-fw');if(events.length)classes.push('has-events'); const dots=[...(hasBody?['<span class="dot body"></span>']:[]),...(hasFw?['<span class="dot fw"></span>']:[]),...events.slice(0,4).map(e=>`<span class="event-dot" style="background:${SCHEDULE_COLORS[e.type]||SCHEDULE_COLORS['その他']}"></span>`)]; const latestW=dayRecs.filter(r=>r.weight!==null).sort((a,b)=>String(b.updatedAt).localeCompare(String(a.updatedAt)))[0]?.weight; html+=`<button type="button" class="${classes.join(' ')}" onclick="selectCalendarDate('${dateStr}')"><div class="cal-day-num">${d.getDate()}</div><div class="cal-dots">${dots.join('')}</div>${acts.length?`<div class="cal-mini">${[...new Set(acts.map(a=>ACTIVITY_META[a.type].ico))].join('')}</div>`:''}${events.length?`<div class="cal-mini">${events.length}予定</div>`:''}${latestW!==undefined?`<div class="cal-mini">${latestW}</div>`:''}</button>`; });
+    dates.forEach(dateStr=>{ const d=new Date(`${dateStr}T12:00:00`), dayRecs=records.filter(r=>r.date===dateStr), fwList=getFwSessionsForDate(dateStr), events=scheduleEventsForDate(dateStr), acts=activitiesOn(dateStr); const hasBody=dayRecs.some(r=>r.weight!==null||r.bodyFat!==null||r.height!==null||r.source!=='footwork'), hasFw=fwList.length>0; const classes=['cal-cell']; if(dateStr===todayStr)classes.push('today'); if(dateStr===selectedScheduleDate)classes.push('selected-day'); if(dayRecs.length||acts.length)classes.push('has-rec');else if(hasFw)classes.push('has-fw');if(events.length)classes.push('has-events'); const dots=[...(hasBody?['<span class="dot body"></span>']:[]),...(hasFw?['<span class="dot fw"></span>']:[]),...events.slice(0,4).map(e=>`<span class="event-dot" style="background:${SCHEDULE_COLORS[e.type]||SCHEDULE_COLORS['その他']}"></span>`)]; const latestW=dayRecs.filter(r=>r.weight!==null).sort((a,b)=>String(b.updatedAt).localeCompare(String(a.updatedAt)))[0]?.weight; html+=`<button type="button" class="${classes.join(' ')}" onclick="selectCalendarDate('${dateStr}')"><div class="cal-day-num">${d.getDate()}</div><div class="cal-dots">${dots.join('')}</div>${acts.length?`<div class="cal-mini">${[...new Set(acts.map(a=>ACTIVITY_META[a.type].ico))].join('')}</div>`:''}${events.length?`<div class="cal-mini">${events.length}予定</div>`:''}${latestW!==undefined?`<div class="cal-mini">${latestW}kg</div>`:''}</button>`; });
     grid.innerHTML=html;
     renderRuleList();
     document.getElementById('scheduleLegend').innerHTML=SCHEDULE_TYPES.map(t=>`<span><i class="event-dot" style="background:${SCHEDULE_COLORS[t]}"></i>${t}</span>`).join('');
@@ -5557,5 +5773,6 @@ const CUSTOM_FIELD_TYPES = [
     }
   })();
 </script>
+<script src="./enhancements.js"></script>
 </body>
 </html>
