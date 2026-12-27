@@ -1,0 +1,1260 @@
+/* バド記録 v4.0.0 ― 記録画面（試合・練習・目標・大会・食事・ガット）、送信、健康記録の下書き
+   index.html の本体スクリプトと同じグローバル変数を使います。index.html と同じフォルダに置いてください。 */
+(window.BR_LOADED = window.BR_LOADED || {}).records = '4.0.0';
+
+// ====== 共通 ======
+const fieldVal = (id) => document.getElementById(id).value;
+const setField = (id, v) => { document.getElementById(id).value = v ?? ''; };
+const isDateStr = (v) => /^\d{4}-\d{2}-\d{2}$/.test(v || '');
+
+function addDaysStr(dateStr, n) {
+  const d = new Date(`${dateStr}T12:00:00`);
+  d.setDate(d.getDate() + n);
+  return getLocalDateStr(d);
+}
+
+function newId(prefix) {
+  return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+}
+
+function formatDateKanji(dateStr) {
+  if (!isDateStr(dateStr)) return '日付を選択';
+  const [y, m, d] = dateStr.split('-').map(Number);
+  return `${y}年${m}月${d}日`;
+}
+
+function weekStartOf(dateStr) {
+  const d = new Date(`${dateStr}T12:00:00`);
+  const offset = (d.getDay() - settings.weekStart + 7) % 7;
+  return addDaysStr(dateStr, -offset);
+}
+
+const ACT_DATE_FIELD = { match: 'mDate', practice: 'pDate', goal: 'gDeadline', tournament: 'tDate', food: 'fDate', gut: 'sDate' };
+const MEALS = [['breakfast', '朝食'], ['lunch', '昼食'], ['dinner', '夜食'], ['snack', '間食']];
+const MATCH_RESULTS = ['勝ち', '負け', '引き分け'];
+const GOAL_METRICS = {
+  '': '手動で入力する',
+  weight: '体重 (kg)',
+  bodyFat: '体脂肪率 (%)',
+  sleep: '睡眠時間の直近7日平均 (h)',
+  practiceMinutes: '期限までの練習時間の合計 (時間)'
+};
+const GOAL_TERMS = { short: '短期', long: '長期' };
+
+let matchFormat = 'singles';
+let matchSets = 3;
+let matchRetired = '';
+let gutMethod = 'normal';
+let goalTerm = '';
+let practiceSourceEventId = '';
+const actBaseline = {};
+
+// ====== データ ======
+function emptyActivities() {
+  const out = {};
+  ACTIVITY_TYPES.forEach(t => { out[t] = []; });
+  return out;
+}
+
+function normalizeActivity(type, raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const str = (v, n) => String(v ?? '').slice(0, n);
+  const now = new Date().toISOString();
+  const item = {
+    id: str(raw.id, 80).replace(/[^\w-]/g, '') || newId(type),
+    date: isDateStr(raw.date) ? raw.date : '',
+    createdAt: raw.createdAt || now,
+    updatedAt: raw.updatedAt || now
+  };
+  if (type === 'match') {
+    item.opponent = str(raw.opponent, 80);
+    item.opponent2 = str(raw.opponent2, 80);
+    item.me = str(raw.me, 40);
+    item.partner = str(raw.partner, 40);
+    item.format = ['singles', 'doubles'].includes(raw.format) ? raw.format : '';
+    item.games = [0, 1, 2].map(i => [toNumOrNull(raw.games?.[i]?.[0]), toNumOrNull(raw.games?.[i]?.[1])]);
+    item.setCount = [1, 2, 3].includes(Number(raw.setCount)) ? Number(raw.setCount) : null;
+    item.result = MATCH_RESULTS.includes(raw.result) ? raw.result : '';
+    item.retired = ['self', 'opponent'].includes(raw.retired) ? raw.retired : '';
+    item.tournamentId = str(raw.tournamentId, 80).replace(/[^\w-]/g, '');
+    item.review = str(raw.review, 2000);
+  } else if (type === 'practice') {
+    item.start = str(raw.start, 5);
+    item.end = str(raw.end, 5);
+    item.minutes = toNumOrNull(raw.minutes);
+    item.place = str(raw.place, 120);
+    item.menus = Array.isArray(raw.menus) ? raw.menus.map(m => str(m, 20)) : [];
+    item.content = str(raw.content, 2000);
+    item.review = str(raw.review, 2000);
+    item.sourceEventId = str(raw.sourceEventId, 120).replace(/[^\w-]/g, '');
+  } else if (type === 'goal') {
+    item.title = str(raw.title, 100);
+    item.detail = str(raw.detail, 2000);
+    item.status = ['未着手', '挑戦中', '達成'].includes(raw.status) ? raw.status : '未着手';
+    item.progress = Math.min(100, Math.max(0, toNumOrNull(raw.progress) ?? 0));
+    item.term = GOAL_TERMS[raw.term] ? raw.term : '';
+    item.category = str(raw.category, 30);
+    item.metric = raw.metric && GOAL_METRICS[raw.metric] ? raw.metric : '';
+    item.target = toNumOrNull(raw.target);
+    item.baseline = toNumOrNull(raw.baseline);
+    item.startDate = isDateStr(raw.startDate) ? raw.startDate : getLocalDateStr(new Date(item.createdAt));
+    item.completedAt = item.status === '達成' && isDateStr(raw.completedAt) ? raw.completedAt : '';
+  } else if (type === 'tournament') {
+    item.name = str(raw.name, 100);
+    item.event = str(raw.event, 60);
+    item.rank = str(raw.rank, 60);
+    item.result = str(raw.result, 2000);
+  } else if (type === 'food') {
+    item.weight = toNumOrNull(raw.weight);
+    item.bodyFat = toNumOrNull(raw.bodyFat);
+    MEALS.forEach(([k]) => { item[k] = str(raw[k], 1000); });
+    item.healthId = str(raw.healthId, 80).replace(/[^\w-]/g, '');
+  } else if (type === 'gut') {
+    item.racket = str(raw.racket, 60);
+    item.method = raw.method === 'hybrid' ? 'hybrid' : 'normal';
+    item.string = str(raw.string, 60);
+    item.stringCross = str(raw.stringCross, 60);
+    item.tensionMain = toNumOrNull(raw.tensionMain);
+    item.tensionCross = toNumOrNull(raw.tensionCross);
+    item.memo = str(raw.memo, 2000);
+  } else {
+    return null;
+  }
+  return item;
+}
+
+function normalizeActivities(raw) {
+  const out = emptyActivities();
+  ACTIVITY_TYPES.forEach(t => {
+    out[t] = (Array.isArray(raw?.[t]) ? raw[t] : []).map(x => normalizeActivity(t, x)).filter(Boolean);
+  });
+  return out;
+}
+
+function loadActivities() {
+  try { activities = normalizeActivities(JSON.parse(localStorage.getItem(ACTIVITY_KEY) || '{}')); }
+  catch { activities = emptyActivities(); }
+}
+
+function saveActivities() {
+  try {
+    localStorage.setItem(ACTIVITY_KEY, JSON.stringify(activities));
+    return true;
+  } catch {
+    showToast('保存容量が不足しています。JSON保存をしてください');
+    return false;
+  }
+}
+
+function activityCount() {
+  return ACTIVITY_TYPES.reduce((n, t) => n + activities[t].length, 0);
+}
+function totalDataCount() { return records.length + activityCount(); }
+
+function sortedActivities(type) {
+  const list = [...activities[type]];
+  if (type === 'goal') {
+    return list.sort((a, b) =>
+      (a.status === '達成') - (b.status === '達成')
+      || (a.date || '9999').localeCompare(b.date || '9999'));
+  }
+  return list.sort((a, b) => (b.date + b.createdAt).localeCompare(a.date + a.createdAt));
+}
+
+function activitiesOn(dateStr) {
+  return ACTIVITY_TYPES.flatMap(type => activities[type].filter(x => x.date === dateStr).map(item => ({ type, item })));
+}
+
+function activitiesInPeriod(type, days) {
+  if (days <= 0) return activities[type];
+  const today = getLocalDateStr();
+  return activitiesInRange(type, addDaysStr(today, -(days - 1)), today);
+}
+
+function activitiesInRange(type, from, to) {
+  return activities[type].filter(x => (!from || x.date >= from) && (!to || x.date <= to));
+}
+
+// ====== 表示用 ======
+function scoreText(games) {
+  return games.filter(g => g[0] !== null || g[1] !== null).map(g => `${g[0] ?? '-'}-${g[1] ?? '-'}`).join(' / ');
+}
+
+function gameCount(games) {
+  let win = 0, lose = 0;
+  games.forEach(([a, b]) => {
+    if (a === null || b === null) return;
+    if (a > b) win++; else if (b > a) lose++;
+  });
+  return { win, lose };
+}
+
+function judgeGames(games, setCount = 3, retired = '') {
+  if (retired === 'self') return '負け';
+  if (retired === 'opponent') return '勝ち';
+  const { win, lose } = gameCount(games);
+  if (win > lose) return '勝ち';
+  if (lose > win) return '負け';
+  // バドミントンの公式戦に引き分けはないため、2セットの練習試合で1-1のときだけ引き分けにする
+  return setCount === 2 && win === 1 ? '引き分け' : '';
+}
+
+function formatMinutes(min) {
+  if (!min) return '0分';
+  const h = Math.floor(min / 60), m = Math.round(min % 60);
+  return h ? `${h}時間${m ? `${m}分` : ''}` : `${m}分`;
+}
+
+const opponentNames = (x) => [x.opponent, x.format !== 'singles' ? x.opponent2 : ''].filter(Boolean).join('・');
+const ownNames = (x) => [x.me, x.format === 'doubles' ? x.partner : ''].filter(Boolean).join('・');
+const tournamentById = (id) => activities.tournament.find(t => t.id === id);
+
+function foodValues(x) {
+  const rec = x.healthId ? records.find(r => r.id === x.healthId) : null;
+  return { weight: rec?.weight ?? x.weight, bodyFat: rec?.bodyFat ?? x.bodyFat };
+}
+
+function tensionText(x) {
+  const t = [x.tensionMain !== null ? `縦${x.tensionMain}` : '', x.tensionCross !== null ? `横${x.tensionCross}` : ''].filter(Boolean).join(' / ');
+  return t ? `${t} lbs` : '';
+}
+
+function gutStringText(x) {
+  return x.method === 'hybrid'
+    ? [x.string ? `縦 ${x.string}` : '', x.stringCross ? `横 ${x.stringCross}` : ''].filter(Boolean).join(' / ')
+    : x.string;
+}
+
+function activitySummaryLine(type, x) {
+  if (type === 'match') {
+    const c = gameCount(x.games);
+    return [opponentNames(x) ? `vs ${opponentNames(x)}` : '試合', x.result, c.win + c.lose ? `${c.win}-${c.lose}` : '', scoreText(x.games)].filter(Boolean).join('　');
+  }
+  if (type === 'practice') return [x.menus.join('・') || x.content || '練習', x.minutes ? formatMinutes(x.minutes) : ''].filter(Boolean).join('　');
+  if (type === 'goal') return `${x.title}（${x.status} ${goalProgress(x)}%）`;
+  if (type === 'tournament') return [x.name, x.event, x.rank].filter(Boolean).join('　');
+  if (type === 'food') {
+    const v = foodValues(x);
+    return [MEALS.filter(([k]) => x[k]).map(([, l]) => l).join('・') || '食事', v.weight !== null ? `${v.weight}kg` : ''].filter(Boolean).join('　');
+  }
+  return [x.racket || 'ガット', gutStringText(x), tensionText(x)].filter(Boolean).join('　');
+}
+
+function activitySearchText(type, x) {
+  const extra = type === 'match' ? [ownNames(x), tournamentById(x.tournamentId)?.name || '', x.review]
+    : type === 'practice' ? [x.place, x.content, x.review]
+    : type === 'goal' ? [x.detail, x.category]
+    : type === 'tournament' ? [x.result]
+    : type === 'food' ? MEALS.map(([k]) => x[k])
+    : [x.memo];
+  return [activitySummaryLine(type, x), ...extra, x.date, formatDateJp(x.date)].join(' ').toLowerCase();
+}
+
+// ---- 目標と実データの連動 ----
+function latestHealthValue(key) {
+  const list = records.filter(r => r[key] !== null).sort((a, b) => (b.date + b.updatedAt).localeCompare(a.date + a.updatedAt));
+  return list.length ? list[0][key] : null;
+}
+
+function goalCurrent(g) {
+  if (g.metric === 'weight' || g.metric === 'bodyFat') return latestHealthValue(g.metric);
+  if (g.metric === 'sleep') {
+    const from = addDaysStr(getLocalDateStr(), -6);
+    const v = records.filter(r => r.sleep !== null && r.date >= from).map(r => r.sleep);
+    return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length * 10) / 10 : null;
+  }
+  if (g.metric === 'practiceMinutes') {
+    const min = activitiesInRange('practice', g.startDate, g.date || '9999-12-31').reduce((n, x) => n + (x.minutes || 0), 0);
+    return Math.round(min / 6) / 10;
+  }
+  return null;
+}
+
+function goalProgress(g) {
+  if (g.status === '達成') return 100;
+  if (!g.metric || g.target === null) return g.progress;
+  const cur = goalCurrent(g);
+  if (cur === null) return 0;
+  let p;
+  if (g.metric === 'weight' || g.metric === 'bodyFat') {
+    const base = g.baseline ?? cur;
+    p = base === g.target ? (cur === g.target ? 100 : 0) : (base - cur) / (base - g.target) * 100;
+  } else {
+    p = g.target > 0 ? cur / g.target * 100 : 0;
+  }
+  return Math.round(Math.min(100, Math.max(0, p)));
+}
+
+function goalLinkText(g) {
+  if (!g.metric || g.target === null) return '';
+  const unit = g.metric === 'bodyFat' ? '%' : g.metric === 'weight' ? 'kg' : '時間';
+  const cur = goalCurrent(g);
+  const name = { weight: '体重', bodyFat: '体脂肪率', sleep: '睡眠(7日平均)', practiceMinutes: '練習時間' }[g.metric];
+  return `${name}：現在 ${cur ?? '記録なし'}${cur === null ? '' : unit} ／ 目標 ${g.target}${unit}`;
+}
+
+function activityCardHtml(type, x, opts = {}) {
+  const meta = ACTIVITY_META[type];
+  const dateText = type === 'goal' ? (x.date ? `期限 ${formatDateJp(x.date)}` : '期限なし') : formatDateJp(x.date);
+  const pill = (text, cls = '') => text ? `<span class="r-pill ${cls}">${escapeHtml(text)}</span>` : '';
+  const note = (label, text) => text ? `<div class="rec-note"><strong>${label}</strong> ${escapeHtml(text)}</div>` : '';
+  let pills = '', body = '', extra = '';
+
+  if (type === 'match') {
+    pills = pill(x.format === 'doubles' ? 'ダブルス' : x.format === 'singles' ? 'シングルス' : '', 'timing')
+      + (x.retired ? pill(x.retired === 'self' ? '途中棄権' : '相手が棄権', 'tension') : '')
+      + pill(x.result, x.result === '勝ち' ? 'win' : x.result === '負け' ? 'lose' : '');
+    const c = gameCount(x.games);
+    const tour = tournamentById(x.tournamentId);
+    body = `<div class="act-title">${escapeHtml(opponentNames(x) ? `vs ${opponentNames(x)}` : '対戦相手未入力')}</div>`
+      + (ownNames(x) ? `<div class="head-sub">${escapeHtml(ownNames(x))}</div>` : '')
+      + (scoreText(x.games) ? `<div class="act-score">${c.win + c.lose ? `<span class="game-pill">${c.win}-${c.lose}</span> ` : ''}${escapeHtml(scoreText(x.games))}</div>` : '')
+      + (tour ? `<div class="rec-chips">${pill(`🥇 ${tour.name}`)}</div>` : '')
+      + note('メモ', x.review);
+  } else if (type === 'practice') {
+    pills = pill(x.minutes ? formatMinutes(x.minutes) : '', 'timing');
+    const when = x.start || x.end ? `${x.start}〜${x.end}` : '';
+    const info = [when, x.place ? `📍 ${x.place}` : ''].filter(Boolean).join('　');
+    body = (info ? `<div class="rec-metrics">${escapeHtml(info)}</div>` : '')
+      + (x.menus.length ? `<div class="rec-chips">${x.menus.map(m => pill(m)).join('')}</div>` : '')
+      + note('内容', x.content) + note('振り返り', x.review);
+  } else if (type === 'goal') {
+    const done = x.status === '達成';
+    const progress = goalProgress(x);
+    pills = pill(GOAL_TERMS[x.term] || '', 'timing') + pill(x.category) + pill(x.status, done ? 'win' : 'timing');
+    let remain = '';
+    if (x.date && !done) {
+      const diff = Math.round((new Date(`${x.date}T12:00:00`) - new Date(`${getLocalDateStr()}T12:00:00`)) / 86400000);
+      remain = diff > 0 ? `あと${diff}日` : diff === 0 ? '今日が期限' : `期限を${-diff}日過ぎています`;
+    }
+    if (done && x.completedAt) remain = `${formatDateJp(x.completedAt)} に達成`;
+    const link = goalLinkText(x);
+    body = `<div class="act-title">${escapeHtml(x.title)}</div>`
+      + `<div class="progress-track"><div class="progress-fill ${done ? 'done' : ''}" style="width:${progress}%"></div></div>`
+      + `<div class="head-sub">達成度 ${progress}%${remain ? `　${escapeHtml(remain)}` : ''}</div>`
+      + (link ? `<div class="head-sub">🔗 ${escapeHtml(link)}</div>` : '')
+      + (!done && x.metric && progress >= 100 ? '<div class="rec-note">目標の値に届きました。「達成！」を押してください。</div>' : '')
+      + note('内容', x.detail);
+    if (!done) extra = `<button type="button" class="btn btn-green btn-sm" data-act="done" data-type="goal" data-id="${x.id}">達成！</button>`;
+  } else if (type === 'tournament') {
+    const matches = activities.match.filter(m => m.tournamentId === x.id).sort((a, b) => (a.date + a.createdAt).localeCompare(b.date + b.createdAt));
+    const wins = matches.filter(m => m.result === '勝ち').length, losses = matches.filter(m => m.result === '負け').length;
+    pills = pill(x.rank, 'win');
+    body = `<div class="act-title">${escapeHtml(x.name)}</div>`
+      + (x.event ? `<div class="rec-chips">${pill(x.event, 'timing')}</div>` : '')
+      + note('成績', x.result)
+      + (matches.length ? `<details class="fold-box tour-matches"><summary>この大会の試合 ${matches.length}試合（${wins}勝${losses}敗）</summary><div class="fold-body">${matches.map(m => `<div class="tour-match"><button type="button" class="record-line" data-act="edit" data-type="match" data-id="${m.id}">${escapeHtml(formatShortDate(m.date))}　${escapeHtml(activitySummaryLine('match', m))}</button>${m.review ? `<div class="rec-note">${escapeHtml(m.review)}</div>` : ''}</div>`).join('')}</div></details>` : '');
+    extra = `<button type="button" class="btn btn-soft btn-sm" data-act="tmatch" data-type="tournament" data-id="${x.id}">＋試合</button>`;
+  } else if (type === 'food') {
+    const v = foodValues(x);
+    pills = pill(v.weight !== null ? `${v.weight}kg` : '', 'timing') + pill(v.bodyFat !== null ? `${v.bodyFat}%` : '');
+    body = MEALS.map(([k, label]) => note(label, x[k])).join('');
+  } else {
+    pills = pill(x.method === 'hybrid' ? 'ハイブリッド' : '通常', 'timing');
+    const latest = sortedActivities('gut').find(g => g.racket === x.racket);
+    const days = x.date ? Math.round((new Date(`${getLocalDateStr()}T12:00:00`) - new Date(`${x.date}T12:00:00`)) / 86400000) : null;
+    body = `<div class="act-title">${escapeHtml(x.racket || 'ラケット名未入力')}</div>`
+      + (gutStringText(x) ? `<div class="rec-metrics">${escapeHtml(gutStringText(x))}</div>` : '')
+      + (tensionText(x) ? `<div class="act-score">${escapeHtml(tensionText(x))}</div>` : '')
+      + (latest?.id === x.id && days !== null && days >= 0 ? `<div class="head-sub">張ってから ${days}日</div>` : '')
+      + note('メモ', x.memo);
+  }
+
+  const actions = opts.readonly ? '' : `<div class="rec-actions">${extra}<button type="button" class="btn btn-soft btn-sm" data-act="edit" data-type="${type}" data-id="${x.id}">編集</button><button type="button" class="btn btn-danger btn-sm" data-act="del" data-type="${type}" data-id="${x.id}">削除</button></div>`;
+  return `<div class="rec-card act-card"><div class="rec-top"><span class="rec-date">${meta.ico} ${escapeHtml(dateText)}</span><div class="pill-row">${pills}</div></div>${body}${actions}</div>`;
+}
+
+function renderActivityList(type) {
+  const items = sortedActivities(type);
+  document.getElementById(`${type}Count`).textContent = `${items.length}件`;
+  document.getElementById(`${type}List`).innerHTML = items.length
+    ? items.slice(0, 20).map(x => activityCardHtml(type, x)).join('')
+      + (items.length > 20 ? `<button type="button" class="btn btn-soft btn-sm full-btn" data-act="all" data-type="${type}">すべて見る（${items.length}件）</button>` : '')
+    : '<div class="chart-empty">まだ記録がありません</div>';
+}
+
+function updateDatalists() {
+  const fill = (id, values) => {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = [...new Set(values.filter(Boolean))].slice(0, 40).map(v => `<option value="${escapeHtml(v)}"></option>`).join('');
+  };
+  const matches = sortedActivities('match');
+  const guts = sortedActivities('gut');
+  fill('opponentOptions', matches.flatMap(x => [x.opponent, x.opponent2]));
+  fill('playerOptions', [settings.nickname, ...matches.flatMap(x => [x.me, x.partner])]);
+  fill('placeOptions', [...settings.favoritePlaces, ...sortedActivities('practice').map(x => x.place), ...scheduleEvents.map(e => e.place)]);
+  fill('racketOptions', guts.map(x => x.racket));
+  fill('stringOptions', guts.flatMap(x => [x.string, x.stringCross]));
+  fill('categoryOptions', ['試合', '技術', '体づくり', '生活', ...activities.goal.map(g => g.category)]);
+}
+
+// ====== 入力フォーム ======
+function renderSegmented(containerId, options, current, onPick) {
+  const box = document.getElementById(containerId);
+  box.innerHTML = options.map(([v, label]) => `<button type="button" role="radio" class="segment ${String(current) === String(v) ? 'active' : ''}" data-v="${v}" aria-checked="${String(current) === String(v)}">${label}</button>`).join('');
+  box.querySelectorAll('button').forEach(b => b.addEventListener('click', () => onPick(b.dataset.v)));
+}
+
+function renderChoice(containerId, options, current, onPick) {
+  const box = document.getElementById(containerId);
+  box.innerHTML = options.map(o => `<button type="button" class="chip ${current === o[0] ? 'active' : ''}" data-v="${o[0]}" aria-pressed="${current === o[0]}">${o[1]}</button>`).join('');
+  box.querySelectorAll('button').forEach(b => b.addEventListener('click', () => onPick(b.dataset.v)));
+}
+
+function renderMatchControls() {
+  renderSegmented('mFormat', [['singles', 'シングルス'], ['doubles', 'ダブルス']], matchFormat, (v) => {
+    matchFormat = v; actDirty.match = true; renderMatchControls();
+  });
+  renderSegmented('mSets', [[1, '1セット'], [2, '2セット'], [3, '3セット']], matchSets, (v) => {
+    matchSets = Number(v); actDirty.match = true; renderMatchControls(); autoJudgeMatch();
+  });
+  document.querySelectorAll('#matchForm .dbl').forEach(el => { el.style.display = matchFormat === 'doubles' ? '' : 'none'; });
+  document.querySelectorAll('#mScoreRows .score-line').forEach(el => { el.style.display = Number(el.dataset.set) <= matchSets ? '' : 'none'; });
+  renderMatchResult();
+}
+
+function renderMatchResult() {
+  const options = [['勝ち', '勝ち'], ['負け', '負け']];
+  if (matchSets === 2 || matchResult === '引き分け') options.push(['引き分け', '引き分け']);
+  renderChoice('mResult', options, matchResult, (v) => {
+    matchResult = matchResult === v ? '' : v;
+    matchResultManual = matchResult !== '';
+    actDirty.match = true;
+    renderMatchResult();
+  });
+  renderChoice('mRetired', [['', 'なし'], ['self', '自分が棄権'], ['opponent', '相手が棄権']], matchRetired, (v) => {
+    matchRetired = v;
+    actDirty.match = true;
+    matchResultManual = false;
+    autoJudgeMatch();
+  });
+  updateGameCount();
+}
+
+function updateGameCount() {
+  const c = gameCount(readGames());
+  const el = document.getElementById('mGameCount');
+  el.textContent = c.win + c.lose || matchResult
+    ? `ゲームカウント ${c.win}-${c.lose}${matchResult ? `　${matchResult}` : ''}${matchRetired ? '（途中棄権）' : ''}`
+    : '';
+  el.className = `game-count ${matchResult === '勝ち' ? 'win' : matchResult === '負け' ? 'lose' : ''}`;
+}
+
+function autoJudgeMatch() {
+  if (!matchResultManual) matchResult = judgeGames(readGames(), matchSets, matchRetired);
+  renderMatchResult();
+}
+
+function readGames() {
+  return [1, 2, 3].map(i => i <= matchSets
+    ? [toNumOrNull(fieldVal(`mG${i}a`)), toNumOrNull(fieldVal(`mG${i}b`))]
+    : [null, null]);
+}
+
+function fillTournamentSelect(selected) {
+  const sel = document.getElementById('mTournament');
+  sel.innerHTML = '<option value="">大会なし</option>' + sortedActivities('tournament')
+    .map(t => `<option value="${t.id}">${escapeHtml(`${formatShortDate(t.date)} ${t.name}`)}</option>`).join('');
+  sel.value = [...sel.options].some(o => o.value === selected) ? selected : '';
+}
+
+function renderGoalControls() {
+  renderChoice('gStatus', [['未着手', '未着手'], ['挑戦中', '挑戦中'], ['達成', '達成']], goalStatus, (v) => {
+    goalStatus = v;
+    if (v === '達成') { setField('gProgress', 100); if (!fieldVal('gCompletedAt')) setField('gCompletedAt', getLocalDateStr()); }
+    else if (v === '未着手') setField('gProgress', 0);
+    else if (Number(fieldVal('gProgress')) >= 100) setField('gProgress', 90);
+    actDirty.goal = true;
+    renderGoalControls();
+  });
+  renderChoice('gTerm', [['short', '短期'], ['long', '長期']], goalTerm, (v) => {
+    goalTerm = goalTerm === v ? '' : v;
+    actDirty.goal = true;
+    renderGoalControls();
+  });
+  const metric = fieldVal('gMetric');
+  document.getElementById('gTargetWrap').style.display = metric ? '' : 'none';
+  document.getElementById('gProgressWrap').style.display = metric ? 'none' : '';
+  document.getElementById('gCompletedWrap').style.display = goalStatus === '達成' ? '' : 'none';
+  if (metric) {
+    const cur = goalCurrent({ metric, startDate: getLocalDateStr(), date: fieldVal('gDeadline') });
+    document.getElementById('gTargetHint').textContent = metric === 'practiceMinutes'
+      ? '目標を作った日から期限までに記録した練習時間を合計します。'
+      : `今の値：${cur ?? '記録がありません'}。健康記録を保存すると達成度が自動で変わります。`;
+  }
+  updateProgressText();
+}
+
+function updateProgressText() {
+  document.getElementById('gProgressText').textContent = `${fieldVal('gProgress')}%`;
+}
+
+function renderPracticeMenuChips() {
+  const wrap = document.getElementById('pMenuChips');
+  const names = (settings.customMenus || []).filter(i => !i.hidden).map(i => i.name);
+  practiceMenus.forEach(n => { if (!names.includes(n)) names.push(n); });
+  const fav = new Set(settings.favoriteMenus);
+  names.sort((a, b) => fav.has(b) - fav.has(a));
+  wrap.innerHTML = names.length
+    ? names.map(n => `<button type="button" class="chip ${practiceMenus.has(n) ? 'active' : ''}" data-v="${escapeHtml(n)}" aria-pressed="${practiceMenus.has(n)}">${fav.has(n) ? '★ ' : ''}${escapeHtml(n)}</button>`).join('')
+    : '<div class="hint">「カスタマイズ」から項目を表示できます。</div>';
+  wrap.querySelectorAll('.chip').forEach(btn => btn.addEventListener('click', () => {
+    const v = btn.dataset.v;
+    if (practiceMenus.has(v)) practiceMenus.delete(v); else practiceMenus.add(v);
+    btn.classList.toggle('active', practiceMenus.has(v));
+    btn.setAttribute('aria-pressed', practiceMenus.has(v));
+    actDirty.practice = true;
+  }));
+
+  const places = document.getElementById('pPlaceChips');
+  places.innerHTML = settings.favoritePlaces.map(p => `<button type="button" class="chip" data-v="${escapeHtml(p)}">📍 ${escapeHtml(p)}</button>`).join('');
+  places.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { setField('pPlace', b.dataset.v); actDirty.practice = true; }));
+}
+
+function practiceTotals() {
+  const today = getLocalDateStr();
+  const weekFrom = weekStartOf(today);
+  const sum = (list) => list.reduce((n, x) => n + (x.minutes || 0), 0);
+  return {
+    week: sum(activitiesInRange('practice', weekFrom, addDaysStr(weekFrom, 6))),
+    month: sum(activities.practice.filter(x => x.date.slice(0, 7) === today.slice(0, 7)))
+  };
+}
+
+function practiceGoalHtml() {
+  const t = practiceTotals();
+  const row = (label, done, goalMin) => {
+    if (!goalMin) return `<div class="time-goal-row"><div class="time-goal-head"><span>${label}</span><strong>${formatMinutes(done)}</strong></div></div>`;
+    const p = Math.min(100, Math.round(done / goalMin * 100));
+    return `<div class="time-goal-row"><div class="time-goal-head"><span>${label}</span><strong>${formatMinutes(done)} / ${formatMinutes(goalMin)}（${p}%）</strong></div><div class="progress-track"><div class="progress-fill ${p >= 100 ? 'done' : ''}" style="width:${p}%"></div></div></div>`;
+  };
+  return row('今週の練習', t.week, settings.goalWeekMinutes) + row('今月の練習', t.month, settings.goalMonthMinutes);
+}
+
+function renderPracticeGoalBox() {
+  const box = document.getElementById('practiceGoalBox');
+  box.innerHTML = practiceGoalHtml()
+    + ((settings.goalWeekMinutes || settings.goalMonthMinutes) ? '' : '<button type="button" class="btn btn-outline btn-xs" onclick="openSettingsSheet(\'myProfileSection\')">練習時間の目標を設定</button>');
+}
+
+function calcPracticeMinutes() {
+  const s = fieldVal('pStart'), e = fieldVal('pEnd');
+  if (!s || !e) return;
+  const toMin = (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
+  let diff = toMin(e) - toMin(s);
+  if (diff < 0) diff += 1440;   // 23:30〜00:30 のような日またぎ
+  setField('pMinutes', diff > 0 ? diff : '');
+  document.getElementById('pOvernightHint').style.display = toMin(e) < toMin(s) ? '' : 'none';
+}
+
+function renderGutControls() {
+  renderSegmented('sMethod', [['normal', '通常'], ['hybrid', 'ハイブリッド']], gutMethod, (v) => {
+    gutMethod = v; actDirty.gut = true; renderGutControls();
+  });
+  const hybrid = gutMethod === 'hybrid';
+  document.getElementById('sString').placeholder = hybrid ? 'ストリング名（縦糸）' : 'ストリング名';
+  document.getElementById('sStringCross').style.display = hybrid ? '' : 'none';
+}
+
+function showGutInfo() {
+  showAlert('通常：縦糸と横糸に同じストリングを張ります。\n\nハイブリッド：縦糸と横糸に違うストリングを張ります。反発や打球感を調整したいときに使います。\n\nテンションはポンド（lbs）で入力します。', '貼り方について');
+}
+
+function copyLastGut() {
+  const last = sortedActivities('gut').find(g => g.id !== actEditing.gut);
+  if (!last) { showToast('コピーできる前回の記録がありません'); return; }
+  setField('sRacket', last.racket);
+  gutMethod = last.method;
+  setField('sString', last.string);
+  setField('sStringCross', last.stringCross);
+  setField('sTensionMain', last.tensionMain);
+  setField('sTensionCross', last.tensionCross);
+  actDirty.gut = true;
+  renderGutControls();
+  showToast(`${formatShortDate(last.date)} の内容をコピーしました`);
+}
+
+// ---- 食事と健康記録の連動 ----
+function foodHealthRecord(date, healthId = '') {
+  const day = records.filter(r => r.date === date).sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)));
+  return day.find(r => r.id === healthId)
+    || day.find(r => r.timing === '朝')
+    || day.find(r => r.weight !== null || r.bodyFat !== null)
+    || day[0] || null;
+}
+
+function prefillFoodBody() {
+  const rec = foodHealthRecord(fieldVal('fDate'));
+  setField('fWeight', rec?.weight);
+  setField('fBodyFat', rec?.bodyFat);
+  document.getElementById('fLinkHint').textContent = rec && (rec.weight !== null || rec.bodyFat !== null)
+    ? 'この日の健康記録の値を表示しています。変更すると健康記録も更新されます。'
+    : '登録すると健康記録（分析グラフ）にも反映されます。';
+}
+
+function syncFoodToHealth(item) {
+  if (item.weight === null && item.bodyFat === null) return false;
+  let rec = foodHealthRecord(item.date, item.healthId);
+  if (rec) {
+    item.healthId = rec.id;
+    if ((item.weight === null || rec.weight === item.weight) && (item.bodyFat === null || rec.bodyFat === item.bodyFat)) return false;
+    if (item.weight !== null) rec.weight = item.weight;
+    if (item.bodyFat !== null) rec.bodyFat = item.bodyFat;
+    if (rec.autoBmi !== false && rec.height > 50 && rec.weight) rec.bmi = Number((rec.weight / ((rec.height / 100) ** 2)).toFixed(1));
+    rec.updatedAt = new Date().toISOString();
+  } else {
+    rec = normalizeRecord({ id: newId('rec_food'), date: item.date, weight: item.weight, bodyFat: item.bodyFat, source: 'food' });
+    records.push(rec);
+    item.healthId = rec.id;
+  }
+  saveRecords();
+  return true;
+}
+
+// ---- フォームの共通処理 ----
+function setEditUi(type, editing) {
+  // 食事は1日1件なので「新規入力に戻る」は出さない（同じ日の内容を空で上書きしないため）
+  document.getElementById(`${type}EditBanner`).style.display = editing && type !== 'food' ? 'flex' : 'none';
+  const ref = REF_SCREENS.includes(type);
+  document.getElementById(`${type}SaveBtn`).textContent = ref
+    ? (editing ? '更新' : '登録')
+    : (editing ? '変更を保存する' : `${ACTIVITY_META[type].name}を保存する`);
+}
+
+function updateRefDate(type) {
+  const label = document.getElementById(`${ACT_DATE_FIELD[type]}Text`);
+  if (label) label.textContent = formatDateKanji(fieldVal(ACT_DATE_FIELD[type]));
+}
+
+function markActivityClean(type) {
+  actBaseline[type] = JSON.stringify(readActivityForm(type));
+}
+
+function isActivityChanged(type) {
+  return actBaseline[type] !== undefined && actBaseline[type] !== JSON.stringify(readActivityForm(type));
+}
+
+function resetActivityForm(type) {
+  actEditing[type] = null;
+  actDirty[type] = false;
+  document.getElementById(`${type}Form`).reset();
+  const today = getLocalDateStr();
+  if (type === 'match') {
+    setField('mDate', today);
+    setField('mMe', settings.nickname);
+    const last = sortedActivities('match')[0];
+    matchFormat = last?.format || 'singles';
+    matchSets = last?.setCount || 3;
+    matchRetired = '';
+    matchResult = '';
+    matchResultManual = false;
+    fillTournamentSelect('');
+    document.getElementById('mMoreBox').open = false;
+    renderMatchControls();
+  } else if (type === 'practice') {
+    setField('pDate', today);
+    practiceMenus = new Set();
+    practiceSourceEventId = '';
+    document.getElementById('pOvernightHint').style.display = 'none';
+    renderPracticeMenuChips();
+  } else if (type === 'goal') {
+    goalStatus = '未着手';
+    goalTerm = '';
+    setField('gProgress', 0);
+    renderGoalControls();
+  } else if (type === 'tournament') {
+    setField('tDate', today);
+  } else if (type === 'food') {
+    setField('fDate', today);
+    prefillFoodBody();
+  } else {
+    setField('sDate', today);
+    gutMethod = 'normal';
+    renderGutControls();
+  }
+  updateRefDate(type);
+  setEditUi(type, false);
+  markActivityClean(type);
+}
+
+function fillActivityForm(type, x) {
+  resetActivityForm(type);
+  actEditing[type] = x.id;
+  if (type === 'match') {
+    setField('mDate', x.date);
+    setField('mMe', x.me);
+    setField('mPartner', x.partner);
+    setField('mOpponent', x.opponent);
+    setField('mOpponent2', x.opponent2);
+    matchFormat = x.format || (x.partner || x.opponent2 ? 'doubles' : 'singles');
+    const filled = x.games.reduce((n, g, i) => (g[0] !== null || g[1] !== null ? i + 1 : n), 0);
+    matchSets = Math.max(x.setCount || filled || 3, filled);
+    x.games.forEach((g, i) => { setField(`mG${i + 1}a`, g[0]); setField(`mG${i + 1}b`, g[1]); });
+    matchResult = x.result;
+    matchRetired = x.retired;
+    matchResultManual = x.result !== judgeGames(x.games, matchSets, x.retired);
+    fillTournamentSelect(x.tournamentId);
+    document.getElementById('mMoreBox').open = !!(x.tournamentId || x.retired || (x.result && !scoreText(x.games)));
+    setField('mReview', x.review);
+    renderMatchControls();
+  } else if (type === 'practice') {
+    setField('pDate', x.date);
+    setField('pStart', x.start);
+    setField('pEnd', x.end);
+    setField('pMinutes', x.minutes);
+    setField('pPlace', x.place);
+    practiceMenus = new Set(x.menus);
+    practiceSourceEventId = x.sourceEventId;
+    renderPracticeMenuChips();
+    setField('pContent', x.content);
+    setField('pReview', x.review);
+  } else if (type === 'goal') {
+    setField('gTitle', x.title);
+    setField('gDetail', x.detail);
+    setField('gDeadline', x.date);
+    setField('gCategory', x.category);
+    setField('gMetric', x.metric);
+    setField('gTarget', x.target);
+    setField('gCompletedAt', x.completedAt);
+    goalStatus = x.status;
+    goalTerm = x.term;
+    setField('gProgress', x.progress);
+    renderGoalControls();
+  } else if (type === 'tournament') {
+    setField('tName', x.name);
+    setField('tDate', x.date);
+    setField('tEvent', x.event);
+    setField('tRank', x.rank);
+    setField('tResult', x.result);
+  } else if (type === 'food') {
+    setField('fDate', x.date);
+    const v = foodValues(x);
+    const rec = foodHealthRecord(x.date, x.healthId); // あとから健康記録を入れた日も値を表示する
+    setField('fWeight', v.weight ?? rec?.weight);
+    setField('fBodyFat', v.bodyFat ?? rec?.bodyFat);
+    MEALS.forEach(([k]) => setField(`f_${k}`, x[k]));
+    document.getElementById('fLinkHint').textContent = 'この日の登録内容を表示しています。追記して「更新」を押せます。';
+  } else {
+    setField('sDate', x.date);
+    setField('sRacket', x.racket);
+    gutMethod = x.method;
+    setField('sString', x.string);
+    setField('sStringCross', x.stringCross);
+    setField('sTensionMain', x.tensionMain);
+    setField('sTensionCross', x.tensionCross);
+    setField('sMemo', x.memo);
+    renderGutControls();
+  }
+  updateRefDate(type);
+  setEditUi(type, true);
+  markActivityClean(type);
+}
+
+// 食事は1日1件。日付を選ぶとその日の内容を開く
+function loadFoodForDate(date) {
+  const existing = sortedActivities('food').find(x => x.date === date);
+  if (existing) { fillActivityForm('food', existing); return; }
+  resetActivityForm('food');
+  setField('fDate', date);
+  prefillFoodBody();
+  updateRefDate('food');
+  markActivityClean('food');
+}
+
+function openActivity(type, id = null, date = '') {
+  if (id) {
+    const item = activities[type].find(x => x.id === id);
+    if (!item) return;
+    fillActivityForm(type, item);
+  } else if (date) {
+    if (type === 'food') {
+      loadFoodForDate(date);
+    } else {
+      resetActivityForm(type);
+      setField(ACT_DATE_FIELD[type], date);
+      updateRefDate(type);
+    }
+  }
+  actDirty[type] = true;
+  switchTab(type);
+}
+
+function showActivityScreen(type) {
+  // 未入力のまま開き直したときは、日付を今日に戻す
+  if (!actEditing[type] && !actDirty[type] && !isActivityChanged(type)) {
+    if (type === 'food') loadFoodForDate(getLocalDateStr()); else resetActivityForm(type);
+  } else if (actEditing[type] && !isActivityChanged(type) && !actDirty[type]) {
+    const item = activities[type].find(x => x.id === actEditing[type]);
+    if (item) fillActivityForm(type, item); else resetActivityForm(type);
+  }
+  updateDatalists();
+  if (type === 'match') fillTournamentSelect(fieldVal('mTournament'));
+  if (type === 'practice') { renderPracticeMenuChips(); renderPracticeGoalBox(); }
+  renderActivityList(type);
+}
+
+function readActivityForm(type) {
+  if (type === 'match') {
+    const doubles = matchFormat === 'doubles';
+    return {
+      date: fieldVal('mDate'), format: matchFormat, setCount: matchSets,
+      me: fieldVal('mMe').trim(), partner: doubles ? fieldVal('mPartner').trim() : '',
+      opponent: fieldVal('mOpponent').trim(), opponent2: doubles ? fieldVal('mOpponent2').trim() : '',
+      games: readGames(), result: matchResult, retired: matchRetired,
+      tournamentId: fieldVal('mTournament'), review: fieldVal('mReview').trim()
+    };
+  }
+  if (type === 'practice') {
+    return {
+      date: fieldVal('pDate'), start: fieldVal('pStart'), end: fieldVal('pEnd'), minutes: toNumOrNull(fieldVal('pMinutes')),
+      place: fieldVal('pPlace').trim(), menus: [...practiceMenus], content: fieldVal('pContent').trim(), review: fieldVal('pReview').trim(),
+      sourceEventId: practiceSourceEventId
+    };
+  }
+  if (type === 'goal') {
+    const metric = fieldVal('gMetric');
+    return {
+      title: fieldVal('gTitle').trim(), detail: fieldVal('gDetail').trim(), date: fieldVal('gDeadline'), status: goalStatus,
+      progress: Number(fieldVal('gProgress')), term: goalTerm, category: fieldVal('gCategory').trim(), metric,
+      target: metric ? toNumOrNull(fieldVal('gTarget')) : null, completedAt: goalStatus === '達成' ? fieldVal('gCompletedAt') : ''
+    };
+  }
+  if (type === 'tournament') {
+    return { name: fieldVal('tName').trim(), date: fieldVal('tDate'), event: fieldVal('tEvent').trim(), rank: fieldVal('tRank').trim(), result: fieldVal('tResult').trim() };
+  }
+  if (type === 'food') {
+    const out = { date: fieldVal('fDate'), weight: toNumOrNull(fieldVal('fWeight')), bodyFat: toNumOrNull(fieldVal('fBodyFat')) };
+    MEALS.forEach(([k]) => { out[k] = fieldVal(`f_${k}`).trim(); });
+    return out;
+  }
+  return {
+    date: fieldVal('sDate'), racket: fieldVal('sRacket').trim(), method: gutMethod, string: fieldVal('sString').trim(),
+    stringCross: gutMethod === 'hybrid' ? fieldVal('sStringCross').trim() : '',
+    tensionMain: toNumOrNull(fieldVal('sTensionMain')), tensionCross: toNumOrNull(fieldVal('sTensionCross')), memo: fieldVal('sMemo').trim()
+  };
+}
+
+function hasActivityContent(type, d) {
+  if (type === 'match') return !!(d.opponent || d.opponent2 || d.result || d.review || scoreText(d.games));
+  if (type === 'practice') return !!(d.menus.length || d.content || d.minutes || d.place || d.review || d.start);
+  if (type === 'goal') return !!d.title;
+  if (type === 'tournament') return !!d.name;
+  if (type === 'food') return d.weight !== null || d.bodyFat !== null || MEALS.some(([k]) => d[k]);
+  return !!(d.racket || d.string || d.stringCross || d.tensionMain !== null || d.tensionCross !== null || d.memo);
+}
+
+function checkActivity(type, d) {
+  if (type === 'goal') {
+    if (!d.title) return '目標を入力してください';
+    return d.metric && d.target === null ? '連動する目標の数値を入力してください' : '';
+  }
+  if (!d.date) return type === 'tournament' ? '開催日を選んでください' : '日付を選んでください';
+  if (type === 'practice' && d.start && d.start === d.end) return '開始と終了が同じ時刻です';
+  if (hasActivityContent(type, d)) return '';
+  return {
+    match: '対戦相手かスコアを入力してください',
+    practice: '練習内容か時間を入力してください',
+    tournament: '大会名を入力してください',
+    food: '体重か食事の内容を入力してください',
+    gut: 'ラケット名・ストリング名・テンションのどれかを入力してください'
+  }[type];
+}
+
+function submitActivity(type) {
+  const data = readActivityForm(type);
+  const error = checkActivity(type, data);
+  if (error) { showToast(error); return; }
+  const list = activities[type];
+  let idx = list.findIndex(x => x.id === actEditing[type]);
+  // 食事は同じ日の記録があれば上書きする（二重登録を防ぐ）
+  if (type === 'food' && (idx < 0 || list[idx].date !== data.date)) {
+    const same = list.findIndex(x => x.date === data.date);
+    if (same >= 0) idx = same;
+  }
+  const prev = idx >= 0 ? list[idx] : null;
+  if (type === 'goal') {
+    data.startDate = prev?.startDate || getLocalDateStr();
+    if (data.metric === 'weight' || data.metric === 'bodyFat') {
+      data.baseline = prev && prev.metric === data.metric && prev.baseline !== null ? prev.baseline : latestHealthValue(data.metric);
+    }
+    if (data.status === '達成' && !data.completedAt) data.completedAt = getLocalDateStr();
+  }
+  if (type === 'food') data.healthId = prev && prev.date === data.date ? prev.healthId : '';
+  const item = normalizeActivity(type, { ...data, id: prev?.id, createdAt: prev?.createdAt, updatedAt: new Date().toISOString() });
+  if (type === 'food') syncFoodToHealth(item);
+  if (prev) list[idx] = item; else list.push(item);
+  if (!saveActivities()) {
+    if (prev) list[idx] = prev; else list.pop();
+    return;
+  }
+  captureAutoBackup(prev ? 'update' : 'save');
+  resetActivityForm(type);
+  if (type === 'food') loadFoodForDate(item.date);
+  updateDatalists();
+  if (type === 'practice') renderPracticeGoalBox();
+  renderAllViews();
+  showToast(`${ACTIVITY_META[type].name}を${prev ? '更新' : '保存'}しました ✓`);
+}
+
+function refreshAfterActivityChange() {
+  renderAllViews();
+  if (ACTIVITY_TYPES.includes(currentTab)) renderActivityList(currentTab);
+  if (currentTab === 'practice') renderPracticeGoalBox();
+  closeSheet('detailSheet');
+}
+
+async function deleteActivity(type, id) {
+  const item = activities[type].find(x => x.id === id);
+  if (!item) return;
+  const extra = type === 'food' ? '\n（健康記録の体重・体脂肪率は残ります）' : type === 'tournament' ? '\n（紐づけた試合の記録は残ります）' : '';
+  if (!await askConfirm(`${activitySummaryLine(type, item)}${extra}`, { title: `${ACTIVITY_META[type].name}の記録を削除しますか？`, okText: '削除', danger: true })) return;
+  captureAutoBackup('delete');
+  activities[type] = activities[type].filter(x => x.id !== id);
+  saveActivities();
+  if (actEditing[type] === id) resetActivityForm(type);
+  refreshAfterActivityChange();
+  showToast('削除しました（自動履歴から戻せます）');
+}
+
+function markGoalDone(id) {
+  const goal = activities.goal.find(x => x.id === id);
+  if (!goal) return;
+  goal.status = '達成';
+  goal.progress = 100;
+  goal.completedAt = getLocalDateStr();
+  goal.updatedAt = new Date().toISOString();
+  saveActivities();
+  captureAutoBackup('update');
+  if (actEditing.goal === id) resetActivityForm('goal');
+  refreshAfterActivityChange();
+  showToast('目標達成おめでとう！ 🎉');
+}
+
+// 「クリア」：入力中の内容を消して新規入力に戻す
+async function clearActivityForm(type) {
+  if (isActivityChanged(type) && !await askConfirm('入力中の内容を消して、新しい入力に戻しますか？', { okText: '消す', danger: true })) return;
+  resetActivityForm(type);
+  showToast('入力欄をクリアしました');
+}
+
+// 参考画像の画面の「キャンセル」
+async function cancelRefScreen(type) {
+  if (isActivityChanged(type) && !await askConfirm('入力中の内容は保存されません。破棄しますか？', { okText: '破棄する', danger: true })) return;
+  resetActivityForm(type);
+  switchTab(['calendar', 'list', 'analytics'].includes(prevTab) ? prevTab : 'home');
+}
+
+function backToCalendar(type) {
+  const date = fieldVal(ACT_DATE_FIELD[type]);
+  if (isDateStr(date)) {
+    selectedScheduleDate = date;
+    calYear = Number(date.slice(0, 4));
+    calMonth = Number(date.slice(5, 7)) - 1;
+  }
+  if (isActivityChanged(type)) { actDirty[type] = true; showToast('入力中の内容はそのまま残しています'); }
+  switchTab('calendar');
+}
+
+// ====== 送信（共有） ======
+async function shareText(title, text) {
+  if (navigator.share) {
+    try { await navigator.share({ title, text }); return; }
+    catch (e) { if (e.name === 'AbortError') return; }
+  }
+  try {
+    await navigator.clipboard.writeText(text);
+    showToast('内容をコピーしました。LINEなどに貼り付けて送れます');
+  } catch {
+    openDialog({
+      title: '下の文章をコピーしてください',
+      html: `<textarea rows="9" readonly>${escapeHtml(text)}</textarea>`,
+      buttons: [{ label: '閉じる', value: true, cls: 'btn-primary' }]
+    });
+  }
+}
+
+function activityShareText(type, d) {
+  const head = `【バド記録・${ACTIVITY_META[type].name}】${formatDateJp(d.date)}`;
+  const lines = [head];
+  if (type === 'match') {
+    const c = gameCount(d.games);
+    lines.push(d.format === 'doubles' ? 'ダブルス' : 'シングルス');
+    lines.push(`${ownNames(d) || '自分'} vs ${opponentNames(d) || '相手'}`);
+    if (scoreText(d.games)) lines.push(`スコア：${scoreText(d.games)}（${c.win}-${c.lose}）`);
+    if (d.result) lines.push(`結果：${d.result}${d.retired ? '（途中棄権）' : ''}`);
+    const tour = tournamentById(d.tournamentId);
+    if (tour) lines.push(`大会：${tour.name}`);
+    if (d.review) lines.push(`メモ：${d.review}`);
+  } else if (type === 'food') {
+    if (d.weight !== null) lines.push(`体重：${d.weight}kg`);
+    if (d.bodyFat !== null) lines.push(`体脂肪率：${d.bodyFat}%`);
+    MEALS.forEach(([k, label]) => { if (d[k]) lines.push(`${label}：${d[k]}`); });
+  } else if (type === 'gut') {
+    if (d.racket) lines.push(`ラケット：${d.racket}`);
+    lines.push(`貼り方：${d.method === 'hybrid' ? 'ハイブリッド' : '通常'}`);
+    if (gutStringText(d)) lines.push(`ストリング：${gutStringText(d)}`);
+    if (tensionText(d)) lines.push(`テンション：${tensionText(d)}`);
+    if (d.memo) lines.push(`メモ：${d.memo}`);
+  }
+  return lines.join('\n');
+}
+
+function sendActivity(type) {
+  const data = readActivityForm(type);
+  if (!hasActivityContent(type, data)) { showToast('送る内容がまだありません'); return; }
+  shareText(`バド記録・${ACTIVITY_META[type].name}`, activityShareText(type, data));
+}
+
+// ====== 予定から練習の実績を記録 ======
+function recordPracticeFromEvent(eventId) {
+  const ev = scheduleEvents.find(e => String(e.id) === String(eventId));
+  if (!ev) return;
+  const done = activities.practice.find(p => p.sourceEventId === String(ev.id));
+  if (done) { openActivity('practice', done.id); return; }
+  resetActivityForm('practice');
+  setField('pDate', ev.date);
+  setField('pStart', ev.start);
+  setField('pEnd', ev.end);
+  calcPracticeMinutes();
+  setField('pPlace', ev.place);
+  setField('pContent', [ev.title, ev.memo].filter(Boolean).join('\n'));
+  practiceSourceEventId = String(ev.id).replace(/[^\w-]/g, '');
+  actDirty.practice = true;
+  switchTab('practice');
+  showToast('予定の内容を入れました。確認して保存してください');
+}
+
+// 食事の日付を変えたとき。入力途中の食事は消さず、移った先に登録があれば追記にする
+async function changeFoodDate() {
+  const date = fieldVal('fDate');
+  if (!date) return;
+  const draft = readActivityForm('food');
+  const base = JSON.parse(actBaseline.food || '{}');
+  const bodyTyped = draft.weight !== base.weight || draft.bodyFat !== base.bodyFat;
+  const typedMeals = MEALS.filter(([k]) => draft[k] !== (base[k] || ''));
+  if (actEditing.food) {
+    if ((bodyTyped || typedMeals.length) && !await askConfirm('変更した内容は保存されていません。破棄して別の日付を開きますか？', { okText: '破棄して開く', danger: true })) {
+      setField('fDate', base.date);
+      updateRefDate('food');
+      return;
+    }
+    loadFoodForDate(date);
+  } else if (!typedMeals.length && !bodyTyped) {
+    loadFoodForDate(date);
+  } else {
+    const existing = sortedActivities('food').find(x => x.date === date);
+    if (existing) {
+      fillActivityForm('food', existing);
+      typedMeals.forEach(([k]) => setField(`f_${k}`, [existing[k], draft[k]].filter(Boolean).join('\n')));
+      showToast('この日の登録内容に追記しました。確認して「更新」を押してください');
+    } else if (!bodyTyped) {
+      prefillFoodBody();
+    }
+    if (bodyTyped) { setField('fWeight', draft.weight); setField('fBodyFat', draft.bodyFat); }
+  }
+  actDirty.food = true;
+  updateRefDate('food');
+  renderActivityList('food');
+}
+
+function initActivityEvents() {
+  ACTIVITY_TYPES.forEach(type => {
+    const form = document.getElementById(`${type}Form`);
+    form.addEventListener('submit', (e) => { e.preventDefault(); submitActivity(type); });
+    form.addEventListener('input', () => { actDirty[type] = true; });
+    // キーボードの「Enter」で途中保存されないようにする
+    form.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') e.preventDefault(); });
+  });
+  [1, 2, 3].forEach(i => ['a', 'b'].forEach(side => {
+    document.getElementById(`mG${i}${side}`).addEventListener('input', autoJudgeMatch);
+  }));
+  ['pStart', 'pEnd'].forEach(id => document.getElementById(id).addEventListener('input', calcPracticeMinutes));
+  document.getElementById('gProgress').addEventListener('input', () => {
+    const p = Number(fieldVal('gProgress'));
+    goalStatus = p >= 100 ? '達成' : p > 0 ? '挑戦中' : '未着手';
+    if (goalStatus === '達成' && !fieldVal('gCompletedAt')) setField('gCompletedAt', getLocalDateStr());
+    renderGoalControls();
+  });
+  document.getElementById('gMetric').addEventListener('change', () => { actDirty.goal = true; renderGoalControls(); });
+
+  REF_SCREENS.forEach(type => {
+    const input = document.getElementById(ACT_DATE_FIELD[type]);
+    // 日付の表示をタップしたらカレンダー入力を開く
+    input.addEventListener('click', () => { try { input.showPicker(); } catch {} });
+    input.addEventListener('change', () => {
+      if (type === 'food') changeFoodDate();
+      updateRefDate(type);
+    });
+  });
+
+  document.querySelectorAll('#listKindRow .seg-btn').forEach(btn => {
+    btn.addEventListener('click', () => { listKind = btn.dataset.kind; resetListState(); renderList(); });
+  });
+
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-act]');
+    if (!btn) return;
+    const { act, type, id } = btn.dataset;
+    if (act === 'edit') { closeSheet('detailSheet'); openActivity(type, id); }
+    else if (act === 'del') deleteActivity(type, id);
+    else if (act === 'done') markGoalDone(id);
+    else if (act === 'all') { listKind = type; resetListState(); switchTab('list'); }
+    else if (act === 'tmatch') {
+      const tour = tournamentById(id);
+      if (!tour) return;
+      closeSheet('detailSheet');
+      resetActivityForm('match');
+      setField('mDate', tour.date || getLocalDateStr());
+      fillTournamentSelect(tour.id);
+      document.getElementById('mMoreBox').open = true;
+      if (/ダブルス/.test(tour.event)) matchFormat = 'doubles';
+      else if (/シングルス/.test(tour.event)) matchFormat = 'singles';
+      renderMatchControls();
+      updateRefDate('match');
+      actDirty.match = true;
+      switchTab('match');
+    }
+  });
+}
+
+// ====== 健康記録：下書きの自動保存・項目を選んでコピー ======
+let healthBaseline = '';
+let draftTimer = null;
+
+function collectHealthState() {
+  const ids = ['inputDate', 'inputHeight', 'inputWeight', 'inputBmi', 'inputMuscle', 'inputBone', 'inputBodyFat', 'inputSleep', 'inputMenuNote', 'inputMemo'];
+  const fields = {};
+  ids.forEach(id => { fields[id] = fieldVal(id); });
+  return {
+    fields,
+    autoBmi: document.getElementById('autoBmiToggle').checked,
+    timing: selectedTiming,
+    fatigue: selectedFatigue,
+    tensions: [...selectedTensions],
+    menus: [...selectedMenus],
+    custom: draftCustomValues
+  };
+}
+
+function markHealthClean() { healthBaseline = JSON.stringify(collectHealthState()); }
+function isHealthDirty() { return healthBaseline !== '' && JSON.stringify(collectHealthState()) !== healthBaseline; }
+
+function clearHealthDraft() {
+  clearTimeout(draftTimer);
+  localStorage.removeItem(DRAFT_KEY);
+  document.getElementById('draftBanner').style.display = 'none';
+}
+
+function saveHealthDraftNow() {
+  clearTimeout(draftTimer);
+  if (editingRecordId) return;
+  try {
+    if (isHealthDirty()) localStorage.setItem(DRAFT_KEY, JSON.stringify({ savedAt: new Date().toISOString(), state: collectHealthState() }));
+    else localStorage.removeItem(DRAFT_KEY);
+  } catch {}
+}
+
+function scheduleHealthDraft() {
+  clearTimeout(draftTimer);
+  draftTimer = setTimeout(saveHealthDraftNow, 400);
+}
+
+function restoreHealthDraft() {
+  let draft = null;
+  try { draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); } catch {}
+  const s = draft?.state;
+  if (!s?.fields) return;
+  Object.entries(s.fields).forEach(([id, v]) => { if (document.getElementById(id)) setField(id, v); });
+  document.getElementById('autoBmiToggle').checked = s.autoBmi !== false;
+  selectedTiming = s.timing || '';
+  selectedFatigue = s.fatigue ?? null;
+  selectedTensions = new Set(s.tensions || []);
+  selectedMenus = new Set(s.menus || []);
+  draftCustomValues = normalizeCustomValues(s.custom);
+  ['heightAutoTag', 'boneAutoTag', 'sleepAutoTag'].forEach(id => { document.getElementById(id).style.display = 'none'; });
+  renderTimingChips();
+  renderFatigueButtons();
+  renderTensionChips();
+  renderMenuChips();
+  renderCustomFieldCards();
+  updateBmiUi();
+  document.getElementById('legacyPracticeBox').open = selectedMenus.size > 0;
+  renderInputFwBox(fieldVal('inputDate'));
+  checkSameDayRecords();
+  document.getElementById('draftText').textContent = `入力途中の内容（${formatDateTimeJp(draft.savedAt)}）を復元しました`;
+  document.getElementById('draftBanner').style.display = 'flex';
+}
+
+function discardHealthDraft() {
+  clearHealthDraft();
+  resetForm();
+  showToast('下書きを破棄しました');
+}
+
+async function cancelHealthForm() {
+  if (isHealthDirty() && !await askConfirm('入力中の内容は保存されません。やめますか？', { okText: 'やめる', cancelText: '入力を続ける', danger: true })) return;
+  clearHealthDraft();
+  resetForm();
+  switchTab('home');
+}
+
+async function openHealthForDate(date) {
+  if (isHealthDirty() && !await askConfirm('健康記録に入力途中の内容があります。破棄して開きますか？', { okText: '破棄して開く', danger: true })) return;
+  closeSheet('detailSheet');
+  clearHealthDraft();
+  resetForm(date);
+  switchTab('input');
+}
+
+const COPY_FIELDS = [
+  ['height', '身長'], ['timing', '測定タイミング'], ['menus', '練習メニュー・補足'], ['weight', '体重'], ['muscle', '筋肉量'],
+  ['bone', '推定骨量'], ['bodyFat', '体脂肪率'], ['sleep', '睡眠時間'], ['fatigue', '疲労度'], ['tensions', '体の張り'],
+  ['memo', '体調・メモ'], ['custom', '追加項目']
+];
+
+function previousRecordForCopy() {
+  const sorted = [...records].sort((a, b) => (b.date + b.updatedAt).localeCompare(a.date + a.updatedAt));
+  return sorted.find(r => r.height !== null || r.weight !== null || r.muscle !== null) || sorted[0];
+}
+
+async function copyPreviousRecord() {
+  const prev = previousRecordForCopy();
+  if (!prev) { showToast('まだコピーできる過去の記録がありません'); return; }
+  const picked = await openDialog({
+    title: '前回の記録からコピー',
+    message: `${formatDateJp(prev.date)}（${timingDisplay(prev.timing)}）の記録から、コピーする項目を選んでください。`,
+    html: `<div class="check-grid">${COPY_FIELDS.map(([k, l]) => `<label><input type="checkbox" value="${k}" ${settings.copyFields.includes(k) ? 'checked' : ''}>${l}</label>`).join('')}</div>`,
+    buttons: [
+      { label: 'キャンセル', value: null },
+      { label: 'コピーする', cls: 'btn-primary', value: (body) => [...body.querySelectorAll('input:checked')].map(i => i.value) }
+    ]
+  });
+  if (!picked) return;
+  settings.copyFields = picked;
+  saveSettings();
+  applyCopiedFields(prev, picked);
+  scheduleHealthDraft();
+  showToast(picked.length ? `${formatShortDate(prev.date)} の記録から ${picked.length}項目をコピーしました` : 'コピーする項目が選ばれていません');
+}
+
+function applyCopiedFields(prev, keys) {
+  const has = (k) => keys.includes(k);
+  const num = { height: 'inputHeight', weight: 'inputWeight', muscle: 'inputMuscle', bone: 'inputBone', bodyFat: 'inputBodyFat', sleep: 'inputSleep' };
+  Object.entries(num).forEach(([k, id]) => { if (has(k) && prev[k] !== null) setField(id, prev[k]); });
+  if (has('height')) document.getElementById('heightAutoTag').style.display = 'none';
+  if (has('bone')) document.getElementById('boneAutoTag').style.display = 'none';
+  if (has('sleep')) document.getElementById('sleepAutoTag').style.display = 'none';
+  if (has('timing')) { selectedTiming = prev.timing; renderTimingChips(); }
+  if (has('fatigue')) { selectedFatigue = prev.fatigue; renderFatigueButtons(); }
+  if (has('tensions')) { selectedTensions = new Set(prev.tensions); renderTensionChips(); }
+  if (has('menus')) {
+    selectedMenus = new Set(prev.menus);
+    setField('inputMenuNote', prev.menuNote);
+    renderMenuChips();
+    document.getElementById('legacyPracticeBox').open = selectedMenus.size > 0 || !!prev.menuNote;
+  }
+  if (has('memo')) setField('inputMemo', prev.memo);
+  if (has('custom')) { draftCustomValues = cloneCustomValue(prev.customValues) || {}; renderCustomFieldCards(); }
+  if (document.getElementById('autoBmiToggle').checked) calcBmi();
+  checkSameDayRecords();
+}

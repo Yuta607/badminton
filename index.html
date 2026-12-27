@@ -8,7 +8,6 @@
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="./icon-192.png">
-<link rel="stylesheet" href="./enhancements.css">
 <style>
   /* ====== 追加項目（カスタムサブ項目） ====== */
 .cf-section {
@@ -1203,15 +1202,6 @@
     .timing-chip { padding: 8px 14px; font-size: 0.88rem; }
   }
   /* ====== v3: ホーム画面・専用入力画面 ====== */
-  .brand-emoji { display: none; font-size: 1.9rem; line-height: 1; flex-shrink: 0; }
-  .app-header.home { background: #fff; color: var(--text); box-shadow: none; border-bottom: 1px solid var(--border); }
-  .app-header.home .brand img { display: none; }
-  .app-header.home .brand-emoji { display: block; }
-  .app-header.home .brand-text h1 { font-size: 1.4rem; }
-  .app-header.home .brand-text p { color: var(--muted); opacity: 1; font-size: 0.85rem; }
-  .app-header.home .nickname-badge { background: var(--primary-soft); border-color: var(--primary-border); color: var(--primary); }
-  .app-header.home .icon-btn { background: var(--primary-soft); border-color: var(--primary-border); color: var(--primary); }
-  .app-header.home .icon-btn .alert-dot { border-color: #fff; }
   .home-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 4px 0 14px; }
   .home-card {
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
@@ -1258,13 +1248,14 @@
   .day-actions .full { grid-column: 1 / -1; }
   .record-line { display: block; width: 100%; text-align: left; border: 1px solid var(--border); background: #fff; border-radius: 10px; padding: 9px 10px; margin-top: 6px; font-size: 0.84rem; color: var(--text); overflow-wrap: anywhere; min-height: 40px; }
 </style>
+  <link rel="stylesheet" href="app-plus.css">
 </head>
 <body>
 
   <!-- ====== ヘッダー ====== -->
-  <header class="app-header home">
+  <div class="top-wrap" id="topWrap">
+  <header class="app-header">
     <div class="brand">
-      <span class="brand-emoji" aria-hidden="true">🏸</span>
       <img src="./icon-192.png" alt="バド記録アイコン">
       <div class="brand-text">
         <div class="brand-title-row">
@@ -1282,6 +1273,21 @@
       <span class="alert-dot" id="headerBackupDot"></span>
     </button>
   </header>
+
+  <!-- 試合・食事・ガット画面のヘッダー（‹ カレンダー ｜ 日付 ｜ 送信） -->
+  <div class="ref-head" id="refHead" style="display:none;">
+    <button type="button" class="ref-back" onclick="backToCalendar(currentTab)"><span aria-hidden="true">‹</span> カレンダー</button>
+    <div class="ref-dates">
+      <label class="ref-date" data-for="match"><span id="mDateText"></span><input type="date" id="mDate" form="matchForm" aria-label="試合の日付"></label>
+      <label class="ref-date" data-for="food"><span id="fDateText"></span><input type="date" id="fDate" form="foodForm" aria-label="食事の日付"></label>
+      <label class="ref-date" data-for="gut"><span id="sDateText"></span><input type="date" id="sDate" form="gutForm" aria-label="ガットを張った日付"></label>
+    </div>
+    <button type="button" class="ref-send" onclick="sendActivity(currentTab)">送信</button>
+  </div>
+
+  <!-- 記録画面どうしをすぐ移動できるナビ -->
+  <nav class="quick-nav" id="quickNav" aria-label="記録画面の切り替え" style="display:none;"></nav>
+  </div>
 
   <main class="main-wrap" id="mainWrap">
 
@@ -1322,13 +1328,19 @@
           <span class="home-name">大会</span>
           <span class="home-desc">大会名・順位・成績</span>
         </button>
-        <button type="button" class="home-card" data-screen="meal" onclick="switchTab('meal')">
+        <button type="button" class="home-card" data-screen="food" onclick="switchTab('food')">
           <span class="home-ico" aria-hidden="true">🍙</span>
           <span class="home-name">食事</span>
           <span class="home-desc">朝食・昼食・夕食・間食</span>
         </button>
         <button type="button" class="home-card wide" data-screen="gut" onclick="switchTab('gut')">
-          <span class="home-ico" aria-hidden="true">🕸️</span>
+          <span class="home-ico" aria-hidden="true">
+            <svg class="gut-ico" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-linecap="round">
+              <ellipse cx="32" cy="24" rx="18" ry="21" stroke-width="4"/>
+              <path d="M23 6v36M32 3.5v41M41 6v36M16 16h32M14.5 25h35M17 34h30" stroke-width="1.6"/>
+              <path d="M32 45v16" stroke-width="6"/>
+            </svg>
+          </span>
           <span class="home-name">ガット</span>
           <span class="home-desc">ストリング・テンション・張り方</span>
         </button>
@@ -1347,7 +1359,6 @@
     <!-- ====== 1. 健康（既存の入力画面） ====== -->
     <section id="tab-input" class="tab-pane">
       <div class="screen-head"><button type="button" class="back-btn" onclick="switchTab('home')">‹ ホーム</button><h2>❤️ 健康</h2></div>
-      <div class="quick-nav-wrap"><div class="quick-nav"><button type="button" class="quick-nav-btn" onclick="switchTab('match')">🏆 試合</button><button type="button" class="quick-nav-btn" onclick="switchTab('practice')">🏸 練習</button><button type="button" class="quick-nav-btn active" onclick="switchTab('input')">❤️ 健康</button><button type="button" class="quick-nav-btn" onclick="switchTab('goal')">🎯 目標</button><button type="button" class="quick-nav-btn" onclick="switchTab('tournament')">🥇 大会</button><button type="button" class="quick-nav-btn" onclick="switchTab('meal')">🍙 食事</button><button type="button" class="quick-nav-btn" onclick="switchTab('gut')">🕸️ ガット</button></div></div>
 
       <div class="card">
         <div class="card-head">
@@ -1360,7 +1371,12 @@
 
         <div class="banner edit-mode" id="editModeBanner" style="display:none;">
           <div><strong id="editModeLabel">記録を編集中です</strong></div>
-          <button type="button" class="btn btn-outline btn-xs" onclick="resetForm()">キャンセル</button>
+          <button type="button" class="btn btn-outline btn-xs" onclick="resetForm(); restoreHealthDraft();">キャンセル</button>
+        </div>
+
+        <div class="banner edit-mode" id="draftBanner" style="display:none;">
+          <div id="draftText">入力途中の内容を復元しました</div>
+          <button type="button" class="btn btn-outline btn-xs" onclick="discardHealthDraft()">破棄</button>
         </div>
 
         <div class="field">
@@ -1383,7 +1399,7 @@
             <label class="f-label">測定タイミング（任意・もう一度タップで解除）</label>
             <span class="head-sub" id="timingLabelCurrent">未指定</span>
           </div>
-          <div class="scroll-fade-wrap"><div class="timing-row" id="timingRow"></div></div>
+          <div class="timing-row" id="timingRow"></div>
         </div>
 
         <!-- 体組成（2列グリッド・BMI自動切替はラベル横にコンパクト配置） -->
@@ -1504,97 +1520,128 @@
       <!-- スティッキー保存ボタン（下部ナビ直上） -->
       <div class="sticky-save-bar">
         <button type="button" class="btn btn-primary" onclick="saveCurrentRecord()">記録を保存する</button>
-        <button type="button" class="btn btn-outline" onclick="resetForm()">やめる</button>
+        <button type="button" class="btn btn-outline" onclick="cancelHealthForm()">やめる</button>
       </div>
     </section>
 
-    <!-- ====== 試合（3963.jpg 参考レイアウト準拠） ====== -->
+    <!-- ====== 試合 ====== -->
     <section id="tab-match" class="tab-pane">
-      <div class="quick-nav-wrap"><div class="quick-nav"><button type="button" class="quick-nav-btn active" onclick="switchTab('match')">🏆 試合</button><button type="button" class="quick-nav-btn" onclick="switchTab('practice')">🏸 練習</button><button type="button" class="quick-nav-btn" onclick="switchTab('input')">❤️ 健康</button><button type="button" class="quick-nav-btn" onclick="switchTab('goal')">🎯 目標</button><button type="button" class="quick-nav-btn" onclick="switchTab('tournament')">🥇 大会</button><button type="button" class="quick-nav-btn" onclick="switchTab('meal')">🍙 食事</button><button type="button" class="quick-nav-btn" onclick="switchTab('gut')">🕸️ ガット</button></div></div>
-      <form class="card act-form" id="matchForm" data-type="match" novalidate>
-        <div class="match-top-bar">
-          <div class="left-area">
-            <button type="button" class="back-btn" onclick="switchTab('calendar')">‹ カレンダー</button>
-          </div>
-          <label class="date-center" title="日付を変更">
-            <span id="mDateLabel">2026年12月25日</span>
-            <input type="date" id="mDate" aria-label="試合日">
-          </label>
-          <button type="submit" form="matchForm" class="btn btn-primary send-btn" id="matchTopSendBtn">送信</button>
-        </div>
-
+      <h2 class="sr-only">試合の記録を入力</h2>
+      <form class="ref-form" id="matchForm" data-type="match" novalidate>
         <div class="banner edit-mode" id="matchEditBanner" style="display:none;">
           <div><strong>記録を編集中です</strong></div>
-          <button type="button" class="btn btn-outline btn-xs" onclick="resetActivityForm('match')">キャンセル</button>
+          <button type="button" class="btn btn-outline btn-xs" onclick="resetActivityForm('match')">新規入力に戻る</button>
         </div>
-
-        <div class="seg-control cols-2" id="mDisciplineSeg" role="group" aria-label="種目">
-          <button type="button" class="active" data-mode="singles" onclick="setMatchDiscipline('singles')">シングルス</button>
-          <button type="button" data-mode="doubles" onclick="setMatchDiscipline('doubles')">ダブルス</button>
-        </div>
-
-        <div class="seg-control cols-3" id="mSetCountSeg" role="group" aria-label="セット数">
-          <button type="button" data-sets="1" onclick="setMatchSetCount(1)">1セット</button>
-          <button type="button" data-sets="2" onclick="setMatchSetCount(2)">2セット</button>
-          <button type="button" class="active" data-sets="3" onclick="setMatchSetCount(3)">3セット</button>
-        </div>
-
-        <div class="vs-players-box">
-          <div class="vs-side self-side">
-            <input type="text" id="mSelfPlayer" maxlength="60" placeholder="自分" autocomplete="off">
-            <input type="text" id="mPartner" maxlength="60" placeholder="パートナー名" autocomplete="off" style="display:none;">
+        <div class="ref-seg" id="mFormat" role="radiogroup" aria-label="種目"></div>
+        <div class="ref-seg" id="mSets" role="radiogroup" aria-label="セット数"></div>
+        <div class="ref-label center">プレイヤー</div>
+        <div class="vs-grid">
+          <div class="vs-side me">
+            <input type="text" id="mMe" maxlength="40" list="playerOptions" placeholder="自分" aria-label="自分の名前" autocomplete="off">
+            <input type="text" id="mPartner" class="dbl" maxlength="40" list="playerOptions" placeholder="パートナー名" aria-label="パートナーの名前" autocomplete="off">
           </div>
-          <div class="vs-label">vs</div>
+          <div class="vs-mid" aria-hidden="true">vs</div>
           <div class="vs-side">
-            <input type="text" id="mOpponent" maxlength="80" list="opponentOptions" placeholder="相手" autocomplete="off">
-            <input type="text" id="mOpponent2" maxlength="80" list="opponentOptions" placeholder="相手2" autocomplete="off" style="display:none;">
+            <input type="text" id="mOpponent" maxlength="80" list="opponentOptions" placeholder="相手1" aria-label="相手1の名前" autocomplete="off">
+            <input type="text" id="mOpponent2" class="dbl" maxlength="80" list="opponentOptions" placeholder="相手2" aria-label="相手2の名前" autocomplete="off">
           </div>
         </div>
-        <datalist id="opponentOptions"></datalist>
-
-        <div class="vs-scores-wrap">
-          <div class="vs-score-line" id="mScoreRow1">
-            <input type="number" id="mG1a" min="0" step="1" inputmode="numeric" placeholder="0" aria-label="第1セット 自分">
-            <span class="vs-score-dash">-</span>
-            <input type="number" id="mG1b" min="0" step="1" inputmode="numeric" placeholder="0" aria-label="第1セット 相手">
-          </div>
-          <div class="vs-score-line" id="mScoreRow2">
-            <input type="number" id="mG2a" min="0" step="1" inputmode="numeric" placeholder="0" aria-label="第2セット 自分">
-            <span class="vs-score-dash">-</span>
-            <input type="number" id="mG2b" min="0" step="1" inputmode="numeric" placeholder="0" aria-label="第2セット 相手">
-          </div>
-          <div class="vs-score-line" id="mScoreRow3">
-            <input type="number" id="mG3a" min="0" step="1" inputmode="numeric" placeholder="0" aria-label="第3セット 自分">
-            <span class="vs-score-dash">-</span>
-            <input type="number" id="mG3b" min="0" step="1" inputmode="numeric" placeholder="0" aria-label="第3セット 相手">
-          </div>
+        <datalist id="playerOptions"></datalist><datalist id="opponentOptions"></datalist>
+        <div class="ref-label center">スコア</div>
+        <div id="mScoreRows">
+          <div class="score-line" data-set="1"><input type="number" id="mG1a" min="0" step="1" inputmode="numeric" placeholder="0" aria-label="第1セット 自分の点"><span aria-hidden="true">-</span><input type="number" id="mG1b" min="0" step="1" inputmode="numeric" placeholder="0" aria-label="第1セット 相手の点"></div>
+          <div class="score-line" data-set="2"><input type="number" id="mG2a" min="0" step="1" inputmode="numeric" placeholder="0" aria-label="第2セット 自分の点"><span aria-hidden="true">-</span><input type="number" id="mG2b" min="0" step="1" inputmode="numeric" placeholder="0" aria-label="第2セット 相手の点"></div>
+          <div class="score-line" data-set="3"><input type="number" id="mG3a" min="0" step="1" inputmode="numeric" placeholder="0" aria-label="第3セット 自分の点"><span aria-hidden="true">-</span><input type="number" id="mG3b" min="0" step="1" inputmode="numeric" placeholder="0" aria-label="第3セット 相手の点"></div>
         </div>
-
-        <div class="field">
-          <label class="f-label">勝敗</label>
-          <div class="choice-row" id="mResult"></div>
-          <div class="hint">スコアを入れると自動で選ばれます（タップで変更できます）</div>
-        </div>
-
-        <div class="field">
-          <label class="f-label" for="mReview">メモ・振り返り</label>
-          <textarea id="mReview" rows="4" maxlength="2000" placeholder="良かった点・次に直したい点・相手の戦術など"></textarea>
+        <div class="game-count" id="mGameCount" aria-live="polite"></div>
+        <textarea id="mReview" class="ref-memo" maxlength="2000" placeholder="メモ" aria-label="メモ"></textarea>
+        <details class="fold-box" id="mMoreBox">
+          <summary>勝敗・棄権・大会の設定</summary>
+          <div class="fold-body">
+            <div class="field"><label class="f-label">勝敗</label><div class="choice-row" id="mResult"></div><div class="hint">スコアを入れると自動で選ばれます（タップで変更できます）</div></div>
+            <div class="field"><label class="f-label">途中棄権</label><div class="choice-row" id="mRetired"></div></div>
+            <div class="field"><label class="f-label" for="mTournament">大会と紐づける</label><select id="mTournament"></select></div>
+          </div>
+        </details>
+        <div class="ref-actions">
+          <button type="button" class="ref-btn" onclick="cancelRefScreen('match')">キャンセル</button>
+          <button type="submit" class="ref-btn" id="matchSaveBtn">登録</button>
         </div>
       </form>
-      <div class="sticky-save-bar">
-        <button type="submit" form="matchForm" class="btn btn-primary" id="matchSaveBtn">試合を保存する</button>
-        <button type="button" class="btn btn-outline" onclick="resetActivityForm('match')">クリア</button>
-      </div>
       <div class="card">
         <div class="card-head"><h2>試合の記録</h2><span class="head-sub" id="matchCount">0件</span></div>
         <div id="matchList"></div>
       </div>
     </section>
 
+    <!-- ====== 食事 ====== -->
+    <section id="tab-food" class="tab-pane">
+      <h2 class="sr-only">食事の記録を入力</h2>
+      <form class="ref-form" id="foodForm" data-type="food" novalidate>
+        <div class="banner edit-mode" id="foodEditBanner" style="display:none;">
+          <div><strong>記録を編集中です</strong></div>
+          <button type="button" class="btn btn-outline btn-xs" onclick="resetActivityForm('food')">新規入力に戻る</button>
+        </div>
+        <div class="body-row"><label for="fWeight">体重</label><input type="number" id="fWeight" min="0" step="0.1" inputmode="decimal" placeholder="体重" autocomplete="off"><span>kg</span></div>
+        <div class="body-row"><label for="fBodyFat">体脂肪率</label><input type="number" id="fBodyFat" min="0" step="0.1" inputmode="decimal" placeholder="体脂肪率" autocomplete="off"><span>%</span></div>
+        <div class="hint" id="fLinkHint"></div>
+        <label class="ref-label" for="f_breakfast">朝食</label>
+        <textarea id="f_breakfast" class="ref-memo meal" maxlength="1000" placeholder="朝食"></textarea>
+        <label class="ref-label" for="f_lunch">昼食</label>
+        <textarea id="f_lunch" class="ref-memo meal" maxlength="1000" placeholder="昼食"></textarea>
+        <label class="ref-label" for="f_dinner">夜食</label>
+        <textarea id="f_dinner" class="ref-memo meal" maxlength="1000" placeholder="夜食"></textarea>
+        <label class="ref-label" for="f_snack">間食</label>
+        <textarea id="f_snack" class="ref-memo meal" maxlength="1000" placeholder="間食"></textarea>
+        <div class="ref-actions">
+          <button type="button" class="ref-btn" onclick="cancelRefScreen('food')">キャンセル</button>
+          <button type="submit" class="ref-btn" id="foodSaveBtn">登録</button>
+        </div>
+      </form>
+      <div class="card">
+        <div class="card-head"><h2>食事の記録</h2><span class="head-sub" id="foodCount">0件</span></div>
+        <div id="foodList"></div>
+      </div>
+    </section>
+
+    <!-- ====== ガット ====== -->
+    <section id="tab-gut" class="tab-pane">
+      <h2 class="sr-only">ガットの記録を入力</h2>
+      <form class="ref-form" id="gutForm" data-type="gut" novalidate>
+        <div class="banner edit-mode" id="gutEditBanner" style="display:none;">
+          <div><strong>記録を編集中です</strong></div>
+          <button type="button" class="btn btn-outline btn-xs" onclick="resetActivityForm('gut')">新規入力に戻る</button>
+        </div>
+        <input type="text" id="sRacket" maxlength="60" list="racketOptions" placeholder="ラケット名" aria-label="ラケット名" autocomplete="off">
+        <datalist id="racketOptions"></datalist>
+        <div class="ref-band">ガット</div>
+        <div class="ref-label-row">
+          <span class="ref-label">貼り方</span>
+          <button type="button" class="info-btn" onclick="showGutInfo()" aria-label="貼り方の説明">ⓘ</button>
+          <button type="button" class="btn btn-soft btn-xs push-right" onclick="copyLastGut()">前回コピー</button>
+        </div>
+        <div class="ref-seg" id="sMethod" role="radiogroup" aria-label="貼り方"></div>
+        <input type="text" id="sString" maxlength="60" list="stringOptions" placeholder="ストリング名" aria-label="ストリング名" autocomplete="off">
+        <input type="text" id="sStringCross" maxlength="60" list="stringOptions" placeholder="ストリング名（横糸）" aria-label="ストリング名（横糸）" autocomplete="off" style="display:none;">
+        <datalist id="stringOptions"></datalist>
+        <div class="unit-input"><input type="number" id="sTensionMain" min="0" max="60" step="0.5" inputmode="decimal" placeholder="テンション（縦糸）" aria-label="テンション（縦糸）ポンド" autocomplete="off"><span>lbs</span></div>
+        <div class="unit-input"><input type="number" id="sTensionCross" min="0" max="60" step="0.5" inputmode="decimal" placeholder="テンション（横糸）" aria-label="テンション（横糸）ポンド" autocomplete="off"><span>lbs</span></div>
+        <textarea id="sMemo" class="ref-memo" maxlength="2000" placeholder="メモ" aria-label="メモ"></textarea>
+        <div class="ref-actions">
+          <button type="button" class="ref-btn" onclick="cancelRefScreen('gut')">キャンセル</button>
+          <button type="submit" class="ref-btn" id="gutSaveBtn">登録</button>
+        </div>
+      </form>
+      <div class="card">
+        <div class="card-head"><h2>ガットの記録</h2><span class="head-sub" id="gutCount">0件</span></div>
+        <div id="gutList"></div>
+      </div>
+    </section>
+
     <!-- ====== 練習 ====== -->
     <section id="tab-practice" class="tab-pane">
       <div class="screen-head"><button type="button" class="back-btn" onclick="switchTab('home')">‹ ホーム</button><h2>🏸 練習</h2></div>
-      <div class="quick-nav-wrap"><div class="quick-nav"><button type="button" class="quick-nav-btn" onclick="switchTab('match')">🏆 試合</button><button type="button" class="quick-nav-btn active" onclick="switchTab('practice')">🏸 練習</button><button type="button" class="quick-nav-btn" onclick="switchTab('input')">❤️ 健康</button><button type="button" class="quick-nav-btn" onclick="switchTab('goal')">🎯 目標</button><button type="button" class="quick-nav-btn" onclick="switchTab('tournament')">🥇 大会</button><button type="button" class="quick-nav-btn" onclick="switchTab('meal')">🍙 食事</button><button type="button" class="quick-nav-btn" onclick="switchTab('gut')">🕸️ ガット</button></div></div>
+      <div class="card" id="practiceGoalBox"></div>
       <form class="card act-form" id="practiceForm" data-type="practice" novalidate>
         <div class="banner edit-mode" id="practiceEditBanner" style="display:none;">
           <div><strong>記録を編集中です</strong></div>
@@ -1605,8 +1652,9 @@
         <div class="field"><label class="f-label" for="pStart">開始時間</label><input type="time" id="pStart"></div>
         <div class="field"><label class="f-label" for="pEnd">終了時間</label><input type="time" id="pEnd"></div>
         </div>
+        <div class="hint" id="pOvernightHint" style="display:none; margin:-6px 0 10px;">日付をまたぐ練習として計算しました</div>
         <div class="field"><label class="f-label" for="pMinutes">練習時間（分）</label><input type="number" id="pMinutes" min="0" step="5" inputmode="numeric" placeholder="開始・終了を入れると自動計算"></div>
-        <div class="field"><label class="f-label" for="pPlace">場所</label><input type="text" id="pPlace" maxlength="120" list="placeOptions" placeholder="例：学校体育館" autocomplete="off"><datalist id="placeOptions"></datalist></div>
+        <div class="field"><label class="f-label" for="pPlace">場所</label><input type="text" id="pPlace" maxlength="120" list="placeOptions" placeholder="例：学校体育館" autocomplete="off"><datalist id="placeOptions"></datalist><div class="chip-group place-chips" id="pPlaceChips"></div></div>
         <div class="field">
           <div class="field-label-row"><label class="f-label">練習内容（タップで選択）</label><button type="button" class="btn btn-outline btn-xs" onclick="jumpToSettings('tagCustomSection', 'menus')">カスタマイズ</button></div>
           <div class="chip-group" id="pMenuChips"></div>
@@ -1617,6 +1665,7 @@
       </form>
       <div class="sticky-save-bar">
         <button type="submit" form="practiceForm" class="btn btn-primary" id="practiceSaveBtn">練習を保存する</button>
+        <button type="button" class="btn btn-outline" onclick="clearActivityForm('practice')">クリア</button>
       </div>
       <div class="card">
         <div class="card-head"><h2>練習の記録</h2><span class="head-sub" id="practiceCount">0件</span></div>
@@ -1627,7 +1676,6 @@
     <!-- ====== 目標 ====== -->
     <section id="tab-goal" class="tab-pane">
       <div class="screen-head"><button type="button" class="back-btn" onclick="switchTab('home')">‹ ホーム</button><h2>🎯 目標</h2></div>
-      <div class="quick-nav-wrap"><div class="quick-nav"><button type="button" class="quick-nav-btn" onclick="switchTab('match')">🏆 試合</button><button type="button" class="quick-nav-btn" onclick="switchTab('practice')">🏸 練習</button><button type="button" class="quick-nav-btn" onclick="switchTab('input')">❤️ 健康</button><button type="button" class="quick-nav-btn active" onclick="switchTab('goal')">🎯 目標</button><button type="button" class="quick-nav-btn" onclick="switchTab('tournament')">🥇 大会</button><button type="button" class="quick-nav-btn" onclick="switchTab('meal')">🍙 食事</button><button type="button" class="quick-nav-btn" onclick="switchTab('gut')">🕸️ ガット</button></div></div>
       <form class="card act-form" id="goalForm" data-type="goal" novalidate>
         <div class="banner edit-mode" id="goalEditBanner" style="display:none;">
           <div><strong>記録を編集中です</strong></div>
@@ -1635,13 +1683,25 @@
         </div>
         <div class="field"><label class="f-label" for="gTitle">目標</label><input type="text" id="gTitle" maxlength="100" placeholder="例：県大会でベスト8" autocomplete="off"></div>
         <div class="field"><label class="f-label" for="gDetail">くわしい内容（任意）</label><textarea id="gDetail" maxlength="2000" placeholder="達成するためにやること"></textarea></div>
+        <div class="field"><label class="f-label">期間（任意・もう一度タップで解除）</label><div class="choice-row" id="gTerm"></div></div>
+        <div class="field"><label class="f-label" for="gCategory">カテゴリ（任意）</label><input type="text" id="gCategory" maxlength="30" list="categoryOptions" placeholder="例：体づくり・技術・大会" autocomplete="off"><datalist id="categoryOptions"></datalist></div>
         <div class="field"><label class="f-label" for="gDeadline">期限</label><input type="date" id="gDeadline"></div>
+        <div class="field"><label class="f-label" for="gMetric">達成度の決め方</label><select id="gMetric">
+          <option value="">手動で入力する</option>
+          <option value="weight">体重 (kg)</option>
+          <option value="bodyFat">体脂肪率 (%)</option>
+          <option value="sleep">睡眠時間の直近7日平均 (h)</option>
+          <option value="practiceMinutes">期限までの練習時間の合計 (時間)</option>
+        </select></div>
+        <div class="field" id="gTargetWrap" style="display:none;"><label class="f-label" for="gTarget">目標の数値</label><input type="number" id="gTarget" min="0" step="0.1" inputmode="decimal" placeholder="例：55"><div class="hint" id="gTargetHint"></div></div>
         <div class="field"><label class="f-label">達成状況</label><div class="choice-row" id="gStatus"></div></div>
-        <div class="field"><label class="f-label" for="gProgress">達成度 <strong id="gProgressText">0%</strong></label><input type="range" id="gProgress" min="0" max="100" step="5" value="0"></div>
+        <div class="field" id="gCompletedWrap" style="display:none;"><label class="f-label" for="gCompletedAt">達成した日</label><input type="date" id="gCompletedAt"></div>
+        <div class="field" id="gProgressWrap"><label class="f-label" for="gProgress">達成度 <strong id="gProgressText">0%</strong></label><input type="range" id="gProgress" min="0" max="100" step="5" value="0"></div>
 
       </form>
       <div class="sticky-save-bar">
         <button type="submit" form="goalForm" class="btn btn-primary" id="goalSaveBtn">目標を保存する</button>
+        <button type="button" class="btn btn-outline" onclick="clearActivityForm('goal')">クリア</button>
       </div>
       <div class="card">
         <div class="card-head"><h2>目標の一覧</h2><span class="head-sub" id="goalCount">0件</span></div>
@@ -1652,7 +1712,6 @@
     <!-- ====== 大会 ====== -->
     <section id="tab-tournament" class="tab-pane">
       <div class="screen-head"><button type="button" class="back-btn" onclick="switchTab('home')">‹ ホーム</button><h2>🥇 大会</h2></div>
-      <div class="quick-nav-wrap"><div class="quick-nav"><button type="button" class="quick-nav-btn" onclick="switchTab('match')">🏆 試合</button><button type="button" class="quick-nav-btn" onclick="switchTab('practice')">🏸 練習</button><button type="button" class="quick-nav-btn" onclick="switchTab('input')">❤️ 健康</button><button type="button" class="quick-nav-btn" onclick="switchTab('goal')">🎯 目標</button><button type="button" class="quick-nav-btn active" onclick="switchTab('tournament')">🥇 大会</button><button type="button" class="quick-nav-btn" onclick="switchTab('meal')">🍙 食事</button><button type="button" class="quick-nav-btn" onclick="switchTab('gut')">🕸️ ガット</button></div></div>
       <form class="card act-form" id="tournamentForm" data-type="tournament" novalidate>
         <div class="banner edit-mode" id="tournamentEditBanner" style="display:none;">
           <div><strong>記録を編集中です</strong></div>
@@ -1662,145 +1721,16 @@
         <div class="field"><label class="f-label" for="tDate">開催日</label><input type="date" id="tDate"></div>
         <div class="field"><label class="f-label" for="tEvent">種目</label><input type="text" id="tEvent" maxlength="60" list="eventOptions" placeholder="例：男子シングルス" autocomplete="off"><datalist id="eventOptions"><option value="男子シングルス"></option><option value="女子シングルス"></option><option value="男子ダブルス"></option><option value="女子ダブルス"></option><option value="混合ダブルス"></option><option value="団体戦"></option></datalist></div>
         <div class="field"><label class="f-label" for="tRank">順位</label><input type="text" id="tRank" maxlength="60" list="rankOptions" placeholder="例：ベスト8" autocomplete="off"><datalist id="rankOptions"><option value="優勝"></option><option value="準優勝"></option><option value="3位"></option><option value="ベスト4"></option><option value="ベスト8"></option><option value="ベスト16"></option><option value="予選敗退"></option></datalist></div>
-        <div class="field"><label class="f-label" for="tResult">成績</label><textarea id="tResult" maxlength="2000" placeholder="例：2勝1敗。準々決勝 19-21 18-21"></textarea></div>
+        <div class="field"><label class="f-label" for="tResult">成績・振り返り</label><textarea id="tResult" maxlength="2000" placeholder="例：2勝1敗。準々決勝 19-21 18-21。次はレシーブを練習する"></textarea><div class="hint">保存すると、下の一覧から試合を追加して紐づけられます。</div></div>
 
       </form>
       <div class="sticky-save-bar">
         <button type="submit" form="tournamentForm" class="btn btn-primary" id="tournamentSaveBtn">大会を保存する</button>
+        <button type="button" class="btn btn-outline" onclick="clearActivityForm('tournament')">クリア</button>
       </div>
       <div class="card">
         <div class="card-head"><h2>大会の記録</h2><span class="head-sub" id="tournamentCount">0件</span></div>
         <div id="tournamentList"></div>
-      </div>
-    </section>
-
-    <!-- ====== 食事（3959.jpg 参考レイアウト準拠） ====== -->
-    <section id="tab-meal" class="tab-pane">
-      <div class="screen-head">
-        <button type="button" class="back-btn" onclick="switchTab('home')">‹ ホーム</button>
-        <h2>🍙 食事</h2>
-      </div>
-      <div class="quick-nav-wrap"><div class="quick-nav"><button type="button" class="quick-nav-btn" onclick="switchTab('match')">🏆 試合</button><button type="button" class="quick-nav-btn" onclick="switchTab('practice')">🏸 練習</button><button type="button" class="quick-nav-btn" onclick="switchTab('input')">❤️ 健康</button><button type="button" class="quick-nav-btn" onclick="switchTab('goal')">🎯 目標</button><button type="button" class="quick-nav-btn" onclick="switchTab('tournament')">🥇 大会</button><button type="button" class="quick-nav-btn active" onclick="switchTab('meal')">🍙 食事</button><button type="button" class="quick-nav-btn" onclick="switchTab('gut')">🕸️ ガット</button></div></div>
-      <div class="card">
-        <div class="sub-date-header">
-          <label class="date-pill-btn" title="日付を変更">
-            <span id="mealDateLabel">2026年12月25日</span> ▾
-            <input type="date" id="mealDate" aria-label="食事の日付">
-          </label>
-          <button type="button" class="btn btn-outline btn-xs" onclick="resetMealForm()">クリア</button>
-        </div>
-        <div class="banner edit-mode" id="mealEditBanner" style="display:none;">
-          <div><strong>食事記録を編集中です</strong></div>
-          <button type="button" class="btn btn-outline btn-xs" onclick="resetMealForm()">キャンセル</button>
-        </div>
-
-        <div class="meal-grid">
-          <div class="field" style="margin-bottom:0;">
-            <label class="f-label" for="mealWeight">体重 (kg)</label>
-            <input type="number" id="mealWeight" step="0.1" inputmode="decimal" placeholder="例：55.0">
-          </div>
-          <div class="field" style="margin-bottom:0;">
-            <label class="f-label" for="mealBodyFat">体脂肪率 (%)</label>
-            <input type="number" id="mealBodyFat" step="0.1" inputmode="decimal" placeholder="例：14.0">
-          </div>
-        </div>
-
-        <div class="field">
-          <label class="meal-slot-label" for="mealBreakfast">🌅 朝食</label>
-          <textarea id="mealBreakfast" rows="2" placeholder="例：ごはん、味噌汁、納豆、卵"></textarea>
-        </div>
-        <div class="field">
-          <label class="meal-slot-label" for="mealLunch">☀️ 昼食</label>
-          <textarea id="mealLunch" rows="2" placeholder="例：鶏むね肉弁当、おにぎり"></textarea>
-        </div>
-        <div class="field">
-          <label class="meal-slot-label" for="mealDinner">🌙 夜食</label>
-          <textarea id="mealDinner" rows="2" placeholder="例：豚の生姜焼き、サラダ、ごはん"></textarea>
-        </div>
-        <div class="field">
-          <label class="meal-slot-label" for="mealSnack">🍪 間食</label>
-          <textarea id="mealSnack" rows="2" placeholder="例：プロテイン、バナナ、おにぎり"></textarea>
-        </div>
-      </div>
-
-      <div class="sticky-save-bar">
-        <button type="button" class="btn btn-primary" id="mealSaveBtn" onclick="saveMealRecord()">食事を保存する</button>
-        <button type="button" class="btn btn-outline" onclick="resetMealForm()">やめる</button>
-      </div>
-
-      <div class="card">
-        <div class="card-head"><h2>食事の記録</h2><span class="head-sub" id="mealCount">0件</span></div>
-        <div id="mealList"></div>
-      </div>
-    </section>
-
-    <!-- ====== ガット（3960.jpg 参考レイアウト準拠） ====== -->
-    <section id="tab-gut" class="tab-pane">
-      <div class="screen-head">
-        <button type="button" class="back-btn" onclick="switchTab('home')">‹ ホーム</button>
-        <h2>🕸️ ガット</h2>
-      </div>
-      <div class="quick-nav-wrap"><div class="quick-nav"><button type="button" class="quick-nav-btn" onclick="switchTab('match')">🏆 試合</button><button type="button" class="quick-nav-btn" onclick="switchTab('practice')">🏸 練習</button><button type="button" class="quick-nav-btn" onclick="switchTab('input')">❤️ 健康</button><button type="button" class="quick-nav-btn" onclick="switchTab('goal')">🎯 目標</button><button type="button" class="quick-nav-btn" onclick="switchTab('tournament')">🥇 大会</button><button type="button" class="quick-nav-btn" onclick="switchTab('meal')">🍙 食事</button><button type="button" class="quick-nav-btn active" onclick="switchTab('gut')">🕸️ ガット</button></div></div>
-      <div class="card">
-        <div class="sub-date-header">
-          <label class="date-pill-btn" title="日付を変更">
-            <span id="gutDateLabel">2026年12月25日</span> ▾
-            <input type="date" id="gutDate" aria-label="ガット張り替え日">
-          </label>
-        </div>
-        <div class="banner edit-mode" id="gutEditBanner" style="display:none;">
-          <div><strong>ガット記録を編集中です</strong></div>
-          <button type="button" class="btn btn-outline btn-xs" onclick="resetGutForm()">キャンセル</button>
-        </div>
-
-        <div class="field">
-          <label class="f-label" for="gutRacket">ラケット名</label>
-          <input type="text" id="gutRacket" maxlength="80" placeholder="例：ASTROX 88D PRO">
-        </div>
-
-        <div class="field">
-          <label class="f-label">貼り方</label>
-          <div class="seg-control cols-2" id="gutStyleSeg" role="group" aria-label="貼り方">
-            <button type="button" class="active" data-style="normal" onclick="setGutStyle('normal')">通常</button>
-            <button type="button" data-style="hybrid" onclick="setGutStyle('hybrid')">ハイブリッド</button>
-          </div>
-        </div>
-
-        <div class="field">
-          <label class="f-label" id="gutStringLabel" for="gutString">ストリング名</label>
-          <input type="text" id="gutString" maxlength="80" placeholder="例：BG66 ULTIMAX">
-        </div>
-
-        <div class="field" id="gutStringCrossWrap" style="display:none;">
-          <label class="f-label" for="gutStringCross">ストリング名（横糸）</label>
-          <input type="text" id="gutStringCross" maxlength="80" placeholder="例：AEROSONIC">
-        </div>
-
-        <div class="gut-tension-row field">
-          <div>
-            <label class="f-label" for="gutTensionMain">テンション（縦糸）</label>
-            <input type="number" id="gutTensionMain" step="1" inputmode="numeric" placeholder="例：24">
-          </div>
-          <div>
-            <label class="f-label" for="gutTensionCross">テンション（横糸）</label>
-            <input type="number" id="gutTensionCross" step="1" inputmode="numeric" placeholder="例：25">
-          </div>
-        </div>
-
-        <div class="field">
-          <label class="f-label" for="gutMemo">メモ</label>
-          <textarea id="gutMemo" rows="3" maxlength="1000" placeholder="打球感・音・切れやすさなど"></textarea>
-        </div>
-
-        <div class="data-btn-grid" style="margin-top:12px; margin-bottom:0;">
-          <button type="button" class="btn btn-outline" onclick="resetGutForm()">キャンセル</button>
-          <button type="button" class="btn btn-primary" id="gutSaveBtn" onclick="saveGutRecord()">登録</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-head"><h2>ガット張り替え履歴</h2><span class="head-sub" id="gutCount">0件</span></div>
-        <div id="gutList"></div>
       </div>
     </section>
 
@@ -1812,11 +1742,18 @@
             <label class="f-label">表示期間</label>
             <span class="head-sub" id="analyticsCountText">該当 0件 / 0日</span>
           </div>
-          <div class="period-row" id="periodRow">
-            <button type="button" class="seg-btn" data-days="7">7日</button>
-            <button type="button" class="seg-btn" data-days="30">30日</button>
-            <button type="button" class="seg-btn" data-days="90">90日</button>
-            <button type="button" class="seg-btn active" data-days="0">全期間</button>
+          <div class="period-row wrap" id="periodRow">
+            <button type="button" class="seg-btn" data-period="7">7日</button>
+            <button type="button" class="seg-btn" data-period="30">30日</button>
+            <button type="button" class="seg-btn" data-period="90">90日</button>
+            <button type="button" class="seg-btn" data-period="month">今月</button>
+            <button type="button" class="seg-btn" data-period="lastMonth">先月</button>
+            <button type="button" class="seg-btn active" data-period="0">全期間</button>
+            <button type="button" class="seg-btn" data-period="custom">カスタム</button>
+          </div>
+          <div class="grid-2 custom-range" id="customRange" style="display:none;">
+            <div><label class="f-label" for="rangeFrom">開始日</label><input type="date" id="rangeFrom"></div>
+            <div><label class="f-label" for="rangeTo">終了日</label><input type="date" id="rangeTo"></div>
           </div>
         </div>
         <div class="field" style="margin-bottom:0;">
@@ -1830,8 +1767,10 @@
           <h2>変化グラフ</h2>
           <span class="head-sub">点タップで詳細</span>
         </div>
-        <div class="scroll-fade-wrap"><div class="metric-chips" id="metricChips"></div></div>
+        <div class="metric-chips" id="metricChips"></div>
+        <select id="compareSelect" class="compare-select" aria-label="重ねて比較する項目"></select>
         <div class="chart-tools">
+          <label class="check-label"><input type="checkbox" id="dailyAvgToggle">日ごとの平均</label>
           <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer; font-weight:700; color:#334155;">
             <input type="checkbox" id="avgLineToggle" checked style="width:16px; height:16px; accent-color:var(--primary);">
             平均ライン
@@ -1845,6 +1784,7 @@
             </select>
           </div>
         </div>
+        <div class="chart-legend" id="chartLegend"></div>
         <div class="chart-scroll" id="chartContainer"></div>
         <div class="hint" id="chartScrollHint" style="text-align:center;">← 横にスクロールして過去の記録を見られます →</div>
         <div class="hint">※グラフ上の点をタップすると、その日のメニュー・張り・メモ・フットワーク詳細と編集ボタンが表示されます。</div>
@@ -1860,7 +1800,7 @@
 
       <div class="card">
         <div class="card-head">
-          <h2>試合・練習・目標・大会</h2>
+          <h2>記録の集計</h2>
           <span class="head-sub">タップで一覧へ</span>
         </div>
         <div class="kpi-grid" id="activitySummary"></div>
@@ -1872,6 +1812,21 @@
           <span class="head-sub">タップで一覧へ</span>
         </div>
         <div id="menuSummaryList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>練習・試合・休養の日数</h2></div>
+        <div id="dayBreakdown"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>体の張りの回数</h2></div>
+        <div id="tensionSummary"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>練習時間の目標</h2></div>
+        <div id="analyticsTimeGoal"></div>
       </div>
     </section>
 
@@ -1890,15 +1845,10 @@
           <button type="button" class="btn btn-outline btn-sm" id="calMonthViewBtn" onclick="setCalendarView('month')">月表示</button>
           <button type="button" class="btn btn-outline btn-sm" id="calWeekViewBtn" onclick="setCalendarView('week')">週表示</button>
           <button type="button" class="btn btn-primary btn-sm" onclick="openScheduleForm()">＋ 予定を追加</button>
-          <button type="button" class="btn btn-soft btn-sm" onclick="openRuleForm()">🔁 毎週の自動登録</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="openRuleForm()">🔁 繰り返し自動登録</button>
         </div>
-        <div class="cal-mode-row" id="calColorModeRow">
-          <button type="button" class="cal-mode-btn active" data-mode="default" onclick="setCalColorMode('default')">標準</button>
-          <button type="button" class="cal-mode-btn" data-mode="activity" onclick="setCalColorMode('activity')">練習/休養</button>
-          <button type="button" class="cal-mode-btn" data-mode="fatigue" onclick="setCalColorMode('fatigue')">疲労度</button>
-          <button type="button" class="cal-mode-btn" data-mode="soreness" onclick="setCalColorMode('soreness')">体の張り</button>
-          <button type="button" class="cal-mode-btn" data-mode="count" onclick="setCalColorMode('count')">件数</button>
-        </div>
+        <div class="cal-mode-row" id="calModeRow" role="group" aria-label="色分けの切り替え"></div>
+        <div class="cal-summary" id="calSummary"></div>
         <div class="cal-grid" id="calDowRow">
           <div class="cal-dow sun">日</div><div class="cal-dow">月</div><div class="cal-dow">火</div>
           <div class="cal-dow">水</div><div class="cal-dow">木</div><div class="cal-dow">金</div><div class="cal-dow sat">土</div>
@@ -1910,15 +1860,18 @@
           <div id="scheduleDayList" class="hint">日付を選択すると予定が表示されます。</div>
           <div id="scheduleDayRecords"></div>
         </div>
-        <div class="hint" style="margin-top:10px;">
-          <span style="color:var(--primary-2);">●</span> 体組成・練習記録　
-          <span style="color:var(--green);">●</span> フットワーク記録　🏆試合 🏸練習 🎯目標の期限 🥇大会<br>
-          ※日付をタップすると、その日の予定と記録が下に表示されます。
-        </div>
+        <div class="hint" style="margin-top:10px;">※日付をタップすると、その日の予定と記録が下に表示されます。🏆試合 🏸練習 🎯目標の期限 🥇大会 🍙食事 🧵ガット</div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>予定の検索・書き出し</h2></div>
+        <input type="search" id="scheduleSearch" placeholder="予定名・場所・メモ・日付で検索" aria-label="予定を検索" autocomplete="off">
+        <div id="scheduleSearchResults"></div>
+        <button type="button" class="btn btn-outline btn-sm full-btn" onclick="exportIcs()">スマホのカレンダー用に書き出す（.ics）</button>
+        <div class="hint">書き出したファイルをスマホのカレンダーに取り込むと、通知（1時間前）を使えます。このアプリ自体は通知を出しません。</div>
       </div>
       <div class="card">
         <div class="card-head">
-          <h2>🔁 毎週の自動登録</h2>
+          <h2>🔁 繰り返し自動登録</h2>
           <button type="button" class="btn btn-primary btn-sm" onclick="openRuleForm()">＋ 追加</button>
         </div>
         <div id="ruleList"></div>
@@ -1933,15 +1886,35 @@
           <span class="head-sub" id="listCountText">0件</span>
         </div>
         <div class="kind-row" id="listKindRow">
+          <button type="button" class="seg-btn" data-kind="all">すべて</button>
           <button type="button" class="seg-btn active" data-kind="health">健康</button>
           <button type="button" class="seg-btn" data-kind="match">試合</button>
           <button type="button" class="seg-btn" data-kind="practice">練習</button>
           <button type="button" class="seg-btn" data-kind="goal">目標</button>
           <button type="button" class="seg-btn" data-kind="tournament">大会</button>
+          <button type="button" class="seg-btn" data-kind="food">食事</button>
+          <button type="button" class="seg-btn" data-kind="gut">ガット</button>
         </div>
-        <div id="listActivityBlock" style="display:none;"></div>
+        <input type="search" id="listSearch" class="list-search" placeholder="キーワードで検索" aria-label="記録をキーワード検索" autocomplete="off">
+        <div id="listActivityBlock" style="display:none;">
+          <div class="grid-2" style="margin-bottom:8px;">
+            <select id="listPeriod" aria-label="期間">
+              <option value="0">期間：すべて</option>
+              <option value="week">今週</option>
+              <option value="month">今月</option>
+              <option value="lastMonth">先月</option>
+              <option value="3months">直近3か月</option>
+            </select>
+            <select id="listActSort" aria-label="並び順">
+              <option value="desc">並び：新しい順</option>
+              <option value="asc">並び：古い順</option>
+            </select>
+          </div>
+          <select id="listSubFilter" class="sub-filter" aria-label="絞り込み"></select>
+          <button type="button" class="btn btn-primary btn-sm full-btn" id="listAddBtn">追加</button>
+          <div id="listActContainer"></div>
+        </div>
         <div id="listHealthBlock">
-        <div class="search-input-wrap"><span class="search-ico" aria-hidden="true">🔍</span><input type="search" id="listSearchInput" placeholder="メモ・メニュー・部位で検索..." oninput="renderList()"></div>
         <div class="grid-2" style="margin-bottom:8px;">
           <select id="listTimingFilter" aria-label="タイミング絞り込み"></select>
           <select id="listMenuFilter" aria-label="メニュー絞り込み"></select>
@@ -1959,6 +1932,7 @@
         <div id="listContainer"></div>
         </div>
       </div>
+      <button type="button" class="btn btn-soft full-btn report-btn" onclick="openReportSheet()">📄 共有レポートを作る（指導者・保護者向け）</button>
 
          <div class="hint" style="text-align:center; padding:4px 0 8px;">※マイ設定・タグ編集・バックアップ・各種設定は右上の設定マーク（⚙）から開けます。</div>  </section>
 
@@ -2025,7 +1999,6 @@
   <!-- ====== 詳細ボトムシート ====== -->
   <div class="sheet-backdrop" id="detailSheet" role="dialog" aria-modal="true">
     <div class="sheet">
-      <div class="sheet-handle" aria-hidden="true"></div>
       <div class="sheet-head">
         <h3 id="detailTitle">詳細</h3>
         <button type="button" class="close-x" onclick="closeSheet('detailSheet')" aria-label="閉じる">×</button>
@@ -2038,7 +2011,6 @@
   <div class="sheet-backdrop" id="settingsSheet" role="dialog" aria-modal="true" aria-labelledby="settingsSheetTitle">
     <div class="sheet settings-sheet">
       <div class="settings-sheet-head">
-        <div class="sheet-handle" aria-hidden="true"></div>
         <div class="settings-sheet-head-top">
           <h3 id="settingsSheetTitle">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="color:var(--primary);">
@@ -2051,8 +2023,10 @@
         </div>
         <div class="settings-nav-pills" id="settingsNavPills">
           <button type="button" class="settings-nav-pill active" data-sec="myProfileSection" onclick="scrollToSettingsSection('myProfileSection')">マイ設定</button>
-          <button type="button" class="settings-nav-pill" data-sec="tagCustomSection" onclick="scrollToSettingsSection('tagCustomSection')">タグ・部位</button>
+          <button type="button" class="settings-nav-pill" data-sec="profileSection" onclick="scrollToSettingsSection('profileSection')">プロフィール</button>
+          <button type="button" class="settings-nav-pill" data-sec="tagCustomSection" onclick="scrollToSettingsSection('tagCustomSection')">タグ・種類</button>
           <button type="button" class="settings-nav-pill" data-sec="customFieldsConfigSection" onclick="scrollToSettingsSection('customFieldsConfigSection')">追加項目</button>
+          <button type="button" class="settings-nav-pill" data-sec="displaySection" onclick="scrollToSettingsSection('displaySection')">表示</button>
           <button type="button" class="settings-nav-pill" data-sec="dataSection" onclick="scrollToSettingsSection('dataSection')">データ管理</button>
           <button type="button" class="settings-nav-pill" data-sec="fwConfigSection" onclick="scrollToSettingsSection('fwConfigSection')">FW連携</button>
           <button type="button" class="settings-nav-pill" data-sec="aboutSection" onclick="scrollToSettingsSection('aboutSection')">アプリ情報</button>
@@ -2071,7 +2045,7 @@
       <div class="card" id="myProfileSection">
         <div class="card-head">
           <h2>マイ設定（ニックネーム・初期値）</h2>
-          <span class="head-sub">新規入力で自動セット</span>
+          <span class="head-sub" id="profileSaveStatus" aria-live="polite">入力すると自動で保存</span>
         </div>
 
         <div class="field">
@@ -2098,28 +2072,55 @@
           </div>
         </div>
 
-        <div class="setting-row" style="border-top:1px solid var(--border); margin-top:4px;">
+        <div class="sub-section-title"><span>目標</span></div>
+        <div class="grid-2">
+          <div class="field"><label class="f-label" for="cfgTargetWeight">目標体重 (kg)</label><input type="number" id="cfgTargetWeight" step="0.1" inputmode="decimal" placeholder="任意" autocomplete="off"></div>
+          <div class="field"><label class="f-label" for="cfgTargetBodyFat">目標体脂肪率 (%)</label><input type="number" id="cfgTargetBodyFat" step="0.1" inputmode="decimal" placeholder="任意" autocomplete="off"></div>
+          <div class="field"><label class="f-label" for="cfgGoalWeekHours">週の練習時間 (時間)</label><input type="number" id="cfgGoalWeekHours" min="0" step="0.5" inputmode="decimal" placeholder="任意" autocomplete="off"></div>
+          <div class="field"><label class="f-label" for="cfgGoalMonthHours">月の練習時間 (時間)</label><input type="number" id="cfgGoalMonthHours" min="0" step="0.5" inputmode="decimal" placeholder="任意" autocomplete="off"></div>
+        </div>
+        <div class="hint">体重・体脂肪率の目標は、分析グラフに目標ラインとして表示されます。</div>
+
+        <div class="sub-section-title"><span>よく使う場所</span></div>
+        <div class="chip-group" id="favPlaceList"></div>
+        <div class="custom-tag-add-row">
+          <input type="text" id="favPlaceInput" maxlength="120" placeholder="例：学校体育館" autocomplete="off" aria-label="よく使う場所">
+          <button type="button" class="btn btn-primary btn-sm" onclick="addFavoritePlace()" style="flex-shrink:0;">追加</button>
+        </div>
+
+        <div class="sub-section-title"><span>よく使う練習種目（タップで★）</span></div>
+        <div class="chip-group" id="favMenuChips"></div>
+
+        <div class="setting-row" style="border-top:1px solid var(--border); margin-top:10px;">
           <span>新規入力に初期値を自動セットする</span>
           <input type="checkbox" id="cfgAutoApplyDefaults" checked>
         </div>
-
-        <div class="data-btn-grid" style="margin-top:8px; margin-bottom:0;">
-          <button type="button" class="btn btn-primary btn-sm" id="saveProfileBtn" onclick="saveProfileSettings()">マイ設定を保存</button>
-          <button type="button" class="btn btn-outline btn-sm" onclick="clearProfileDefaults()">初期値をクリア</button>
-        </div>
+        <button type="button" class="btn btn-outline btn-sm full-btn" onclick="clearProfileDefaults()">初期値をクリア</button>
         <div class="hint">※登録した初期値は「新規入力」を開いたときに自動セットされます。日々の入力で値を書き換えても、ここで登録した初期値は上書きされません。</div>
+      </div>
+
+      <!-- プロフィール -->
+      <div class="card" id="profileSection">
+        <div class="card-head">
+          <h2>プロフィール（使う人の切り替え）</h2>
+          <button type="button" class="btn btn-primary btn-xs" onclick="addProfile()">＋ 追加</button>
+        </div>
+        <div class="custom-tag-list" id="profileList"></div>
+        <div class="hint">記録・予定・設定・自動バックアップは、プロフィールごとに別々に保存されます。</div>
       </div>
 
       <!-- ② タグ・部位のカスタマイズ -->
       <div class="card" id="tagCustomSection">
         <div class="card-head">
-          <h2>タグ・部位のカスタマイズ</h2>
-          <span class="head-sub">追加・並び替え・非表示</span>
+          <h2>タグ・部位・種類のカスタマイズ</h2>
+          <span class="head-sub">名前変更・並び替え・非表示</span>
         </div>
 
         <div class="tag-tabs">
           <button type="button" class="tag-tab-btn active" id="tagTabMenus" onclick="switchTagCustomTab('menus')">練習メニュー</button>
           <button type="button" class="tag-tab-btn" id="tagTabTensions" onclick="switchTagCustomTab('tensions')">体の張り・部位</button>
+          <button type="button" class="tag-tab-btn" id="tagTabTimings" onclick="switchTagCustomTab('timings')">測定タイミング</button>
+          <button type="button" class="tag-tab-btn" id="tagTabTypes" onclick="switchTagCustomTab('types')">予定の種類</button>
         </div>
 
         <div class="custom-tag-add-row">
@@ -2128,6 +2129,10 @@
         </div>
 
         <div class="hint" id="tagCustomHint" style="margin:0 0 8px;"></div>
+        <div class="data-btn-grid">
+          <button type="button" class="btn btn-outline btn-xs" onclick="setAllTagsHidden(false)">すべて表示</button>
+          <button type="button" class="btn btn-outline btn-xs" onclick="setAllTagsHidden(true)">すべて非表示</button>
+        </div>
         <div class="custom-tag-list" id="tagCustomList"></div>
 
         <button type="button" class="btn btn-outline btn-xs" id="tagResetDefaultBtn" onclick="resetCustomTagsToDefault()">初期の順番・表示に戻す</button>
@@ -2139,10 +2144,23 @@
           <h2>追加項目（入力欄を自由に作成）</h2>
           <button type="button" class="btn btn-primary btn-xs" onclick="openCustomFieldManageSheet()">＋ 項目作成</button>
         </div>
-        <div class="hint" style="margin:0 0 6px;">入力画面に好きな項目を追加し、タップして中身を入力・保存できます。</div>
-        <div style="font-size:0.76rem; font-weight:700; color:var(--muted); margin-bottom:4px;">ワンタップでテンプレートを追加：</div>
-        <div class="tpl-grid" id="cfTemplateButtons"></div>
+        <div class="hint" style="margin:0 0 8px;">入力画面に好きな項目を追加し、タップして中身を入力・保存できます。</div>
+        <div class="f-label">テンプレート（タップで追加）</div>
+        <div class="chip-group template-row" id="cfTemplateRow"></div>
         <div class="custom-tag-list" id="customFieldsConfigList"></div>
+      </div>
+
+      <!-- 表示の設定 -->
+      <div class="card" id="displaySection">
+        <div class="card-head"><h2>表示</h2></div>
+        <div class="setting-row">
+          <span>週の始まり</span>
+          <select id="cfgWeekStart" class="inline-select"><option value="0">日曜日</option><option value="1">月曜日</option></select>
+        </div>
+        <div class="f-label" style="margin-top:8px;">文字サイズ</div>
+        <div class="ref-seg" id="fontScaleRow" role="radiogroup" aria-label="文字サイズ"></div>
+        <div class="f-label">テーマカラー</div>
+        <div class="theme-row" id="themeRow"></div>
       </div>
 
       <!-- ③ データ管理・自動バックアップ -->
@@ -2159,9 +2177,12 @@
           <span class="mini-tag" id="backupBadge">未保存</span>
         </div>
 
-        <div style="font-size:0.75rem; color:var(--muted); margin-bottom:6px;" id="lastCsvAtText">最終CSV出力：未実施</div>
-        <div class="storage-bar-track"><div class="storage-bar-fill" id="storageBarFill" style="width:2%;"></div></div>
-        <div style="font-size:0.72rem; color:var(--muted); margin-bottom:8px;" id="storageUsageText">使用量：計算中...</div>
+        <div class="hint" id="lastCsvText" style="margin:0 0 8px;">最終CSV出力：未実施</div>
+        <div class="storage-gauge" id="storageGauge"></div>
+        <div class="setting-row">
+          <span>バックアップのお知らせ間隔</span>
+          <select id="cfgBackupInterval" class="inline-select"><option value="7">7日ごと</option><option value="14">14日ごと</option><option value="30">30日ごと</option><option value="0">お知らせしない</option></select>
+        </div>
         <div class="data-btn-grid">
           <button type="button" class="btn btn-outline btn-sm" onclick="exportCsv()">CSV出力</button>
           <button type="button" class="btn btn-primary btn-sm" onclick="exportBackupJson()">バックアップ保存 (JSON)</button>
@@ -2169,7 +2190,7 @@
         <button type="button" class="btn btn-soft btn-sm" style="width:100%; margin-bottom:8px;" onclick="triggerJsonRestore()">バックアップから復元（JSON）</button>
         <div class="card" style="padding:11px;margin:10px 0;background:#f8fbff;box-shadow:none;">
           <strong style="font-size:.86rem;">📅 カレンダー予定のバックアップ</strong>
-          <div class="hint">既存の体組成・練習記録とは別ファイル・別データで管理します。</div>
+          <div class="hint">予定だけを別ファイルに保存・復元できます。上の「バックアップ保存 (JSON)」にも予定は含まれます。</div>
           <div class="data-btn-grid"><button type="button" class="btn btn-outline btn-sm" onclick="exportScheduleJson()">予定JSON保存</button><button type="button" class="btn btn-soft btn-sm" onclick="importScheduleJson()">予定JSON復元</button></div>
           <input type="file" id="scheduleJsonInput" accept=".json,application/json" style="display:none" onchange="if(this.files[0])handleScheduleJsonImport(this.files[0])">
         </div>
@@ -2224,6 +2245,14 @@
           <span>対象プレイヤー（誤混入防止）</span>
           <select id="cfgFwPlayer" style="width:auto; min-height:34px; padding:4px 8px; font-size:0.82rem;"></select>
         </div>
+        <button type="button" class="btn btn-outline btn-sm full-btn" onclick="checkFootworkConnection()">フットワークアプリへの接続を確認</button>
+        <div class="check-result" id="fwCheckResult" role="status"></div>
+        <div class="sub-section-title"><span>プレイヤーを手入力で登録</span></div>
+        <div class="chip-group" id="manualPlayerList"></div>
+        <div class="custom-tag-add-row">
+          <input type="text" id="manualPlayerInput" maxlength="40" placeholder="フットワークアプリでの名前" autocomplete="off" aria-label="プレイヤー名">
+          <button type="button" class="btn btn-primary btn-sm" onclick="addManualPlayer()" style="flex-shrink:0;">登録</button>
+        </div>
       </div>
 
       <!-- ④ 保存のしくみ表示・バージョン・アプリ化・全データリセット -->
@@ -2242,8 +2271,13 @@
         </div>
 
         <div class="version-row">
-          <strong id="aboutVersionText">バージョン：v3.0.0</strong>
+          <strong id="aboutVersionText">バージョン：v4.0.0</strong>
           <span id="aboutDataSummaryText">記録 0件・自動履歴 0件</span>
+        </div>
+
+        <div class="data-btn-grid">
+          <button type="button" class="btn btn-outline btn-sm" onclick="openInfoSheet('guide')">使い方ガイド</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="openInfoSheet('changelog')">更新履歴</button>
         </div>
 
         <div style="background:#f8fafc; border:1px solid var(--border); border-radius:12px; padding:10px 12px; margin-bottom:10px; font-size:0.82rem; line-height:1.5;">
@@ -2258,7 +2292,7 @@
         <div class="hint">※書き出したCSV・バックアップJSONは個人の記録なので、GitHub（Public）にはアップロードせずスマホ内など非公開の場所に保管してください。</div>
 
         <div class="danger-zone">
-          <button type="button" class="btn btn-danger btn-sm" id="openResetFlowBtn" style="width:100%;" onclick="openResetModalStep1()">全データをリセット（2段階確認）</button>
+          <button type="button" class="btn btn-danger btn-sm" id="openResetFlowBtn" style="width:100%;" onclick="openResetModalStep1()">データの削除・リセット（2段階確認）</button>
           <div class="hint">※テストデータを消したいときや、最初からはじめたいときに使えます。</div>
         </div>
       </div>
@@ -2328,7 +2362,7 @@
 
   <div class="sheet-backdrop" id="scheduleSheet" role="dialog" aria-modal="true" aria-labelledby="scheduleSheetTitle">
     <div class="sheet" style="max-height:92vh;">
-      <div class="sheet-handle" aria-hidden="true"></div><div class="sheet-head"><h3 id="scheduleSheetTitle">予定を追加</h3><button type="button" class="close-x" onclick="closeSheet('scheduleSheet')" aria-label="閉じる">×</button></div>
+      <div class="sheet-head"><h3 id="scheduleSheetTitle">予定を追加</h3><button type="button" class="close-x" onclick="closeSheet('scheduleSheet')" aria-label="閉じる">×</button></div>
       <div class="sheet-body">
         <div class="schedule-toolbar" id="scheduleQuickPresets">
           <button type="button" class="btn btn-soft btn-sm" onclick="applySchedulePreset('通常練習')">通常練習</button>
@@ -2348,7 +2382,7 @@
             <div><label for="schEnd">終了時間</label><input id="schEnd" type="time"></div>
             <div class="full"><label for="schPlace">場所・体育館・会場</label><input id="schPlace" maxlength="120" placeholder="例：学校体育館"></div>
             <div class="full"><label for="schMemo">詳細・メモ（集合時間など）</label><textarea id="schMemo" maxlength="1000" placeholder="集合時間、持ち物、練習内容など"></textarea></div>
-            <div class="full"><label for="schRepeat">繰り返し登録</label><select id="schRepeat"><option value="none">繰り返さない</option><option value="weekly">毎週同じ曜日</option><option value="daily">毎日</option></select></div>
+            <div class="full"><label for="schRepeat">繰り返し登録（この回数分をまとめて追加）</label><select id="schRepeat"><option value="none">繰り返さない</option><option value="daily">毎日</option><option value="weekly">毎週同じ曜日</option><option value="biweekly">隔週</option><option value="monthly">毎月同じ週の同じ曜日</option></select><div class="hint">終了日を決めずにずっと続けたい予定は「繰り返し自動登録」を使ってください。</div></div>
             <div class="full" id="schRepeatEndWrap" style="display:none"><label for="schRepeatEnd">繰り返し終了日</label><input id="schRepeatEnd" type="date"></div>
           </div>
           <div id="scheduleOverlapWarning" class="schedule-warning" style="display:none"></div>
@@ -2361,8 +2395,10 @@
   <!-- ====== 毎週の自動登録シート ====== -->
   <div class="sheet-backdrop" id="ruleSheet" role="dialog" aria-modal="true" aria-labelledby="ruleSheetTitle">
     <div class="sheet" style="max-height:92vh;">
-      <div class="sheet-head"><h3 id="ruleSheetTitle">毎週の自動登録</h3><button type="button" class="close-x" onclick="closeSheet('ruleSheet')" aria-label="閉じる">×</button></div>
+      <div class="sheet-head"><h3 id="ruleSheetTitle">繰り返し自動登録</h3><button type="button" class="close-x" onclick="closeSheet('ruleSheet')" aria-label="閉じる">×</button></div>
       <form id="ruleForm" onsubmit="saveRule(event)" novalidate>
+        <div class="field"><label class="f-label" for="ruleFreq">繰り返し方</label><select id="ruleFreq"><option value="weekly">毎週</option><option value="biweekly">隔週</option><option value="monthly">毎月第n曜日</option></select></div>
+        <div class="field" id="ruleNthWrap" style="display:none;"><label class="f-label" for="ruleNth">第何週</label><select id="ruleNth"><option value="1">第1</option><option value="2">第2</option><option value="3">第3</option><option value="4">第4</option><option value="5">第5</option><option value="-1">最終</option></select></div>
         <div class="field"><label class="f-label">曜日（複数選べます）</label><div class="weekday-row" id="ruleWeekdays"></div></div>
         <div class="schedule-form-grid">
           <div class="full"><label for="ruleTitle">予定名 *</label><input id="ruleTitle" maxlength="80" placeholder="例：部活の通常練習"></div>
@@ -2374,27 +2410,78 @@
           <div><label for="ruleFrom" id="ruleFromLabel">開始日 *</label><input id="ruleFrom" type="date"></div>
           <div><label for="ruleUntil">終了日（空欄＝ずっと）</label><input id="ruleUntil" type="date"></div>
         </div>
+        <label class="check-label"><input type="checkbox" id="ruleHoliday">祝日は入れない</label>
         <div class="hint">保存すると12週間先まで自動でカレンダーに入ります。先の月を開くと続きも自動で追加されます。</div>
         <div class="data-btn-grid" style="margin-top:12px;"><button type="submit" class="btn btn-primary">保存して自動登録</button><button type="button" class="btn btn-outline" onclick="closeSheet('ruleSheet')">キャンセル</button></div>
-        <button type="button" class="btn btn-danger btn-sm" id="ruleDeleteBtn" style="display:none; width:100%;">この毎週登録を削除</button>
+        <button type="button" class="btn btn-danger btn-sm" id="ruleDeleteBtn" style="display:none; width:100%;">この自動登録を削除（まとめて削除）</button>
       </form>
     </div>
   </div>
-  <div class="toast" id="toast"></div>
+  <!-- ====== 共有レポート ====== -->
+  <div class="sheet-backdrop" id="reportSheet" role="dialog" aria-modal="true" aria-labelledby="reportSheetTitle">
+    <div class="sheet">
+      <div class="sheet-head"><h3 id="reportSheetTitle">共有レポート</h3><button type="button" class="close-x" onclick="closeSheet('reportSheet')" aria-label="閉じる">×</button></div>
+      <div class="field"><label class="f-label" for="reportPeriod">期間</label><select id="reportPeriod"><option value="week">今週</option><option value="month" selected>今月</option><option value="lastMonth">先月</option><option value="0">全期間</option></select></div>
+      <textarea id="reportText" class="report-text" rows="14" aria-label="レポートの内容（自由に直せます）"></textarea>
+      <div class="report-actions">
+        <button type="button" class="btn btn-primary btn-sm" onclick="shareReport()">送る</button>
+        <button type="button" class="btn btn-soft btn-sm" onclick="copyReport()">コピー</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="printReport()">印刷・PDF</button>
+      </div>
+      <div class="hint">体重などの個人の記録が含まれます。送る前に内容を確認してください。</div>
+    </div>
+  </div>
+
+  <!-- ====== 使い方ガイド・更新履歴 ====== -->
+  <div class="sheet-backdrop" id="infoSheet" role="dialog" aria-modal="true" aria-labelledby="infoSheetTitle">
+    <div class="sheet">
+      <div class="sheet-head"><h3 id="infoSheetTitle">使い方ガイド</h3><button type="button" class="close-x" onclick="closeSheet('infoSheet')" aria-label="閉じる">×</button></div>
+      <div id="infoSheetBody"></div>
+    </div>
+  </div>
+
+  <!-- ====== 確認ダイアログ ====== -->
+  <div class="dialog-backdrop" id="dialogBackdrop" role="alertdialog" aria-modal="true" aria-labelledby="dialogTitle">
+    <div class="dialog">
+      <h3 id="dialogTitle"></h3>
+      <p id="dialogMessage"></p>
+      <div id="dialogBody"></div>
+      <div class="dialog-actions" id="dialogActions"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div id="printArea"></div>
 
 <script>
   // ====== 設定定数 ======
-  const APP_VERSION = 'v3.0.0';
-  const APP_RELEASE_DATE = '2026-12-26';
+  const APP_VERSION = 'v4.0.0';
+  const APP_RELEASE_DATE = '2026-12-27';
   const FOOTWORK_URL = 'https://yuta607.github.io/-/';
   const PRODUCTION_ORIGIN = 'https://yuta607.github.io';
 
-  const RECORDS_KEY = 'badminton_records_v2';
-  const SETTINGS_KEY = 'badminton_settings_v2';
-  const FW_SYNC_KEY = 'badminton_footwork_sync_v1';
-  const AUTO_BACKUPS_KEY = 'badminton_auto_backups_v1';
+  // ====== プロフィール（使う人ごとにデータの保存先を分ける） ======
+  const PROFILES_KEY = 'badminton_profiles_v1';
+  const PROFILE_ID = (() => {
+    try {
+      const data = JSON.parse(localStorage.getItem(PROFILES_KEY) || 'null');
+      return data?.current && data.list.some(p => p.id === data.current) ? data.current : 'default';
+    } catch { return 'default'; }
+  })();
+  // 最初のプロフィールは、これまでと同じ保存キーを使う（既存データはそのまま読めます）
+  const pkey = (key) => PROFILE_ID === 'default' ? key : `${key}__p_${PROFILE_ID}`;
 
-  const TIMINGS = ['朝', '練習前', '練習後', '風呂前', '風呂後'];
+  const RECORDS_KEY = pkey('badminton_records_v2');
+  const SETTINGS_BASE_KEY = 'badminton_settings_v2';
+  const SETTINGS_KEY = pkey(SETTINGS_BASE_KEY);
+  const FW_SYNC_KEY = 'badminton_footwork_sync_v1';   // 外部フットワークアプリと共有
+  const AUTO_BACKUPS_KEY = pkey('badminton_auto_backups_v1');
+  const DRAFT_KEY = pkey('badminton_drafts_v1');
+
+  const DEFAULT_TIMINGS = ['朝', '練習前', '練習後', '風呂前', '風呂後'];
+  let TIMINGS = [...DEFAULT_TIMINGS];
+  const DEFAULT_SCHEDULE_TYPES = ['部活', '試合', '練習', '大会', '個人練習', '休み', 'その他'];
+  const DEFAULT_SCHEDULE_COLORS = { '部活': '#2563eb', '試合': '#ea580c', '練習': '#16a34a', '大会': '#9333ea', '個人練習': '#0891b2', '休み': '#64748b', 'その他': '#d97706' };
   const DEFAULT_TENSIONS = ['ふくらはぎ', '太もも', '膝', '足首', '腰', '背中', '肩', '肘', '手首', '股関節'];
   const DEFAULT_MENUS = ['フットワーク', 'ノック', '基礎打ち', 'パターン', 'ゲーム練習', '試合', '筋トレ', 'ストレッチ・ケア'];
 
@@ -2410,16 +2497,20 @@
     { key: 'footwork', label: 'フットワーク達成率 (%)', short: 'FW達成率', unit: '%', decimals: 0, color: '#16a34a', minY: 0, maxY: 100, isFw: true }
   ];
 
-  const ACTIVITY_KEY = 'badminton_activities_v1';
-  const RULES_KEY = 'badminton_schedule_rules_v1';
-  const ACTIVITY_TYPES = ['match', 'practice', 'goal', 'tournament'];
+  const ACTIVITY_KEY = pkey('badminton_activities_v1');
+  const RULES_KEY = pkey('badminton_schedule_rules_v1');
+  const ACTIVITY_TYPES = ['match', 'practice', 'goal', 'tournament', 'food', 'gut'];
   const ACTIVITY_META = {
     match: { name: '試合', ico: '🏆' },
     practice: { name: '練習', ico: '🏸' },
     goal: { name: '目標', ico: '🎯' },
-    tournament: { name: '大会', ico: '🥇' }
+    tournament: { name: '大会', ico: '🥇' },
+    food: { name: '食事', ico: '🍙' },
+    gut: { name: 'ガット', ico: '🧵' }
   };
-  const HOME_SCREENS = ['home', 'match', 'practice', 'input', 'goal', 'tournament', 'meal', 'gut'];
+  const REF_SCREENS = ['match', 'food', 'gut'];   // 参考画像のヘッダーを使う画面
+  const HOME_SCREENS = ['home', 'match', 'practice', 'input', 'goal', 'tournament', 'food', 'gut'];
+  const QUICK_NAV = [['match', '🏆', '試合'], ['practice', '🏸', '練習'], ['input', '❤️', '健康'], ['goal', '🎯', '目標'], ['tournament', '🥇', '大会'], ['food', '🍙', '食事'], ['gut', '🧵', 'ガット']];
   const WEEKDAYS = ['日', '月', '火', '水', '木', '金', '土'];
   const RULE_WEEKS_AHEAD = 12;
 
@@ -2429,7 +2520,7 @@
     practice: '練習内容・時間・振り返り',
     goal: '目標・期限・達成状況',
     tournament: '大会名・順位・成績',
-    meal: '体重・体脂肪率・食事記録',
+    food: '体重・体脂肪率・食事の内容',
     gut: 'ストリング・テンション・張り方',
     input: '健康・体調の記録',
     analytics: '変化グラフ・メニュー集計',
@@ -2461,7 +2552,23 @@
     customFields: [],
     // ⑥ 自動バックアップルール
     autoBackupEnabled: true,
-    autoBackupLimit: 10
+    autoBackupLimit: 10,
+    backupIntervalDays: 7,
+    // v4: 目標・よく使う項目・表示
+    targetWeight: null,
+    targetBodyFat: null,
+    goalWeekMinutes: null,
+    goalMonthMinutes: null,
+    favoritePlaces: [],
+    favoriteMenus: [],
+    manualPlayers: [],
+    customTimings: DEFAULT_TIMINGS.map(name => ({ name, hidden: false })),
+    scheduleTypes: [],
+    weekStart: 0,
+    fontScale: 'normal',
+    theme: 'blue',
+    copyFields: ['height', 'timing', 'menus'],
+    calMode: 'plan'
   };
 
   const SNAPSHOT_REASON_LABELS = {
@@ -2475,10 +2582,10 @@
 
   // ====== 状態 ======
   let records = [];
-  let activities = { match: [], practice: [], goal: [], tournament: [] };
+  let activities = { match: [], practice: [], goal: [], tournament: [], food: [], gut: [] };
   let scheduleRules = [];
-  const actEditing = { match: null, practice: null, goal: null, tournament: null };
-  const actDirty = { match: false, practice: false, goal: false, tournament: false };
+  const actEditing = { match: null, practice: null, goal: null, tournament: null, food: null, gut: null };
+  const actDirty = { match: false, practice: false, goal: false, tournament: false, food: false, gut: false };
   let matchResult = '';
   let matchResultManual = false;
   let goalStatus = '未着手';
@@ -2494,12 +2601,12 @@
   let selectedMenus = new Set();
   let currentTab = 'home';
   let activeMetric = 'weight';
-  let analyticsDays = 0;
+  let prevTab = 'home';
   let calYear = new Date().getFullYear();
   let calMonth = new Date().getMonth();
-  const SCHEDULE_KEY = 'badminton_schedule_events_v1';
-  const SCHEDULE_TYPES = ['部活','試合','練習','大会','個人練習','休み','その他'];
-  const SCHEDULE_COLORS = {'部活':'#2563eb','試合':'#ea580c','練習':'#16a34a','大会':'#9333ea','個人練習':'#0891b2','休み':'#64748b','その他':'#d97706'};
+  const SCHEDULE_KEY = pkey('badminton_schedule_events_v1');
+  let SCHEDULE_TYPES = [...DEFAULT_SCHEDULE_TYPES];
+  let SCHEDULE_COLORS = { ...DEFAULT_SCHEDULE_COLORS };
   let scheduleEvents = [];
   let calendarView = 'month';
   let selectedScheduleDate = getLocalDateStr();
@@ -2531,17 +2638,43 @@ const CUSTOM_FIELD_TYPES = [
   let activeCfId = null;
   let cfTempValue = null;
   let cfEditingFieldId = null;
-  let cfManageIcon = '📝';
-  let cfManageType = 'text';
-  let cfManageOptions = [];
-  let cfEditingNoteIdx = null;
   function cloneDefaultSettings() {
     return {
       ...DEFAULT_SETTINGS,
       customMenus: DEFAULT_MENUS.map(name => ({ name, hidden: false })),
       customTensions: DEFAULT_TENSIONS.map(name => ({ name, hidden: false })),
-      customFields: []
+      customFields: [],
+      customTimings: DEFAULT_TIMINGS.map(name => ({ name, hidden: false })),
+      scheduleTypes: normalizeScheduleTypes([]),
+      favoritePlaces: [],
+      favoriteMenus: [],
+      manualPlayers: [],
+      copyFields: ['height', 'timing', 'menus']
     };
+  }
+
+  // 予定の種類：もともとある種類は必ず残し、追加した種類には色を付ける
+  function normalizeScheduleTypes(list) {
+    const seen = new Set();
+    const out = [];
+    (Array.isArray(list) ? list : []).forEach(item => {
+      const name = String(typeof item === 'string' ? item : (item?.name ?? '')).trim().slice(0, 20);
+      if (!name || seen.has(name)) return;
+      seen.add(name);
+      const color = /^#[0-9a-fA-F]{6}$/.test(item?.color) ? item.color : (DEFAULT_SCHEDULE_COLORS[name] || '#475569');
+      out.push({ name, hidden: !!item?.hidden, color });
+    });
+    DEFAULT_SCHEDULE_TYPES.forEach(name => {
+      if (!seen.has(name)) out.push({ name, hidden: false, color: DEFAULT_SCHEDULE_COLORS[name] });
+    });
+    return out;
+  }
+
+  // 設定の内容を、タイミングと予定の種類の一覧に反映する
+  function applyTagSettings() {
+    TIMINGS = settings.customTimings.filter(t => !t.hidden).map(t => t.name);
+    SCHEDULE_TYPES = settings.scheduleTypes.map(t => t.name);
+    SCHEDULE_COLORS = Object.fromEntries(settings.scheduleTypes.map(t => [t.name, t.color]));
   }
 
 
@@ -2607,53 +2740,6 @@ const CUSTOM_FIELD_TYPES = [
       return `<button type="button" class="cf-item-card ${filled?'filled':''}" data-cf-id="${escapeHtml(d.id)}"><span class="cf-item-ico">${escapeHtml(d.icon)}</span><span class="cf-item-main"><span class="cf-item-name">${escapeHtml(d.name)}</span><span class="cf-item-preview">${escapeHtml(preview)}</span></span><span class="cf-item-chevron">›</span></button>`;
     }).join('');
     wrap.querySelectorAll('[data-cf-id]').forEach(btn=>btn.addEventListener('click',()=>openCustomFieldInput(btn.dataset.cfId)));
-  }
-  function renderCustomFieldsConfigList() {
-    const wrap=document.getElementById('customFieldsConfigList'); if(!wrap)return;
-    const defs=settings.customFields||[];
-    if(!defs.length){wrap.innerHTML='<div class="cf-empty-box">追加項目はまだありません。「＋ 項目作成」から作れます。</div>';return;}
-    wrap.innerHTML=defs.map((d,i)=>`<div class="custom-tag-row ${d.hidden?'is-hidden':''}"><div class="custom-tag-name-wrap"><span class="custom-tag-name">${escapeHtml(d.icon)} ${escapeHtml(d.name)}</span><span class="mini-tag">${escapeHtml(CUSTOM_FIELD_TYPES.find(t=>t.key===d.type)?.label||d.type)}</span>${d.hidden?'<span class="mini-tag muted">非表示</span>':''}</div><div class="custom-tag-btns"><button class="order-btn" data-cf-up="${i}" ${i===0?'disabled':''}>↑</button><button class="order-btn" data-cf-down="${i}" ${i===defs.length-1?'disabled':''}>↓</button><button class="btn btn-outline btn-xs" data-cf-edit="${escapeHtml(d.id)}">編集</button><button class="btn btn-soft btn-xs" data-cf-hide="${escapeHtml(d.id)}">${d.hidden?'表示':'非表示'}</button><button class="btn btn-danger btn-xs" data-cf-del="${escapeHtml(d.id)}">削除</button></div></div>`).join('');
-    wrap.querySelectorAll('[data-cf-up]').forEach(x=>x.onclick=()=>moveCustomField(+x.dataset.cfUp,-1));
-    wrap.querySelectorAll('[data-cf-down]').forEach(x=>x.onclick=()=>moveCustomField(+x.dataset.cfDown,1));
-    wrap.querySelectorAll('[data-cf-edit]').forEach(x=>x.onclick=()=>openCustomFieldManageSheet(x.dataset.cfEdit));
-    wrap.querySelectorAll('[data-cf-hide]').forEach(x=>x.onclick=()=>toggleCustomFieldHidden(x.dataset.cfHide));
-    wrap.querySelectorAll('[data-cf-del]').forEach(x=>x.onclick=()=>deleteCustomField(x.dataset.cfDel));
-  }
-  function moveCustomField(i,d){const a=settings.customFields||[],n=i+d;if(n<0||n>=a.length)return;[a[i],a[n]]=[a[n],a[i]];saveSettings();renderCustomFieldsConfigList();renderCustomFieldCards();}
-  function toggleCustomFieldHidden(id){const f=(settings.customFields||[]).find(x=>x.id===id);if(!f)return;f.hidden=!f.hidden;saveSettings();renderCustomFieldsConfigList();renderCustomFieldCards();}
-  function deleteCustomField(id){const f=(settings.customFields||[]).find(x=>x.id===id);if(!f||!confirm(`「${f.name}」を削除しますか？`))return;settings.customFields=settings.customFields.filter(x=>x.id!==id);saveSettings();renderCustomFieldsConfigList();renderCustomFieldCards();showToast('追加項目を削除しました');}
-  function openCustomFieldManageSheet(id=null){
-    const f=id?(settings.customFields||[]).find(x=>x.id===id):null;
-    cfEditingFieldId=f?.id||null;cfManageIcon=f?.icon||'📝';cfManageType=f?.type||'text';cfManageOptions=[...(f?.options||[])];
-    document.getElementById('cfManageTitle').textContent=f?'項目を編集':'新しい項目を作る';
-    document.getElementById('cfManageName').value=f?.name||'';
-    renderCfManageControls(f);openSheet('customFieldManageSheet');
-  }
-  function renderCfManageControls(f=null){
-    const icons=document.getElementById('cfManageIcons');
-    icons.innerHTML=CUSTOM_FIELD_ICONS.map(i=>`<button type="button" class="cf-icon-btn ${i===cfManageIcon?'active':''}" data-ico="${escapeHtml(i)}">${i}</button>`).join('');
-    icons.querySelectorAll('[data-ico]').forEach(b=>b.onclick=()=>{cfManageIcon=b.dataset.ico;renderCfManageControls(f);});
-    const types=document.getElementById('cfManageTypes');
-    types.innerHTML=CUSTOM_FIELD_TYPES.map(t=>`<button type="button" class="cf-type-btn ${t.key===cfManageType?'active':''}" data-type="${t.key}"><span>${t.icon}</span>${t.label}</button>`).join('');
-    types.querySelectorAll('[data-type]').forEach(b=>b.onclick=()=>{cfManageType=b.dataset.type;renderCfManageControls(f);});
-    const area=document.getElementById('cfManageExtraArea');
-    if(cfManageType==='number') area.innerHTML=`<div class="field"><label class="f-label">単位</label><input id="cfManageUnit" value="${escapeHtml(f?.unit||'')}" placeholder="例：回、L、点"></div><div class="field"><label class="f-label">刻み幅</label><input id="cfManageStep" type="number" min="0.01" step="any" value="${f?.step||1}"></div><div class="field"><label class="f-label">入力例</label><input id="cfManagePlaceholder" value="${escapeHtml(f?.placeholder||'')}"></div>`;
-    else if(cfManageType==='choice'||cfManageType==='check') area.innerHTML=`<div class="field"><label class="f-label">選択肢（1行に1つ）</label><textarea id="cfManageOptions" rows="4">${escapeHtml((f?.options||cfManageOptions).join('\n'))}</textarea>${cfManageType==='choice'?`<label class="cf-check-row"><input type="checkbox" id="cfManageMulti" ${f?.multi?'checked':''}>複数選択</label>`:''}</div>`;
-    else if(cfManageType==='rating') area.innerHTML=`<div class="grid-2"><div class="field"><label class="f-label">1の表示</label><input id="cfManageMinLabel" value="${escapeHtml(f?.minLabel||'低い')}"></div><div class="field"><label class="f-label">5の表示</label><input id="cfManageMaxLabel" value="${escapeHtml(f?.maxLabel||'高い')}"></div></div>`;
-    else if(cfManageType==='note_list') area.innerHTML=`<div class="grid-2"><div class="field"><label class="f-label">項目名の例</label><input id="cfManageKeyPlaceholder" value="${escapeHtml(f?.keyPlaceholder||'項目名')}"></div><div class="field"><label class="f-label">内容の例</label><input id="cfManageValPlaceholder" value="${escapeHtml(f?.valPlaceholder||'内容')}"></div></div>`;
-    else area.innerHTML=`<div class="field"><label class="f-label">入力例</label><input id="cfManagePlaceholder" value="${escapeHtml(f?.placeholder||'')}"></div>`;
-  }
-  function saveCustomFieldDef(){
-    const name=document.getElementById('cfManageName').value.trim();if(!name){showToast('項目名を入力してください');return;}
-    const old=cfEditingFieldId?(settings.customFields||[]).find(x=>x.id===cfEditingFieldId):null;
-    const f={id:old?.id||`cf_${Date.now()}_${Math.random().toString(36).slice(2,8)}`,name,icon:cfManageIcon,type:cfManageType,hidden:old?.hidden||false,unit:'',step:1,placeholder:'',multi:false,options:[],minLabel:'低い',maxLabel:'高い',keyPlaceholder:'項目名',valPlaceholder:'内容'};
-    if(cfManageType==='number'){f.unit=document.getElementById('cfManageUnit')?.value.trim()||'';f.step=Number(document.getElementById('cfManageStep')?.value)||1;f.placeholder=document.getElementById('cfManagePlaceholder')?.value||'';}
-    if(cfManageType==='text')f.placeholder=document.getElementById('cfManagePlaceholder')?.value||'';
-    if(cfManageType==='choice'||cfManageType==='check'){f.options=(document.getElementById('cfManageOptions')?.value||'').split('\n').map(x=>x.trim()).filter(Boolean);f.multi=cfManageType==='check'||!!document.getElementById('cfManageMulti')?.checked;if(!f.options.length){showToast('選択肢を1つ以上入力してください');return;}}
-    if(cfManageType==='rating'){f.minLabel=document.getElementById('cfManageMinLabel')?.value||'低い';f.maxLabel=document.getElementById('cfManageMaxLabel')?.value||'高い';}
-    if(cfManageType==='note_list'){f.keyPlaceholder=document.getElementById('cfManageKeyPlaceholder')?.value||'項目名';f.valPlaceholder=document.getElementById('cfManageValPlaceholder')?.value||'内容';}
-    if(old)Object.assign(old,f);else(settings.customFields||=[]).push(f);
-    saveSettings();renderCustomFieldsConfigList();renderCustomFieldCards();closeSheet('customFieldManageSheet');showToast('追加項目を保存しました ✓');
   }
   function openCustomFieldInput(id){
     const f=(settings.customFields||[]).find(x=>x.id===id);if(!f)return;
@@ -2780,21 +2866,29 @@ const CUSTOM_FIELD_TYPES = [
   }
 
   function syncBodyScrollLock() {
-    const anyOpen = document.querySelectorAll('.sheet-backdrop.active').length > 0;
+    const anyOpen = document.querySelector('.sheet-backdrop.active, .dialog-backdrop.active');
     document.body.style.overflow = anyOpen ? 'hidden' : '';
   }
+
+  const sheetReturnFocus = {};
 
   function openSheet(id) {
     const el = document.getElementById(id);
     if (!el) return;
+    if (!el.classList.contains('active')) sheetReturnFocus[id] = document.activeElement;
     el.classList.add('active');
     syncBodyScrollLock();
+    const sheet = el.querySelector('.sheet');
+    if (sheet) { sheet.setAttribute('tabindex', '-1'); sheet.focus({ preventScroll: true }); }
   }
   function closeSheet(id) {
     const el = document.getElementById(id);
-    if (!el) return;
+    if (!el || !el.classList.contains('active')) return;
     el.classList.remove('active');
     syncBodyScrollLock();
+    const back = sheetReturnFocus[id];
+    delete sheetReturnFocus[id];
+    if (back?.isConnected && back !== document.body) back.focus({ preventScroll: true });
   }
 
   // ====== ストレージ読み書き ======
@@ -2805,8 +2899,10 @@ const CUSTOM_FIELD_TYPES = [
     merged.defaultHeight = toNumOrNull(merged.defaultHeight);
     merged.defaultBone = toNumOrNull(merged.defaultBone);
     merged.defaultSleep = toNumOrNull(merged.defaultSleep);
+    merged.customTimings = normalizeTagItems(merged.customTimings, DEFAULT_TIMINGS);
+    merged.scheduleTypes = normalizeScheduleTypes(merged.scheduleTypes);
     merged.defaultTiming = normalizeTiming(merged.defaultTiming);
-    if (merged.defaultTiming && !TIMINGS.includes(merged.defaultTiming)) {
+    if (merged.defaultTiming && !merged.customTimings.some(t => t.name === merged.defaultTiming)) {
       merged.defaultTiming = '';
     }
     merged.autoApplyDefaults = merged.autoApplyDefaults !== false;
@@ -2815,6 +2911,20 @@ const CUSTOM_FIELD_TYPES = [
     merged.customFields = normalizeCustomFields(merged.customFields);
     merged.autoBackupEnabled = merged.autoBackupEnabled !== false;
     merged.autoBackupLimit = normalizeAutoBackupLimit(merged.autoBackupLimit);
+    const interval = Number(merged.backupIntervalDays);
+    merged.backupIntervalDays = [0, 7, 14, 30].includes(interval) ? interval : 7;
+    merged.targetWeight = toNumOrNull(merged.targetWeight);
+    merged.targetBodyFat = toNumOrNull(merged.targetBodyFat);
+    ['goalWeekMinutes', 'goalMonthMinutes'].forEach(k => {
+      const n = toNumOrNull(merged[k]);
+      merged[k] = n !== null && n > 0 ? n : null;
+    });
+    const strList = (v, max) => Array.isArray(v) ? [...new Set(v.map(x => String(x).trim().slice(0, max)).filter(Boolean))].slice(0, 50) : [];
+    merged.favoritePlaces = strList(merged.favoritePlaces, 120);
+    merged.favoriteMenus = strList(merged.favoriteMenus, 20);
+    merged.manualPlayers = strList(merged.manualPlayers, 40);
+    merged.copyFields = Array.isArray(merged.copyFields) ? merged.copyFields.map(String) : ['height', 'timing', 'menus'];
+    merged.weekStart = Number(merged.weekStart) === 1 ? 1 : 0;
     return merged;
   }
 
@@ -2890,172 +3000,18 @@ const CUSTOM_FIELD_TYPES = [
     } catch {}
   }
 
-  // ====== ⑥ 自動バックアップ履歴（アプリ内） ======
-  function loadAutoBackups() {
-    try {
-      const arr = JSON.parse(localStorage.getItem(AUTO_BACKUPS_KEY) || '[]');
-      return Array.isArray(arr) ? arr : [];
-    } catch { return []; }
-  }
-
-  function saveAutoBackups(list) {
-    let trimmed = [...list].slice(0, normalizeAutoBackupLimit(settings.autoBackupLimit));
-    while (trimmed.length >= 0) {
-      try {
-        localStorage.setItem(AUTO_BACKUPS_KEY, JSON.stringify(trimmed));
-        return true;
-      } catch {
-        if (trimmed.length === 0) return false;
-        trimmed.pop();
-      }
-    }
-    return false;
-  }
-
-  function captureAutoBackup(reason = 'save', force = false) {
-    if (!force && !settings.autoBackupEnabled) return false;
-    const fwSync = loadFwSyncList();
-    const snapshot = {
-      id: `abk_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-      createdAt: new Date().toISOString(),
-      reason,
-      recordCount: records.length,
-      activityCount: activityCount(),
-      activities: JSON.parse(JSON.stringify(activities)),
-      fwSyncCount: fwSync.length,
-      records: JSON.parse(JSON.stringify(records)),
-      footworkSync: JSON.parse(JSON.stringify(fwSync))
-    };
-    const list = loadAutoBackups();
-    list.unshift(snapshot);
-    const ok = saveAutoBackups(list);
-    renderAutoBackupSection();
-    renderAboutSection();
-    return ok;
-  }
-
-  function createManualSnapshot() {
-    const ok = captureAutoBackup('manual', true);
-    if (ok) {
-      const list = loadAutoBackups();
-      showToast(`履歴を残しました（現在 ${list.length} / ${settings.autoBackupLimit}件） ✓`);
-    } else {
-      showToast('容量不足のため履歴を保存できませんでした');
-    }
-  }
-
-  function restoreAutoBackup(snapshotId) {
-    const list = loadAutoBackups();
-    const snap = list.find(i => i.id === snapshotId);
-    if (!snap) return;
-    const when = formatDateTimeJp(snap.createdAt);
-    const ok = confirm(
-      `${when} の履歴（健康 ${snap.recordCount}件${snap.activities ? `・試合など ${snap.activityCount}件` : ''}）を復元しますか？\n\n現在の記録はこの履歴の内容に置き換わります。${snap.activities ? '' : '\n（古い履歴のため、試合・練習・目標・大会は今のまま残ります）'}\n（復元直前の状態も履歴に自動保存されます。マイ設定・カスタムタグはそのまま保持されます）`
-    );
-    if (!ok) return;
-
-    captureAutoBackup('import', true);
-
-    records = Array.isArray(snap.records) ? snap.records.map(normalizeRecord) : [];
-    saveRecords();
-    if (snap.activities) {
-      activities = normalizeActivities(snap.activities);
-      saveActivities();
-      ACTIVITY_TYPES.forEach(t => resetActivityForm(t));
-    }
-    if (Array.isArray(snap.footworkSync)) {
-      saveFwSyncList(snap.footworkSync);
-    }
-    resetForm();
-    renderAllViews();
-    showToast(`${when} の履歴（${records.length}件）を復元しました ✓`);
-  }
-
-  function deleteAutoBackup(snapshotId) {
-    const list = loadAutoBackups();
-    const snap = list.find(i => i.id === snapshotId);
-    if (!snap) return;
-    if (!confirm(`${formatDateTimeJp(snap.createdAt)} の履歴（${snap.recordCount}件）を削除しますか？`)) return;
-    const next = list.filter(i => i.id !== snapshotId);
-    saveAutoBackups(next);
-    renderAutoBackupSection();
-    renderAboutSection();
-    showToast('履歴を削除しました');
-  }
-
-  function renderAutoBackupSection() {
-    const list = loadAutoBackups();
-    const limit = normalizeAutoBackupLimit(settings.autoBackupLimit);
-    let approxBytes = 0;
-    try { approxBytes = (localStorage.getItem(AUTO_BACKUPS_KEY) || '').length; } catch {}
-
-    const statsEl = document.getElementById('autoBackupStatsText');
-    if (statsEl) {
-      statsEl.textContent = `${list.length} / ${limit}件（約 ${formatBytes(approxBytes)}）`;
-    }
-
-    const enabledEl = document.getElementById('cfgAutoBackupEnabled');
-    if (enabledEl) enabledEl.checked = settings.autoBackupEnabled !== false;
-    const limitEl = document.getElementById('cfgAutoBackupLimit');
-    if (limitEl) limitEl.value = String(limit);
-
-    const container = document.getElementById('autoBackupList');
-    if (!container) return;
-
-    if (list.length === 0) {
-      container.innerHTML = '<div class="hint" style="text-align:center; padding:10px 0;">まだアプリ内履歴はありません。記録を保存するか「今すぐ履歴を残す」を押すとここに表示されます。</div>';
-      return;
-    }
-
-    container.innerHTML = list.map(snap => {
-      const meta = SNAPSHOT_REASON_LABELS[snap.reason] || { text: snap.reason || '保存', cls: 'muted' };
-      const sizeStr = formatBytes(JSON.stringify(snap).length);
-      return `
-        <div class="auto-backup-item">
-          <div class="auto-backup-meta">
-            <div class="auto-backup-top">
-              <span>${escapeHtml(formatDateTimeJp(snap.createdAt))}</span>
-              <span class="mini-tag ${meta.cls}">${escapeHtml(meta.text)}</span>
-            </div>
-            <div class="auto-backup-sub">健康 ${snap.recordCount}件 ｜ 試合など ${snap.activityCount ?? 0}件 ｜ FW連携 ${snap.fwSyncCount ?? 0}件 ｜ 約 ${escapeHtml(sizeStr)}</div>
-          </div>
-          <div class="auto-backup-actions">
-            <button type="button" class="btn btn-soft btn-xs js-abk-restore" data-id="${escapeHtml(snap.id)}">復元</button>
-            <button type="button" class="btn btn-danger btn-xs js-abk-delete" data-id="${escapeHtml(snap.id)}">削除</button>
-          </div>
-        </div>`;
-    }).join('');
-
-    container.querySelectorAll('.js-abk-restore').forEach(btn => {
-      btn.addEventListener('click', () => restoreAutoBackup(btn.dataset.id));
-    });
-    container.querySelectorAll('.js-abk-delete').forEach(btn => {
-      btn.addEventListener('click', () => deleteAutoBackup(btn.dataset.id));
-    });
-  }
-
   // ====== ① マイ設定 ======
   function applyNicknameToHeader() {
     const badge = document.getElementById('headerNicknameBadge');
     if (!badge) return;
-    if (settings.nickname) {
-      badge.textContent = settings.nickname;
+    const label = settings.nickname || (PROFILE_ID !== 'default' ? profileName() : '');
+    if (label) {
+      badge.textContent = label;
       badge.style.display = 'inline-flex';
     } else {
       badge.textContent = '';
       badge.style.display = 'none';
     }
-  }
-
-  function applyProfileToUi() {
-    document.getElementById('cfgNickname').value = settings.nickname || '';
-    document.getElementById('cfgDefaultHeight').value = settings.defaultHeight ?? '';
-    document.getElementById('cfgDefaultBone').value = settings.defaultBone ?? '';
-    document.getElementById('cfgDefaultSleep').value = settings.defaultSleep ?? '';
-    document.getElementById('cfgDefaultTiming').value = settings.defaultTiming || '';
-    document.getElementById('cfgAutoApplyDefaults').checked = settings.autoApplyDefaults !== false;
-    applyNicknameToHeader();
-    updateSleepGoalHint();
   }
 
   function updateSleepGoalHint() {
@@ -3067,32 +3023,6 @@ const CUSTOM_FIELD_TYPES = [
     } else {
       hint.style.display = 'none';
     }
-  }
-
-  function saveProfileSettings() {
-    settings.nickname = document.getElementById('cfgNickname').value.trim().slice(0, 20);
-    settings.defaultHeight = toNumOrNull(document.getElementById('cfgDefaultHeight').value);
-    settings.defaultBone = toNumOrNull(document.getElementById('cfgDefaultBone').value);
-    settings.defaultSleep = toNumOrNull(document.getElementById('cfgDefaultSleep').value);
-    settings.defaultTiming = normalizeTiming(document.getElementById('cfgDefaultTiming').value);
-    settings.autoApplyDefaults = document.getElementById('cfgAutoApplyDefaults').checked;
-    saveSettings();
-    applyProfileToUi();
-    if (!editingRecordId) {
-      applyDefaultsToFormIfEmpty();
-    }
-    showToast('マイ設定を保存しました ✓');
-  }
-
-  function clearProfileDefaults() {
-    if (!confirm('初期値（身長・目標睡眠時間・推定骨量・よく使うタイミング）をクリアしますか？\n※ニックネームは残ります。')) return;
-    settings.defaultHeight = null;
-    settings.defaultBone = null;
-    settings.defaultSleep = null;
-    settings.defaultTiming = '';
-    saveSettings();
-    applyProfileToUi();
-    showToast('初期値をクリアしました');
   }
 
   function applyDefaultsToFormIfEmpty() {
@@ -3131,148 +3061,6 @@ const CUSTOM_FIELD_TYPES = [
     updateSleepGoalHint();
   }
 
-  // ====== ② タグ・部位のカスタマイズ ======
-  function getTagListKey(kind) {
-    return kind === 'tensions' ? 'customTensions' : 'customMenus';
-  }
-
-  function getTagDefaults(kind) {
-    return kind === 'tensions' ? DEFAULT_TENSIONS : DEFAULT_MENUS;
-  }
-
-  function switchTagCustomTab(kind) {
-    activeTagCustomTab = kind === 'tensions' ? 'tensions' : 'menus';
-    document.getElementById('tagTabMenus').classList.toggle('active', activeTagCustomTab === 'menus');
-    document.getElementById('tagTabTensions').classList.toggle('active', activeTagCustomTab === 'tensions');
-    document.getElementById('tagAddInput').placeholder = activeTagCustomTab === 'menus' ? '例：サービス練習' : '例：前腕・首';
-    renderTagCustomList();
-  }
-
-  function renderTagCustomList() {
-    const kind = activeTagCustomTab;
-    const key = getTagListKey(kind);
-    const defaults = getTagDefaults(kind);
-    const items = settings[key] || [];
-    const visibleCount = items.filter(i => !i.hidden).length;
-
-    document.getElementById('tagCustomHint').textContent =
-      `${kind === 'menus' ? '練習メニュー' : '体の張り・部位'}：表示中 ${visibleCount}件 / 全 ${items.length}件`;
-
-    const container = document.getElementById('tagCustomList');
-    container.innerHTML = items.map((item, idx) => {
-      const isDefault = defaults.includes(item.name);
-      const isFwMenu = (kind === 'menus' && item.name === 'フットワーク');
-      return `
-        <div class="custom-tag-row ${item.hidden ? 'is-hidden' : ''}">
-          <div class="custom-tag-name-wrap">
-            <span class="custom-tag-name">${escapeHtml(item.name)}</span>
-            ${item.hidden ? '<span class="mini-tag muted">非表示</span>' : ''}
-            ${isFwMenu ? '<span class="mini-tag green">連携</span>' : ''}
-            ${!isDefault ? '<span class="mini-tag preset">追加</span>' : ''}
-          </div>
-          <div class="custom-tag-btns">
-            <button type="button" class="order-btn js-tag-up" data-idx="${idx}" ${idx === 0 ? 'disabled' : ''} aria-label="上へ">↑</button>
-            <button type="button" class="order-btn js-tag-down" data-idx="${idx}" ${idx === items.length - 1 ? 'disabled' : ''} aria-label="下へ">↓</button>
-            <button type="button" class="btn ${item.hidden ? 'btn-soft' : 'btn-outline'} btn-xs js-tag-toggle" data-idx="${idx}">${item.hidden ? '表示' : '非表示'}</button>
-            ${!isDefault ? `<button type="button" class="btn btn-danger btn-xs js-tag-del" data-idx="${idx}">削除</button>` : ''}
-          </div>
-        </div>`;
-    }).join('');
-
-    container.querySelectorAll('.js-tag-up').forEach(btn => {
-      btn.addEventListener('click', () => moveCustomTag(Number(btn.dataset.idx), -1));
-    });
-    container.querySelectorAll('.js-tag-down').forEach(btn => {
-      btn.addEventListener('click', () => moveCustomTag(Number(btn.dataset.idx), 1));
-    });
-    container.querySelectorAll('.js-tag-toggle').forEach(btn => {
-      btn.addEventListener('click', () => toggleCustomTagHidden(Number(btn.dataset.idx)));
-    });
-    container.querySelectorAll('.js-tag-del').forEach(btn => {
-      btn.addEventListener('click', () => deleteCustomTag(Number(btn.dataset.idx)));
-    });
-  }
-
-  function addCustomTag() {
-    const input = document.getElementById('tagAddInput');
-    const name = input.value.trim().slice(0, 20);
-    if (!name) {
-      showToast('名前を入力してください');
-      return;
-    }
-    const key = getTagListKey(activeTagCustomTab);
-    const items = settings[key];
-    const existing = items.find(i => i.name === name);
-    if (existing) {
-      if (existing.hidden) {
-        existing.hidden = false;
-        saveSettings();
-        afterCustomTagsChanged();
-        input.value = '';
-        showToast(`「${name}」は既にあったため再表示しました`);
-      } else {
-        showToast(`「${name}」はすでに登録されています`);
-      }
-      return;
-    }
-    items.push({ name, hidden: false });
-    saveSettings();
-    input.value = '';
-    afterCustomTagsChanged();
-    showToast(`「${name}」を追加しました ✓`);
-  }
-
-  function moveCustomTag(idx, delta) {
-    const key = getTagListKey(activeTagCustomTab);
-    const items = settings[key];
-    const target = idx + delta;
-    if (target < 0 || target >= items.length) return;
-    const tmp = items[idx];
-    items[idx] = items[target];
-    items[target] = tmp;
-    saveSettings();
-    afterCustomTagsChanged();
-  }
-
-  function toggleCustomTagHidden(idx) {
-    const key = getTagListKey(activeTagCustomTab);
-    const item = settings[key][idx];
-    if (!item) return;
-    item.hidden = !item.hidden;
-    saveSettings();
-    afterCustomTagsChanged();
-    showToast(`「${item.name}」を${item.hidden ? '非表示にしました' : '表示に戻しました'}`);
-  }
-
-  function deleteCustomTag(idx) {
-    const key = getTagListKey(activeTagCustomTab);
-    const item = settings[key][idx];
-    if (!item) return;
-    if (!confirm(`追加項目「${item.name}」を削除しますか？\n※過去の記録に入っているテキストは残ります。`)) return;
-    settings[key].splice(idx, 1);
-    saveSettings();
-    afterCustomTagsChanged();
-    showToast(`「${item.name}」を削除しました`);
-  }
-
-  function resetCustomTagsToDefault() {
-    const label = activeTagCustomTab === 'menus' ? '練習メニュー' : '体の張り・部位';
-    if (!confirm(`「${label}」を初期の順番・表示に戻しますか？\n（追加したカスタム項目も削除されます。過去の記録は消えません）`)) return;
-    const key = getTagListKey(activeTagCustomTab);
-    settings[key] = getTagDefaults(activeTagCustomTab).map(name => ({ name, hidden: false }));
-    saveSettings();
-    afterCustomTagsChanged();
-    showToast(`${label}を初期状態に戻しました`);
-  }
-
-  function afterCustomTagsChanged() {
-    renderTagCustomList();
-    renderTensionChips();
-    renderMenuChips();
-    renderPracticeMenuChips();
-    populateFilterSelects();
-  }
-
   function jumpToSettings(sectionId, tagTab) {
     openSettingsSheet(sectionId, tagTab);
   }
@@ -3288,108 +3076,11 @@ const CUSTOM_FIELD_TYPES = [
     }
   }
 
-  function openResetModalStep1() {
-    const abkCount = loadAutoBackups().length;
-    const fwCount = loadFwSyncList().length;
-    pendingResetMode = 'all';
-    document.getElementById('resetSheetTitle').textContent = '全データリセット（1 / 2）';
-    document.getElementById('resetSheetBody').innerHTML = `
-      <div class="reset-warn-box">
-        <strong>現在のデータ</strong><br>
-        健康記録：${records.length}件 ／ 試合・練習・目標・大会：${activityCount()}件 ／ 自動バックアップ履歴：${abkCount}件 ／ フットワーク連携履歴：${fwCount}件<br>
-        ※先にJSONバックアップを保存しておくと後から戻せます。
-      </div>
-      <button type="button" class="btn btn-soft btn-sm" style="width:100%; margin-bottom:12px;" onclick="exportBackupJson()">先にバックアップ保存 (JSON)</button>
-      <div style="font-size:0.84rem; font-weight:700; margin-bottom:6px;">リセットする範囲を選んでください</div>
-      <div class="reset-radio-group">
-        <label class="reset-radio-label">
-          <input type="radio" name="resetMode" value="all" checked>
-          <span><strong>すべて初期化（おすすめ）</strong><br><span style="color:var(--muted); font-size:0.78rem;">記録・自動履歴・連携履歴・マイ設定・カスタムタグをすべて消去します。（カレンダーの予定は残ります）</span></span>
-        </label>
-        <label class="reset-radio-label">
-          <input type="radio" name="resetMode" value="records">
-          <span><strong>記録・履歴だけ消去</strong><br><span style="color:var(--muted); font-size:0.78rem;">ニックネーム・初期値・カスタムタグ・カレンダーの予定は残して、記録を消します。</span></span>
-        </label>
-      </div>
-      <div class="hint" style="margin:-4px 0 12px;">※外部フットワークアプリ本体の内部記録は別管理のため残ります。</div>
-      <div class="data-btn-grid" style="margin-bottom:0;">
-        <button type="button" class="btn btn-outline btn-sm" onclick="closeSheet('resetSheet')">キャンセル</button>
-        <button type="button" class="btn btn-danger btn-sm" onclick="openResetModalStep2()">次へ（最終確認）</button>
-      </div>
-    `;
-    openSheet('resetSheet');
-  }
-
-  function openResetModalStep2() {
-    const selected = document.querySelector('input[name="resetMode"]:checked');
-    pendingResetMode = selected ? selected.value : 'all';
-    const scopeText = pendingResetMode === 'all'
-      ? '記録・自動履歴・連携履歴・マイ設定・カスタムタグをすべて'
-      : '記録・自動履歴・連携履歴をすべて（マイ設定・カスタムタグは残す）';
-
-    document.getElementById('resetSheetTitle').textContent = '最終確認（2 / 2）';
-    document.getElementById('resetSheetBody').innerHTML = `
-      <div class="reset-warn-box">
-        <strong>本当にリセットしますか？</strong><br>
-        ${escapeHtml(scopeText)}削除します。<br>
-        削除されたデータは復元できません。
-      </div>
-      <label class="reset-check-label">
-        <input type="checkbox" id="resetConfirmCheck">
-        <span>消去したデータは元に戻せないことを確認しました</span>
-      </label>
-      <div class="data-btn-grid" style="margin-bottom:0;">
-        <button type="button" class="btn btn-outline btn-sm" onclick="openResetModalStep1()">戻る</button>
-        <button type="button" class="btn btn-danger-solid btn-sm" id="executeResetFinalBtn" disabled onclick="executeFinalReset()">完全にリセットする</button>
-      </div>
-    `;
-
-    const chk = document.getElementById('resetConfirmCheck');
-    const execBtn = document.getElementById('executeResetFinalBtn');
-    chk.addEventListener('change', () => {
-      execBtn.disabled = !chk.checked;
-    });
-  }
-
-  function executeFinalReset() {
-    const chk = document.getElementById('resetConfirmCheck');
-    if (!chk || !chk.checked) return;
-
-    records = [];
-    localStorage.removeItem(RECORDS_KEY);
-    localStorage.removeItem(AUTO_BACKUPS_KEY);
-    localStorage.removeItem(FW_SYNC_KEY);
-    localStorage.removeItem(ACTIVITY_KEY);
-    activities = { match: [], practice: [], goal: [], tournament: [] };
-    ACTIVITY_TYPES.forEach(t => resetActivityForm(t));
-
-    if (pendingResetMode === 'all') {
-      localStorage.removeItem(SETTINGS_KEY);
-      localStorage.removeItem('hide_install_banner');
-      settings = cloneDefaultSettings();
-    } else {
-      settings.lastBackupAt = null;
-      settings.lastCsvAt = null;
-      settings.lastHeight = null;
-      settings.backupReminderDismissedDate = null;
-      saveSettings();
-    }
-
-    populateFilterSelects();
-    applySettingsToUi();
-    renderTagCustomList();
-    renderCustomFieldsConfigList();
-    resetForm();
-    renderAllViews();
-    closeSheet('resetSheet');
-    closeSheet('settingsSheet');
-    showToast(pendingResetMode === 'all' ? 'すべてのデータを初期化しました' : '記録と履歴をリセットしました');
-  }
-
   // ====== プレイヤー一覧 ======
   function getKnownPlayers() {
     const set = new Set();
     loadFwSyncList().forEach(e => { if (e.player) set.add(e.player); });
+    settings.manualPlayers.forEach(p => set.add(p));
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
       if (k && k.startsWith('fw_data_')) {
@@ -3413,6 +3104,13 @@ const CUSTOM_FIELD_TYPES = [
     return !settings.syncPlayerFilter || entry.player === settings.syncPlayerFilter;
   }
 
+  // 連携待ちの記録（全プロフィール共通の保管場所）を、このプロフィールで扱うかどうか
+  function fwEntryForProfile(entry) {
+    if (settings.syncPlayerFilter) return entry.player === settings.syncPlayerFilter;
+    if (PROFILE_ID !== 'default') return false;
+    return !claimedFwPlayers().has(entry.player);
+  }
+
   function getFwSessionsForDate(dateStr) {
     const map = new Map();
     records.filter(r => r.date === dateStr).forEach(r => {
@@ -3420,7 +3118,7 @@ const CUSTOM_FIELD_TYPES = [
         if (matchesPlayerFilter(s)) map.set(s.id, s);
       });
     });
-    loadFwSyncList().filter(e => e.date === dateStr && matchesPlayerFilter(e)).forEach(e => {
+    loadFwSyncList().filter(e => e.date === dateStr && fwEntryForProfile(e)).forEach(e => {
       map.set(e.id, e);
     });
     return [...map.values()].sort((a, b) => String(a.createdAt || a.time || '').localeCompare(String(b.createdAt || b.time || '')));
@@ -3483,7 +3181,7 @@ const CUSTOM_FIELD_TYPES = [
     if (settings.fwAutoSync || manual) {
       syncList.forEach(entry => {
         if (entry.imported) return;
-        if (!matchesPlayerFilter(entry)) return;
+        if (!fwEntryForProfile(entry)) return;
         if (applyFwEntryToRecords(entry)) {
           entry.imported = true;
           importedNow++;
@@ -3492,6 +3190,7 @@ const CUSTOM_FIELD_TYPES = [
     }
 
     if (importedNow > 0) {
+      const wasClean = !isHealthDirty();
       saveRecords();
       saveFwSyncList(syncList);
       captureAutoBackup('sync');
@@ -3510,8 +3209,9 @@ const CUSTOM_FIELD_TYPES = [
         }
       }
       renderAllViews();
+      if (wasClean) markHealthClean();
     } else if (manual) {
-      const pending = syncList.filter(e => !e.imported && matchesPlayerFilter(e)).length;
+      const pending = syncList.filter(e => !e.imported && fwEntryForProfile(e)).length;
       showToast(pending > 0 ? `未取り込み ${pending}件（「自動作成」を有効にすると即反映されます）` : '新しいフットワーク記録はありません');
     }
 
@@ -3520,7 +3220,7 @@ const CUSTOM_FIELD_TYPES = [
 
   function updateFwToolbarStatus() {
     const syncList = loadFwSyncList();
-    const relevant = syncList.filter(matchesPlayerFilter);
+    const relevant = syncList.filter(fwEntryForProfile);
     const synced = relevant.filter(e => e.imported).length;
     const pending = relevant.length - synced;
     const status = document.getElementById('fwTabStatus');
@@ -3546,128 +3246,22 @@ const CUSTOM_FIELD_TYPES = [
     return PRODUCTION_ORIGIN;
   }
 
-  // ====== バックアップ忘れ対策 ======
-  function getBackupInfo() {
-    if (!settings.lastBackupAt) {
-      return {
-        days: Infinity,
-        level: totalDataCount() > 0 ? 'warn' : 'ok',
-        title: '最終JSON保存：未実施',
-        sub: totalDataCount() > 0 ? `${totalDataCount()}件の記録をまだJSON保存していません` : '記録を始めるとここでお知らせします',
-        badge: totalDataCount() > 0 ? '未保存' : '記録なし'
-      };
-    }
-    const dt = new Date(settings.lastBackupAt);
-    const diffDays = Math.floor((Date.now() - dt.getTime()) / 86400000);
-    const dateStr = `${dt.getFullYear()}/${dt.getMonth() + 1}/${dt.getDate()} ${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`;
-    const when = diffDays <= 0 ? '今日' : `${diffDays}日前`;
-    if (diffDays >= 14) {
-      return { days: diffDays, level: 'danger', title: `最終JSON保存：${when}（${dateStr}）`, sub: '2週間以上あいています。念のため保存がおすすめです。', badge: '要注意' };
-    }
-    if (diffDays >= 7) {
-      return { days: diffDays, level: 'warn', title: `最終JSON保存：${when}（${dateStr}）`, sub: '1週間以上あいています。時間があるときに保存を。', badge: `${diffDays}日前` };
-    }
-    return { days: diffDays, level: 'ok', title: `最終JSON保存：${when}（${dateStr}）`, sub: '最新の状態です。', badge: 'OK' };
-  }
-
-  function renderBackupStatus() {
-    const info = getBackupInfo();
-    const box = document.getElementById('backupStatusBox');
-    box.className = `backup-status ${info.level}`;
-    document.getElementById('backupStatusTitle').textContent = info.title;
-    document.getElementById('backupStatusSub').textContent = info.sub;
-    document.getElementById('backupBadge').textContent = info.badge;
-
-    const dot = document.getElementById('headerBackupDot');
-    const overdue = totalDataCount() > 0 && info.days >= 7;
-    dot.classList.toggle('show', overdue);
-    dot.classList.toggle('danger', totalDataCount() > 0 && info.days >= 14);
-
-    const rem = document.getElementById('backupReminderBanner');
-    const today = getLocalDateStr();
-    if (overdue && settings.backupReminderDismissedDate !== today) {
-      rem.className = `banner ${info.level === 'danger' ? 'backup-danger' : 'backup-warn'}`;
-      document.getElementById('backupReminderText').innerHTML =
-        info.days === Infinity
-          ? `<strong>JSONバックアップ未実施</strong>（現在 ${totalDataCount()}件）。機種変更・誤削除対策に保存しましょう。`
-          : `<strong>最終JSON保存から ${info.days}日</strong>経過しています。`;
-      rem.style.display = 'flex';
-    } else {
-      rem.style.display = 'none';
-    }
-
-    const sAlert = document.getElementById('settingsBackupAlert');
-    const sAlertText = document.getElementById('settingsBackupAlertText');
-    if (sAlert && sAlertText) {
-      if (overdue) {
-        sAlert.className = `banner ${info.level === 'danger' ? 'backup-danger' : 'backup-warn'}`;
-        sAlertText.innerHTML =
-          info.days === Infinity
-            ? `<strong>JSONバックアップ未実施</strong>（現在 ${totalDataCount()}件）`
-            : `<strong>最終JSON保存から ${info.days}日</strong>経過しています`;
-        sAlert.style.display = 'flex';
-      } else {
-        sAlert.style.display = 'none';
-      }
-    }
-  }
-
-  function dismissBackupReminder() {
-    settings.backupReminderDismissedDate = getLocalDateStr();
-    saveSettings();
-    renderBackupStatus();
-  }
-
-  function setActiveSettingsPill(sectionId) {
-    document.querySelectorAll('#settingsNavPills .settings-nav-pill').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.sec === sectionId);
-    });
-  }
-
-  function scrollToSettingsSection(sectionId, instant = false) {
-    const scroller = document.getElementById('settingsSheetScroll');
-    const target = document.getElementById(sectionId);
-    if (!scroller || !target) return;
-    setActiveSettingsPill(sectionId);
-    const scrollerRect = scroller.getBoundingClientRect();
-    const targetRect = target.getBoundingClientRect();
-    const top = Math.max(0, scroller.scrollTop + (targetRect.top - scrollerRect.top) - 10);
-    scroller.scrollTo({ top, behavior: instant ? 'auto' : 'smooth' });
-  }
-
-  function openSettingsSheet(sectionId = null, tagTab = null) {
-    applyProfileToUi();
-    renderTagCustomList();
-    renderCustomFieldsConfigList();
-    renderCustomFieldCards();
-    renderBackupStatus();
-    renderAutoBackupSection();
-    renderAboutSection();
-    updateFwToolbarStatus();
-    if (typeof updateStorageGauge === 'function') updateStorageGauge();
-    if (tagTab) switchTagCustomTab(tagTab);
-
-    openSheet('settingsSheet');
-
-    const scroller = document.getElementById('settingsSheetScroll');
-    if (sectionId) {
-      requestAnimationFrame(() => scrollToSettingsSection(sectionId, false));
-    } else if (scroller) {
-      scroller.scrollTo({ top: 0, behavior: 'auto' });
-      setActiveSettingsPill('myProfileSection');
-    }
-  }
-
   // ====== タブ切替 ======
   function switchTab(tab) {
     if (!TAB_SUBTITLES[tab]) tab = 'home';
+    if (tab !== currentTab) prevTab = currentTab;
     currentTab = tab;
     document.querySelectorAll('.tab-pane').forEach(el => el.classList.remove('active'));
     document.getElementById(`tab-${tab}`).classList.add('active');
     document.querySelectorAll('.nav-btn').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.tab === (HOME_SCREENS.includes(tab) ? 'home' : tab));
     });
-    document.querySelector('.app-header').classList.toggle('home', tab === 'home');
+    const ref = REF_SCREENS.includes(tab);
+    document.querySelector('.app-header').style.display = ref ? 'none' : '';
+    const refHead = document.getElementById('refHead');
+    refHead.style.display = ref ? '' : 'none';
+    refHead.querySelectorAll('[data-for]').forEach(el => { el.style.display = el.dataset.for === tab ? '' : 'none'; });
+    renderQuickNav();
     document.getElementById('headerSubtitle').textContent = TAB_SUBTITLES[tab];
     document.getElementById('mainWrap').classList.toggle('footwork-mode', tab === 'footwork');
     if (window.location.hash !== `#${tab}`) {
@@ -3696,6 +3290,14 @@ const CUSTOM_FIELD_TYPES = [
     window.scrollTo({ top: 0, behavior: 'auto' });
   }
 
+  function renderQuickNav() {
+    const nav = document.getElementById('quickNav');
+    const show = currentTab !== 'home' && HOME_SCREENS.includes(currentTab);
+    nav.style.display = show ? '' : 'none';
+    if (!show) return;
+    nav.innerHTML = QUICK_NAV.map(([tab, ico, label]) => `<button type="button" class="quick-btn ${tab === currentTab ? 'active' : ''}" ${tab === currentTab ? 'aria-current="page"' : ''} onclick="switchTab('${tab}')"><span aria-hidden="true">${ico}</span>${label}</button>`).join('');
+  }
+
   function ensureFootworkIframe() {
     const iframe = document.getElementById('footworkIframe');
     document.getElementById('fwExternalLink').href = FOOTWORK_URL;
@@ -3708,7 +3310,8 @@ const CUSTOM_FIELD_TYPES = [
   // ====== 入力フォーム ======
   function renderTimingChips() {
     const row = document.getElementById('timingRow');
-    row.innerHTML = TIMINGS.map(t =>
+    const names = selectedTiming && !TIMINGS.includes(selectedTiming) ? [...TIMINGS, selectedTiming] : TIMINGS;
+    row.innerHTML = names.map(t =>
       `<button type="button" class="timing-chip ${selectedTiming === t ? 'active' : ''}" data-t="${escapeHtml(t)}">${escapeHtml(t)}</button>`
     ).join('');
     document.getElementById('timingLabelCurrent').textContent = selectedTiming || '未指定';
@@ -3895,6 +3498,7 @@ const CUSTOM_FIELD_TYPES = [
   function startEditRecord(id) {
     const r = records.find(item => item.id === id);
     if (!r) return;
+    if (!editingRecordId) saveHealthDraftNow();   // 新規入力の途中内容は下書きに残す
     editingRecordId = r.id;
     document.getElementById('formHeading').textContent = '記録を編集';
     document.getElementById('editModeBanner').style.display = 'flex';
@@ -3925,8 +3529,10 @@ const CUSTOM_FIELD_TYPES = [
     draftCustomValues = cloneCustomValue(r.customValues || {}) || {};
     renderCustomFieldCards();
     document.getElementById('legacyPracticeBox').open = selectedMenus.size > 0 || !!r.menuNote;
+    document.getElementById('draftBanner').style.display = 'none';
     renderInputFwBox(r.date);
     checkSameDayRecords();
+    markHealthClean();
     switchTab('input');
   }
 
@@ -3958,42 +3564,21 @@ const CUSTOM_FIELD_TYPES = [
     if (fwOnDate.length > 0) selectedMenus.add('フットワーク');
     renderMenuChips();
     document.getElementById('legacyPracticeBox').open = selectedMenus.size > 0;
+    document.getElementById('draftBanner').style.display = 'none';
     renderInputFwBox(d);
     checkSameDayRecords();
+    markHealthClean();
   }
 
-  function copyPreviousRecord() {
-    if (records.length === 0) {
-      showToast('まだコピーできる過去の記録がありません');
-      return;
-    }
-    const prev = [...records]
-      .filter(r => r.height !== null || r.weight !== null || r.muscle !== null)
-      .sort((a, b) => (b.date + b.updatedAt).localeCompare(a.date + a.updatedAt))[0]
-      || [...records].sort((a, b) => (b.date + b.updatedAt).localeCompare(a.date + a.updatedAt))[0];
-    if (!prev) return;
-    if (prev.height !== null) document.getElementById('inputHeight').value = prev.height;
-    if (prev.weight !== null) document.getElementById('inputWeight').value = prev.weight;
-    if (prev.muscle !== null) document.getElementById('inputMuscle').value = prev.muscle;
-    if (prev.bone !== null) document.getElementById('inputBone').value = prev.bone;
-    if (prev.bodyFat !== null) document.getElementById('inputBodyFat').value = prev.bodyFat;
-    if (prev.sleep !== null) document.getElementById('inputSleep').value = prev.sleep;
-    document.getElementById('heightAutoTag').style.display = 'none';
-    document.getElementById('boneAutoTag').style.display = 'none';
-    document.getElementById('sleepAutoTag').style.display = 'none';
-    if (document.getElementById('autoBmiToggle').checked) calcBmi();
-    else if (prev.bmi !== null) document.getElementById('inputBmi').value = prev.bmi;
-    showToast(`${formatShortDate(prev.date)}（${timingDisplay(prev.timing)}）の値をコピーしました`);
-  }
-
-  function saveCurrentRecord() {
+  async function saveCurrentRecord() {
     const date = document.getElementById('inputDate').value;
     if (!date) { showToast('日付を選択してください'); return; }
 
     const dup = records.find(r => r.date === date && r.timing === selectedTiming && r.id !== editingRecordId);
+    const wasEditing = !!editingRecordId;
     let targetId = editingRecordId;
     if (dup) {
-      const ok = confirm(`「${formatDateJp(date)}・${timingDisplay(selectedTiming)}」の記録がすでにあります。\n既存の記録を上書きしますか？\n（別記録として残したい場合は「測定タイミング」を変えてください）`);
+      const ok = await askConfirm(`「${formatDateJp(date)}・${timingDisplay(selectedTiming)}」の記録がすでにあります。\n（別記録として残したい場合は「測定タイミング」を変えてください）`, { title: '既存の記録を上書きしますか？', okText: '上書きする' });
       if (!ok) return;
       targetId = dup.id;
     }
@@ -4060,24 +3645,26 @@ const CUSTOM_FIELD_TYPES = [
     if (fwSessions.length > 0) {
       const ids = new Set(fwSessions.map(s => s.id));
       const syncList = loadFwSyncList();
-      syncList.forEach(e => { if (ids.has(e.id) && matchesPlayerFilter(e)) e.imported = true; });
+      syncList.forEach(e => { if (ids.has(e.id) && fwEntryForProfile(e)) e.imported = true; });
       saveFwSyncList(syncList);
     }
 
     captureAutoBackup(idx >= 0 ? 'update' : 'save');
+    if (!wasEditing) clearHealthDraft();
     resetForm(date);
+    if (wasEditing) restoreHealthDraft();
     renderAllViews();
     showToast(idx >= 0 ? '記録を更新しました ✓' : '記録を保存しました ✓');
   }
 
-  function deleteRecord(id) {
+  async function deleteRecord(id) {
     const r = records.find(i => i.id === id);
     if (!r) return;
-    if (!confirm(`${formatDateJp(r.date)}（${timingDisplay(r.timing)}）の記録を削除しますか？`)) return;
+    if (!await askConfirm(`${formatDateJp(r.date)}（${timingDisplay(r.timing)}）の記録を削除します。`, { title: '削除しますか？', okText: '削除', danger: true })) return;
     captureAutoBackup('delete');
     records = records.filter(i => i.id !== id);
     saveRecords();
-    if (editingRecordId === id) resetForm();
+    if (editingRecordId === id) { resetForm(); restoreHealthDraft(); }
     closeSheet('detailSheet');
     renderAllViews();
     showToast('記録を削除しました（自動履歴から戻せます）');
@@ -4104,8 +3691,8 @@ const CUSTOM_FIELD_TYPES = [
       const d = new Date(); d.setDate(d.getDate() - (days - 1)); return getLocalDateStr(d);
     })() : null;
 
-    const add = (s) => {
-      if (!matchesPlayerFilter(s)) return;
+    const add = (s, match = matchesPlayerFilter) => {
+      if (!match(s)) return;
       if (cutStr && s.date < cutStr) return;
       if (s.achievement === null || s.achievement === undefined || s.achievement === '') return;
       const n = Number(s.achievement);
@@ -4119,7 +3706,7 @@ const CUSTOM_FIELD_TYPES = [
       if (!seen.has(s.id)) { seen.add(s.id); add(s); }
     }));
     loadFwSyncList().forEach(s => {
-      if (!seen.has(s.id)) { seen.add(s.id); add(s); }
+      if (!seen.has(s.id)) { seen.add(s.id); add(s, fwEntryForProfile); }
     });
 
     return [...allDatesMap.entries()]
@@ -4129,371 +3716,6 @@ const CUSTOM_FIELD_TYPES = [
         value: Math.round(arr.reduce((sum, x) => sum + x.achievement, 0) / arr.length),
         sessions: arr
       }));
-  }
-
-  // ====== 分析タブ描画 ======
-  function renderAnalytics() {
-    const timingSel = document.getElementById('analyticsTimingFilter');
-    const timingFilter = timingSel.value || '__all__';
-    const filtered = getFilteredRecords(analyticsDays, timingFilter);
-    const uniqueDays = new Set(filtered.map(r => r.date)).size;
-    document.getElementById('analyticsCountText').textContent = `該当 ${filtered.length}件 / ${uniqueDays}日`;
-
-    const mWrap = document.getElementById('metricChips');
-    mWrap.innerHTML = METRICS.map(m =>
-      `<button type="button" class="metric-chip ${m.isFw ? 'fw-chip' : ''} ${activeMetric === m.key ? 'active' : ''}" data-m="${m.key}">${escapeHtml(m.label)}</button>`
-    ).join('');
-    mWrap.querySelectorAll('.metric-chip').forEach(btn => {
-      btn.addEventListener('click', () => {
-        activeMetric = btn.dataset.m;
-        renderAnalytics();
-      });
-    });
-
-    const metric = METRICS.find(m => m.key === activeMetric) || METRICS[0];
-    let points = [];
-    if (metric.isFw) {
-      points = getFilteredFwPoints(analyticsDays);
-    } else {
-      points = filtered
-        .filter(r => r[metric.key] !== null && r[metric.key] !== undefined)
-        .map(r => ({ date: r.date, value: Number(r[metric.key]), recordId: r.id, timing: r.timing }));
-    }
-
-    renderSvgChart(points, metric);
-    renderKpis(filtered);
-    renderActivitySummary();
-    renderMenuSummary(filtered);
-  }
-
-  function renderSvgChart(points, metric) {
-    const container = document.getElementById('chartContainer');
-    const hint = document.getElementById('chartScrollHint');
-    if (points.length === 0) {
-      container.innerHTML = `<div class="chart-empty">${metric.isFw ? 'フットワーク達成率のデータがまだありません。「フットワーク」タブから練習して保存するとここに表示されます。' : 'この条件の記録がまだありません。'}</div>`;
-      hint.style.display = 'none';
-      return;
-    }
-
-    const spacingMode = document.getElementById('chartSpacingSelect').value;
-    const stepX = spacingMode === 'wide' ? 68 : (spacingMode === 'compact' ? 32 : 48);
-    const padL = 42, padR = 24, padT = 22, padB = 34;
-    const height = 220;
-    const minW = Math.max(container.clientWidth - 10, 320);
-    const width = Math.max(minW, padL + padR + Math.max(1, points.length - 1) * stepX);
-    hint.style.display = width > minW + 20 ? 'block' : 'none';
-
-    const vals = points.map(p => p.value);
-    let minV = metric.minY !== undefined ? metric.minY : Math.min(...vals);
-    let maxV = metric.maxY !== undefined ? metric.maxY : Math.max(...vals);
-    if (minV === maxV) { minV -= 1; maxV += 1; }
-    else if (metric.minY === undefined) {
-      const margin = (maxV - minV) * 0.16;
-      minV = Math.max(0, minV - margin);
-      maxV = maxV + margin;
-    }
-
-    const innerH = height - padT - padB;
-    const xOf = (i) => points.length === 1 ? (width / 2) : padL + i * ((width - padL - padR) / (points.length - 1));
-    const yOf = (v) => padT + innerH - ((v - minV) / (maxV - minV)) * innerH;
-
-    let gridSvg = '';
-    const ticks = 4;
-    for (let i = 0; i <= ticks; i++) {
-      const tv = minV + (maxV - minV) * (i / ticks);
-      const y = yOf(tv);
-      gridSvg += `<line x1="${padL}" y1="${y}" x2="${width - padR}" y2="${y}" stroke="#e2e8f0" stroke-width="1"/>`;
-      gridSvg += `<text x="${padL - 6}" y="${y + 4}" text-anchor="end" font-size="10" fill="#64748b">${tv.toFixed(metric.decimals)}</text>`;
-    }
-
-    let avgSvg = '';
-    if (document.getElementById('avgLineToggle').checked) {
-      const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
-      const ay = yOf(avg);
-      avgSvg = `<line x1="${padL}" y1="${ay}" x2="${width - padR}" y2="${ay}" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="5 4"/>
-        <text x="${width - padR}" y="${ay - 4}" text-anchor="end" font-size="9.5" fill="#475569" font-weight="700">平均 ${avg.toFixed(metric.decimals)}${metric.unit}</text>`;
-    }
-
-    const pathD = points.map((p, i) => `${i === 0 ? 'M' : 'L'}${xOf(i).toFixed(1)},${yOf(p.value).toFixed(1)}`).join(' ');
-    const areaD = points.length > 1
-      ? `${pathD} L${xOf(points.length - 1).toFixed(1)},${padT + innerH} L${xOf(0).toFixed(1)},${padT + innerH} Z`
-      : '';
-
-    const showValLabels = points.length <= 16 || spacingMode === 'wide';
-    const dotsSvg = points.map((p, i) => {
-      const x = xOf(i), y = yOf(p.value);
-      const label = `${formatShortDate(p.date)}`;
-      const vStr = p.value.toFixed(metric.decimals);
-      return `
-        <g style="cursor:pointer;" onclick="openDateDetail('${p.date}')">
-          ${showValLabels ? `<text x="${x}" y="${y - 9}" text-anchor="middle" font-size="10" font-weight="700" fill="${metric.color}">${vStr}</text>` : ''}
-          <circle cx="${x}" cy="${y}" r="4.8" fill="#fff" stroke="${metric.color}" stroke-width="2.5"/>
-          <circle cx="${x}" cy="${y}" r="16" fill="transparent"/>
-          <text x="${x}" y="${height - 12}" text-anchor="middle" font-size="10" fill="#64748b">${label}</text>
-        </g>`;
-    }).join('');
-
-    container.innerHTML = `
-      <svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" style="display:block;">
-        ${gridSvg}
-        ${avgSvg}
-        ${areaD ? `<path d="${areaD}" fill="${metric.color}" opacity="0.1"/>` : ''}
-        ${points.length > 1 ? `<path d="${pathD}" fill="none" stroke="${metric.color}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
-        ${dotsSvg}
-      </svg>`;
-    container.scrollLeft = container.scrollWidth;
-  }
-
-  function renderKpis(filtered) {
-    const grid = document.getElementById('kpiGrid');
-    const items = METRICS.map(m => {
-      if (m.isFw) {
-        const pts = getFilteredFwPoints(analyticsDays);
-        if (pts.length === 0) {
-          return `<button type="button" class="kpi-card fw-kpi ${activeMetric === m.key ? 'active' : ''}" onclick="activeMetric='${m.key}'; renderAnalytics();">
-            <div class="kpi-name">${escapeHtml(m.short)}</div>
-            <div class="kpi-val">-- %</div>
-            <div class="kpi-sub">記録なし</div>
-          </button>`;
-        }
-        const latest = pts[pts.length - 1].value;
-        const avg = Math.round(pts.reduce((a, b) => a + b.value, 0) / pts.length);
-        const totalReps = pts.reduce((a, b) => a + b.sessions.reduce((x, s) => x + (Number(s.playedCount) || 0), 0), 0);
-        return `<button type="button" class="kpi-card fw-kpi ${activeMetric === m.key ? 'active' : ''}" onclick="activeMetric='${m.key}'; renderAnalytics();">
-          <div class="kpi-name">${escapeHtml(m.short)}</div>
-          <div class="kpi-val" style="color:var(--green);">${latest}%</div>
-          <div class="kpi-sub">平均 ${avg}% ｜ 累計 ${totalReps}回</div>
-        </button>`;
-      }
-      const vals = filtered.map(r => r[m.key]).filter(v => v !== null && v !== undefined).map(Number);
-      if (vals.length === 0) {
-        return `<button type="button" class="kpi-card ${activeMetric === m.key ? 'active' : ''}" onclick="activeMetric='${m.key}'; renderAnalytics();">
-          <div class="kpi-name">${escapeHtml(m.short)}</div>
-          <div class="kpi-val">--</div>
-          <div class="kpi-sub">記録なし</div>
-        </button>`;
-      }
-      const latest = vals[vals.length - 1];
-      const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
-      const diff = vals.length >= 2 ? latest - vals[vals.length - 2] : null;
-      const diffStr = diff === null ? '' : `前回比 ${diff > 0 ? '+' : ''}${diff.toFixed(m.decimals)} ｜ `;
-      return `<button type="button" class="kpi-card ${activeMetric === m.key ? 'active' : ''}" onclick="activeMetric='${m.key}'; renderAnalytics();">
-        <div class="kpi-name">${escapeHtml(m.short)}</div>
-        <div class="kpi-val">${latest.toFixed(m.decimals)}${escapeHtml(m.unit)}</div>
-        <div class="kpi-sub">${diffStr}平均 ${avg.toFixed(m.decimals)}</div>
-      </button>`;
-    });
-    grid.innerHTML = items.join('');
-  }
-
-  function renderMenuSummary(filtered) {
-    // 同じ日・同じメニューが健康記録と練習記録の両方にある場合は二重に数えない
-    const perDay = new Map();
-    const bump = (date, menu, source) => {
-      const key = JSON.stringify([date, menu]);
-      const row = perDay.get(key) || { menu, health: 0, practice: 0 };
-      row[source]++;
-      perDay.set(key, row);
-    };
-    filtered.forEach(r => (r.menus || []).forEach(m => bump(r.date, m, 'health')));
-    const timing = document.getElementById('analyticsTimingFilter').value || '__all__';
-    if (timing === '__all__') {
-      activitiesInPeriod('practice', analyticsDays).forEach(p => p.menus.forEach(m => bump(p.date, m, 'practice')));
-    }
-    const counts = new Map();
-    perDay.forEach(row => counts.set(row.menu, (counts.get(row.menu) || 0) + Math.max(row.health, row.practice)));
-    const box = document.getElementById('menuSummaryList');
-    if (counts.size === 0) {
-      box.innerHTML = '<div class="hint">練習メニューの記録がまだありません</div>';
-      return;
-    }
-    const sorted = [...counts.entries()].sort((a, b) => b[1] - a[1]);
-    const max = sorted[0][1];
-    box.innerHTML = sorted.map(([name, cnt]) => `
-      <div class="menu-bar-item js-menu-jump" data-menu="${escapeHtml(name)}">
-        <span class="menu-bar-name">${escapeHtml(name)}</span>
-        <div class="menu-bar-track"><div class="menu-bar-fill ${name === 'フットワーク' ? 'fw' : ''}" style="width:${(cnt / max) * 100}%"></div></div>
-        <span class="menu-bar-count">${cnt}回</span>
-      </div>`).join('');
-    box.querySelectorAll('.js-menu-jump').forEach(el => {
-      el.addEventListener('click', () => jumpToListByMenu(el.dataset.menu));
-    });
-  }
-
-  function jumpToListByMenu(menu) {
-    const sel = document.getElementById('listMenuFilter');
-    if (![...sel.options].some(o => o.value === menu)) {
-      const opt = document.createElement('option');
-      opt.value = menu;
-      opt.textContent = menu;
-      sel.appendChild(opt);
-    }
-    sel.value = menu;
-    listKind = 'health';
-    switchTab('list');
-  }
-
-  // ====== アプリ内予定管理（記録データとは別キーで保存） ======
-  function loadScheduleEvents() {
-    try { const v = JSON.parse(localStorage.getItem(SCHEDULE_KEY) || '[]'); scheduleEvents = Array.isArray(v) ? v : []; }
-    catch { scheduleEvents = []; }
-  }
-  function persistScheduleEvents() { localStorage.setItem(SCHEDULE_KEY, JSON.stringify(scheduleEvents)); }
-  function setCalendarView(view) { calendarView = view === 'week' ? 'week' : 'month'; renderCalendar(); }
-  function scheduleEventsForDate(date) { return scheduleEvents.filter(e => e.date === date).sort((a,b) => (a.start || '99:99').localeCompare(b.start || '99:99')); }
-  function openScheduleForm(id = null, date = selectedScheduleDate) {
-    editingScheduleId = id;
-    const e = id ? scheduleEvents.find(x => x.id === id) : null;
-    document.getElementById('scheduleSheetTitle').textContent = e ? '予定を編集' : '予定を追加';
-    document.getElementById('schTitle').value = e?.title || '';
-    document.getElementById('schDate').value = e?.date || date || getLocalDateStr();
-    document.getElementById('schStart').value = e?.start || '';
-    document.getElementById('schEnd').value = e?.end || '';
-    document.getElementById('schPlace').value = e?.place || '';
-    document.getElementById('schMemo').value = e?.memo || '';
-    document.getElementById('schType').value = e?.type || '部活';
-    document.getElementById('schRepeat').value = 'none';
-    document.getElementById('schRepeatEndWrap').style.display = 'none';
-    document.getElementById('schRepeatEnd').value = '';
-    document.getElementById('scheduleDeleteBtn').style.display = e ? 'block' : 'none';
-    document.getElementById('scheduleOverlapWarning').style.display = 'none';
-    openSheet('scheduleSheet');
-  }
-  function applySchedulePreset(preset) {
-    const map = {
-      '通常練習': ['通常練習','練習','部活'], '練習試合':['練習試合','試合','試合'],
-      '公式戦':['公式戦','試合','試合'], '大会':['大会','大会','大会'],
-      '部活休み':['部活休み','休み','休み'], '練習時間変更':['練習時間変更','部活','部活'], '集合時間':['集合時間','部活','部活']
-    };
-    const v = map[preset]; if (!v) return;
-    document.getElementById('schTitle').value = v[0];
-    document.getElementById('schType').value = v[2];
-    if (preset === '通常練習') { document.getElementById('schStart').value = '16:00'; document.getElementById('schEnd').value = '18:00'; }
-    if (preset === '練習試合' || preset === '公式戦' || preset === '大会') { document.getElementById('schMemo').value = '集合時間：\n持ち物：'; }
-    if (preset === '部活休み') { document.getElementById('schStart').value = ''; document.getElementById('schEnd').value = ''; }
-    if (preset === '集合時間') document.getElementById('schMemo').value = '集合時間：';
-  }
-  function hasScheduleOverlap(candidate, ignoreId = null) {
-    if (!candidate.start || !candidate.end) return [];
-    const a = candidate.start, b = candidate.end;
-    return scheduleEvents.filter(e => e.id !== ignoreId && e.date === candidate.date && e.start && e.end && a < e.end && b > e.start);
-  }
-  function saveScheduleEvent(ev) {
-    ev.preventDefault();
-    const start = document.getElementById('schStart').value, end = document.getElementById('schEnd').value;
-    if (start && end && end <= start) { alert('終了時間は開始時間より後にしてください。'); return; }
-    const base = { id: editingScheduleId || `sch_${Date.now()}_${Math.random().toString(36).slice(2,7)}`, title: document.getElementById('schTitle').value.trim(), date: document.getElementById('schDate').value, start, end, place: document.getElementById('schPlace').value.trim(), memo: document.getElementById('schMemo').value.trim(), type: document.getElementById('schType').value, seriesId: editingScheduleId ? (scheduleEvents.find(x=>x.id===editingScheduleId)?.seriesId || null) : null, createdAt: new Date().toISOString() };
-    if (!base.title || !base.date) return;
-    const overlaps = hasScheduleOverlap(base, editingScheduleId);
-    if (overlaps.length && !confirm(`同じ時間帯に重なる予定があります：\n${overlaps.map(x=>x.title).join('、')}\n\nこのまま保存しますか？`)) return;
-    if (editingScheduleId) scheduleEvents = scheduleEvents.map(x => x.id === editingScheduleId ? {...x,...base, ...(x.ruleId ? {edited:true} : {})} : x);
-    else {
-      const repeat = document.getElementById('schRepeat').value;
-      const until = document.getElementById('schRepeatEnd').value;
-      if (repeat !== 'none' && (!until || until < base.date)) { alert('繰り返し終了日を正しく指定してください。'); return; }
-      const dates = [base.date];
-      if (repeat !== 'none' && until && until >= base.date) {
-        let d = new Date(`${base.date}T12:00:00`), last = new Date(`${until}T12:00:00`), step = repeat === 'weekly' ? 7 : 1;
-        while (dates.length < 366) { d.setDate(d.getDate()+step); if (d>last) break; dates.push(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`); }
-      }
-      const seriesId = dates.length > 1 ? base.id : null;
-      dates.forEach((date,i) => scheduleEvents.push({...base,id:i===0?base.id:`${base.id}_${i}`,date,seriesId}));
-    }
-    persistScheduleEvents(); selectedScheduleDate = base.date; closeSheet('scheduleSheet'); renderCalendar(); showToast('予定を保存しました ✓');
-  }
-  function deleteScheduleEvent() {
-    if (!editingScheduleId || !confirm('この予定を削除しますか？')) return;
-    skipRuleDate(scheduleEvents.find(x => x.id === editingScheduleId));
-    scheduleEvents = scheduleEvents.filter(x => x.id !== editingScheduleId); persistScheduleEvents(); closeSheet('scheduleSheet'); renderCalendar(); showToast('予定を削除しました');
-  }
-  function renderScheduleDayList() {
-    const date = selectedScheduleDate || getLocalDateStr(), list = scheduleEventsForDate(date);
-    document.getElementById('scheduleDayTitle').textContent = `${formatDateJp(date)} の予定`;
-    document.getElementById('scheduleDayCount').textContent = `${list.length}件`;
-    const box = document.getElementById('scheduleDayList');
-    renderDayRecords(date);
-    if (!list.length) { box.innerHTML = '<div class="hint">この日の予定はありません。上の「＋ 予定を追加」から登録できます。</div>'; return; }
-    box.innerHTML = list.map(e => `<div class="schedule-item" style="--event-color:${SCHEDULE_COLORS[e.type] || SCHEDULE_COLORS['その他']}"><div class="schedule-item-head"><div><div class="schedule-item-title">${escapeHtml(e.title)}</div><div class="schedule-meta">${escapeHtml(e.type)}　${e.start ? `${escapeHtml(e.start)}${e.end ? '〜'+escapeHtml(e.end):''}` : '時間未設定'}${e.place ? '\n📍 '+escapeHtml(e.place):''}${e.memo ? '\n'+escapeHtml(e.memo):''}</div></div><span class="mini-tag">${e.ruleId ? '🔁 毎週' : escapeHtml(e.type)}</span></div><div class="schedule-actions"><button class="btn btn-outline btn-sm" onclick="openScheduleForm('${e.id}')">編集</button><button class="btn btn-outline btn-sm" onclick="deleteScheduleById('${e.id}')">削除</button></div></div>`).join('');
-  }
-  function deleteScheduleById(id) { if (!confirm('この予定を削除しますか？')) return; skipRuleDate(scheduleEvents.find(x=>x.id===id)); scheduleEvents=scheduleEvents.filter(x=>x.id!==id); persistScheduleEvents(); renderCalendar(); }
-  function exportScheduleJson() { const payload={app:'badminton-in-app-calendar',version:2,exportedAt:new Date().toISOString(),events:scheduleEvents,rules:scheduleRules}; downloadTextFile(`badminton-calendar-${getLocalDateStr()}.json`,JSON.stringify(payload,null,2),'application/json'); showToast('予定のJSONバックアップを保存しました'); }
-  function importScheduleJson() { const input=document.getElementById('scheduleJsonInput'); input.value=''; input.click(); }
-  function handleScheduleJsonImport(file) { const reader=new FileReader(); reader.onload=()=>{ try { const data=JSON.parse(String(reader.result||'{}')); if(!Array.isArray(data.events)) throw new Error(); const incoming=data.events.filter(e=>e && e.id && e.date && e.title).map(e=>({...e,type:SCHEDULE_TYPES.includes(e.type)?e.type:'その他'})); if(!confirm(`${incoming.length}件の予定を復元します。既存予定と統合しますか？\nOK：同じIDは更新\nキャンセル：何もしない`)) return; mergeScheduleData(incoming, data.rules); renderCalendar(); showToast(`${incoming.length}件の予定を復元しました`); } catch { alert('予定バックアップJSONを読み込めませんでした。'); } }; reader.readAsText(file,'utf-8'); }
-  document.addEventListener('change', e => { if(e.target?.id==='schRepeat') document.getElementById('schRepeatEndWrap').style.display=e.target.value==='none'?'none':'block'; });
-  document.getElementById('scheduleDayList');
-
-  // ====== カレンダータブ ======
-  function shiftMonth(delta) {
-    if (calendarView === 'week') { const d = new Date(`${selectedScheduleDate || getLocalDateStr()}T12:00:00`); d.setDate(d.getDate() + delta * 7); selectedScheduleDate = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; calYear=d.getFullYear(); calMonth=d.getMonth(); renderCalendar(); return; }
-    calMonth += delta;
-    if (calMonth < 0) { calMonth = 11; calYear--; }
-    if (calMonth > 11) { calMonth = 0; calYear++; }
-    renderCalendar();
-  }
-
-  function goTodayMonth() {
-    const now = new Date();
-    calYear = now.getFullYear();
-    calMonth = now.getMonth();
-    selectedScheduleDate = getLocalDateStr();
-    renderCalendar();
-  }
-
-  function renderCalendar() {
-    if (calendarView === 'week') { const a=new Date(`${selectedScheduleDate||getLocalDateStr()}T12:00:00`); a.setDate(a.getDate()-a.getDay()); const b=new Date(a); b.setDate(a.getDate()+6); const f=d=>`${d.getMonth()+1}/${d.getDate()}`; document.getElementById('calTitle').textContent=`${a.getFullYear()}年 ${f(a)}〜${f(b)}`; }
-    else document.getElementById('calTitle').textContent = `${calYear}年 ${calMonth + 1}月`;
-    generateWeeklyEvents(calendarView === 'week' ? addDaysStr(selectedScheduleDate || getLocalDateStr(), 7) : getLocalDateStr(new Date(calYear, calMonth + 1, 0)));
-    document.getElementById('calMonthViewBtn').classList.toggle('btn-primary',calendarView==='month');
-    document.getElementById('calWeekViewBtn').classList.toggle('btn-primary',calendarView==='week');
-    const grid=document.getElementById('calGrid'); const todayStr=getLocalDateStr(); let html='';
-    let dates=[];
-    if(calendarView==='month') { const firstDow=new Date(calYear,calMonth,1).getDay(), lastDay=new Date(calYear,calMonth+1,0).getDate(); for(let i=0;i<firstDow;i++) html+='<div class="cal-cell empty"></div>'; for(let d=1;d<=lastDay;d++) dates.push(`${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`); }
-    else { const base=new Date(`${selectedScheduleDate||todayStr}T12:00:00`); const offset=base.getDay(); base.setDate(base.getDate()-offset); for(let i=0;i<7;i++){const d=new Date(base);d.setDate(base.getDate()+i);dates.push(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`);} }
-    dates.forEach(dateStr=>{ const d=new Date(`${dateStr}T12:00:00`), dayRecs=records.filter(r=>r.date===dateStr), fwList=getFwSessionsForDate(dateStr), events=scheduleEventsForDate(dateStr), acts=activitiesOn(dateStr); const hasBody=dayRecs.some(r=>r.weight!==null||r.bodyFat!==null||r.height!==null||r.source!=='footwork'), hasFw=fwList.length>0; const classes=['cal-cell']; if(dateStr===todayStr)classes.push('today'); if(dateStr===selectedScheduleDate)classes.push('selected-day'); if(dayRecs.length||acts.length)classes.push('has-rec');else if(hasFw)classes.push('has-fw');if(events.length)classes.push('has-events'); const dots=[...(hasBody?['<span class="dot body"></span>']:[]),...(hasFw?['<span class="dot fw"></span>']:[]),...events.slice(0,4).map(e=>`<span class="event-dot" style="background:${SCHEDULE_COLORS[e.type]||SCHEDULE_COLORS['その他']}"></span>`)]; const latestW=dayRecs.filter(r=>r.weight!==null).sort((a,b)=>String(b.updatedAt).localeCompare(String(a.updatedAt)))[0]?.weight; html+=`<button type="button" class="${classes.join(' ')}" onclick="selectCalendarDate('${dateStr}')"><div class="cal-day-num">${d.getDate()}</div><div class="cal-dots">${dots.join('')}</div>${acts.length?`<div class="cal-mini">${[...new Set(acts.map(a=>ACTIVITY_META[a.type].ico))].join('')}</div>`:''}${events.length?`<div class="cal-mini">${events.length}予定</div>`:''}${latestW!==undefined?`<div class="cal-mini">${latestW}kg</div>`:''}</button>`; });
-    grid.innerHTML=html;
-    renderRuleList();
-    document.getElementById('scheduleLegend').innerHTML=SCHEDULE_TYPES.map(t=>`<span><i class="event-dot" style="background:${SCHEDULE_COLORS[t]}"></i>${t}</span>`).join('');
-    renderScheduleDayList();
-  }
-  function selectCalendarDate(dateStr){ selectedScheduleDate=dateStr; const d=new Date(`${dateStr}T12:00:00`);calYear=d.getFullYear();calMonth=d.getMonth();renderCalendar(); }
-
-  function onCalendarDayTap(dateStr) {
-    const dayRecs = records.filter(r => r.date === dateStr);
-    const fwList = getFwSessionsForDate(dateStr);
-    if (dayRecs.length === 0 && fwList.length === 0) {
-      resetForm(dateStr);
-      switchTab('input');
-      showToast(`${formatShortDate(dateStr)}の入力画面を開きました`);
-      return;
-    }
-    openDateDetail(dateStr);
-  }
-
-  function openDateDetail(dateStr) {
-    const dayRecs = records.filter(r => r.date === dateStr).sort((a, b) => String(a.updatedAt).localeCompare(String(b.updatedAt)));
-    const fwList = getFwSessionsForDate(dateStr);
-    document.getElementById('detailTitle').textContent = formatDateJp(dateStr);
-
-    let html = '';
-    if (dayRecs.length > 0) {
-      html += dayRecs.map(r => renderRecordCardHtml(r, true)).join('');
-    }
-    if (fwList.length > 0) {
-      html += `<div class="fw-linked-box" style="margin-top:8px;">
-        <div class="fw-linked-head"><span>🏸 この日のフットワーク (${fwList.length}件)</span></div>
-        ${fwList.map(s => {
-          const ach = (s.achievement !== null && s.achievement !== undefined) ? `達成率 <strong>${s.achievement}%</strong>` : '回数のみ';
-          return `<div class="fw-linked-item">
-            <span>${escapeHtml(s.time || '')} ${ach} / ${escapeHtml(s.playedCount)}回 / ${escapeHtml(s.intervalSec || '--')}秒${s.player ? ` (${escapeHtml(s.player)})` : ''}</span>
-          </div>`;
-        }).join('')}
-      </div>`;
-    }
-    html += activitiesOn(dateStr).map(a => activityCardHtml(a.type, a.item)).join('');
-    html += `<div class="day-actions"><button type="button" class="btn btn-primary full" onclick="closeSheet('detailSheet'); resetForm('${dateStr}'); switchTab('input');">❤️ この日の健康記録を追加</button>${ACTIVITY_TYPES.map(t => `<button type="button" class="btn btn-soft btn-sm" onclick="closeSheet('detailSheet'); openActivity('${t}', null, '${dateStr}');">${ACTIVITY_META[t].ico} ${ACTIVITY_META[t].name}を追加</button>`).join('')}</div>`;
-
-    document.getElementById('detailBody').innerHTML = html;
-    openSheet('detailSheet');
   }
 
   // ====== 一覧タブ描画 ======
@@ -4539,245 +3761,6 @@ const CUSTOM_FIELD_TYPES = [
       </div>`;
   }
 
-  function resetListFilters() {
-    document.getElementById('listTimingFilter').value = '__all__';
-    document.getElementById('listMenuFilter').value = '__all__';
-    document.getElementById('listSortSelect').value = 'desc';
-    renderList();
-  }
-
-  function renderList() {
-    document.querySelectorAll('#listKindRow .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.kind === listKind));
-    const actBlock = document.getElementById('listActivityBlock');
-    document.getElementById('listHealthBlock').style.display = listKind === 'health' ? 'block' : 'none';
-    actBlock.style.display = listKind === 'health' ? 'none' : 'block';
-    if (listKind !== 'health') {
-      const items = sortedActivities(listKind);
-      const meta = ACTIVITY_META[listKind];
-      document.getElementById('listCountText').textContent = `${items.length}件`;
-      actBlock.innerHTML = `<button type="button" class="btn btn-primary btn-sm" style="width:100%; margin-bottom:10px;" onclick="openActivity('${listKind}', null, getLocalDateStr())">＋ ${meta.name}を追加</button>`
-        + (items.length ? items.map(x => activityCardHtml(listKind, x)).join('') : '<div class="chart-empty">まだ記録がありません</div>');
-      return;
-    }
-    const tF = document.getElementById('listTimingFilter').value;
-    const mF = document.getElementById('listMenuFilter').value;
-    const sort = document.getElementById('listSortSelect').value;
-
-    let list = [...records];
-    if (tF && tF !== '__all__') list = list.filter(r => r.timing === (tF === '__none__' ? '' : tF));
-    if (mF && mF !== '__all__') list = list.filter(r => (r.menus || []).includes(mF));
-
-    const avgFw = (r) => {
-      const nums = (r.footworkSessions || []).map(s => s.achievement).filter(v => v !== null && v !== undefined && !Number.isNaN(Number(v)));
-      return nums.length ? nums.reduce((a, b) => a + Number(b), 0) / nums.length : -1;
-    };
-
-    list.sort((a, b) => {
-      if (sort === 'asc') return (a.date + a.updatedAt).localeCompare(b.date + b.updatedAt);
-      if (sort === 'weight_desc') return (b.weight ?? -1) - (a.weight ?? -1);
-      if (sort === 'weight_asc') return (a.weight ?? 9999) - (b.weight ?? 9999);
-      if (sort === 'fw_desc') return avgFw(b) - avgFw(a);
-      return (b.date + b.updatedAt).localeCompare(a.date + a.updatedAt);
-    });
-
-    // メニューで絞り込んだときは、練習画面の記録も一緒に表示する
-    const practices = (mF && mF !== '__all__' && (!tF || tF === '__all__'))
-      ? sortedActivities('practice').filter(p => p.menus.includes(mF)) : [];
-    document.getElementById('listCountText').textContent = `${list.length + practices.length}件`;
-    const box = document.getElementById('listContainer');
-    if (list.length === 0 && practices.length === 0) {
-      box.innerHTML = '<div class="chart-empty">該当する記録がありません</div>';
-      return;
-    }
-    box.innerHTML = list.map(r => renderRecordCardHtml(r, false)).join('') + practices.map(p => activityCardHtml('practice', p)).join('');
-  }
-
-  // ====== CSV / JSON バックアップ・復元 ======
-  function downloadTextFile(filename, content, mime) {
-    const blob = new Blob([content], { type: mime });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
-
-  function csvEscape(v) {
-    const s = String(v ?? '');
-    return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-  }
-
-  function exportCsv() {
-    const headers = ['日付', 'タイミング', '身長(cm)', '体重(kg)', 'BMI', '筋肉量(kg)', '推定骨量(kg)', '体脂肪率(%)', '睡眠時間(h)', '疲労度', '体の張り', '練習メニュー', 'フットワーク平均達成率(%)', 'フットワーク回数', 'メニュー補足', 'メモ', ...(settings.customFields || []).map(f => f.name)];
-    const sorted = [...records].sort((a, b) => a.date.localeCompare(b.date));
-    const rows = sorted.map(r => {
-      const fw = r.footworkSessions || [];
-      const fwNums = fw.map(s => s.achievement).filter(v => v !== null && v !== undefined && !Number.isNaN(Number(v)));
-      const fwAvg = fwNums.length ? Math.round(fwNums.reduce((a, b) => a + Number(b), 0) / fwNums.length) : '';
-      const fwReps = fw.length ? fw.reduce((a, b) => a + (Number(b.playedCount) || 0), 0) : '';
-      return [
-        r.date, timingDisplay(r.timing), r.height ?? '', r.weight ?? '', r.bmi ?? '',
-        r.muscle ?? '', r.bone ?? '', r.bodyFat ?? '', r.sleep ?? '', r.fatigue ?? '',
-        (r.tensions || []).join('・'), (r.menus || []).join('・'), fwAvg, fwReps, r.menuNote || '', r.memo || '', ...formatCustomValuesForCsv(r.customValues)
-      ].map(csvEscape).join(',');
-    });
-    const bom = '\uFEFF';
-    downloadTextFile(`badminton-records-${getLocalDateStr()}.csv`, bom + headers.join(',') + '\n' + rows.join('\n'), 'text/csv;charset=utf-8');
-    settings.lastCsvAt = new Date().toISOString();
-    saveSettings();
-    showToast('CSVを書き出しました ✓');
-  }
-
-  function collectFwPlayerData() {
-    const fwPlayers = {};
-    for (let i = 0; i < localStorage.length; i++) {
-      const k = localStorage.key(i);
-      if (k && k.startsWith('fw_data_')) {
-        try { fwPlayers[k] = JSON.parse(localStorage.getItem(k) || '[]'); } catch {}
-      }
-    }
-    return fwPlayers;
-  }
-
-  function exportBackupJson() {
-    const exportedAt = new Date().toISOString();
-    const payload = {
-      app: 'badminton-record',
-      version: 4,
-      appVersion: APP_VERSION,
-      exportedAt,
-      records,
-      activities,
-      scheduleEvents,
-      scheduleRules,
-      settings: { ...settings, lastBackupAt: exportedAt },
-      footworkSync: loadFwSyncList(),
-      footworkPlayers: collectFwPlayerData()
-    };
-    downloadTextFile(`badminton-backup-${getLocalDateStr()}.json`, JSON.stringify(payload, null, 2), 'application/json');
-    settings.lastBackupAt = exportedAt;
-    settings.backupReminderDismissedDate = null;
-    saveSettings();
-    renderBackupStatus();
-    showToast('バックアップ（JSON）を保存しました ✓');
-  }
-
-  function triggerJsonRestore() {
-    document.getElementById('jsonFileInput').value = '';
-    document.getElementById('jsonFileInput').click();
-  }
-
-  document.getElementById('jsonFileInput').addEventListener('change', (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      try {
-        const data = JSON.parse(String(reader.result || '{}'));
-        let incomingRecords = [];
-        if (Array.isArray(data)) incomingRecords = data;
-        else if (Array.isArray(data.records)) incomingRecords = data.records;
-        else if (Array.isArray(data.entries)) incomingRecords = data.entries;
-        else throw new Error('対応する記録配列が見つかりません');
-
-        const normalized = incomingRecords.map(normalizeRecord);
-        const incomingActs = !Array.isArray(data) && data.activities ? normalizeActivities(data.activities) : null;
-        const actTotal = incomingActs ? ACTIVITY_TYPES.reduce((n, t) => n + incomingActs[t].length, 0) : 0;
-        const mergeMode = confirm(`バックアップに 健康記録 ${normalized.length}件・試合/練習/目標/大会 ${actTotal}件 があります。\n\nOK：既存データと統合（重複IDは更新）\nキャンセル：全データをバックアップで置き換えるかを次で確認`);
-        if (mergeMode) {
-          captureAutoBackup('import', true);
-          const map = new Map(records.map(r => [r.id, r]));
-          normalized.forEach(r => map.set(r.id, r));
-          records = [...map.values()];
-          if (incomingActs) {
-            ACTIVITY_TYPES.forEach(t => {
-              const aMap = new Map(activities[t].map(x => [x.id, x]));
-              incomingActs[t].forEach(x => aMap.set(x.id, x));
-              activities[t] = [...aMap.values()];
-            });
-          }
-        } else {
-          if (!confirm('本当に現在のデータをすべてバックアップ内容で置き換えますか？')) return;
-          captureAutoBackup('import', true);
-          records = normalized;
-          if (incomingActs) activities = incomingActs;
-        }
-        saveRecords();
-        saveActivities();
-        ACTIVITY_TYPES.forEach(t => resetActivityForm(t));
-        if (Array.isArray(data.scheduleEvents) || Array.isArray(data.scheduleRules)) {
-          mergeScheduleData(data.scheduleEvents, data.scheduleRules);
-        }
-
-        if (Array.isArray(data.footworkSync)) {
-          const sMap = new Map(loadFwSyncList().map(i => [i.id, i]));
-          data.footworkSync.forEach(i => sMap.set(i.id, i));
-          saveFwSyncList([...sMap.values()]);
-        }
-        if (data.footworkPlayers && typeof data.footworkPlayers === 'object') {
-          Object.entries(data.footworkPlayers).forEach(([k, arr]) => {
-            if (k.startsWith('fw_data_') && Array.isArray(arr)) {
-              localStorage.setItem(k, JSON.stringify(arr));
-            }
-          });
-        }
-        if (data.settings && typeof data.settings === 'object') {
-          settings = normalizeSettings({ ...settings, ...data.settings });
-          saveSettings();
-        }
-        populateFilterSelects();
-        applySettingsToUi();
-        renderTagCustomList();
-        renderAllViews();
-        showToast(`${normalized.length + actTotal}件を復元しました ✓`);
-      } catch (err) {
-        alert('バックアップの読み込みに失敗しました: ' + err.message);
-      }
-    };
-    reader.readAsText(file, 'utf-8');
-  });
-
-  function scanLegacyLocalStorage() {
-    const candidates = [];
-    for (let i = 0; i < localStorage.length; i++) {
-      const k = localStorage.key(i);
-      if (!k || k === RECORDS_KEY || k === SETTINGS_KEY || k === FW_SYNC_KEY || k === AUTO_BACKUPS_KEY || k === SCHEDULE_KEY || k === RULES_KEY || k === ACTIVITY_KEY || k.startsWith('fw_')) continue;
-      try {
-        const parsed = JSON.parse(localStorage.getItem(k) || 'null');
-        const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.records) ? parsed.records : null);
-        if (arr && arr.length > 0 && typeof arr[0] === 'object' && arr[0].date) {
-          candidates.push({ key: k, arr });
-        }
-      } catch {}
-    }
-    if (candidates.length === 0) {
-      showToast('旧形式の記録は見つかりませんでした（JSON復元をご利用ください）');
-      return;
-    }
-    const summary = candidates.map(c => `・${c.key}（${c.arr.length}件）`).join('\n');
-    if (!confirm(`以下の旧データが見つかりました。現在の記録に統合しますか？\n\n${summary}`)) return;
-    captureAutoBackup('import', true);
-    let added = 0;
-    const existKeys = new Set(records.map(r => `${r.date}|${r.timing}|${r.weight ?? ''}`));
-    candidates.forEach(c => {
-      c.arr.forEach(raw => {
-        const nr = normalizeRecord(raw);
-        const sig = `${nr.date}|${nr.timing}|${nr.weight ?? ''}`;
-        if (!existKeys.has(sig)) {
-          records.push(nr);
-          existKeys.add(sig);
-          added++;
-        }
-      });
-    });
-    saveRecords();
-    renderAllViews();
-    showToast(`旧データから ${added}件を取り込みました ✓`);
-  }
-
   // ====== フィルタ選択肢初期化 ======
   function populateFilterSelects() {
     const aTimeEl = document.getElementById('analyticsTimingFilter');
@@ -4787,8 +3770,9 @@ const CUSTOM_FIELD_TYPES = [
     const prevLT = lTimeEl.value || '__all__';
     const prevLM = lMenuEl.value || '__all__';
 
+    const allTimings = [...new Set([...settings.customTimings.map(t => t.name), ...records.map(r => r.timing).filter(Boolean)])];
     const tOpts = `<option value="__all__">タイミング：すべて</option>` +
-      TIMINGS.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('') +
+      allTimings.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('') +
       `<option value="__none__">未指定</option>`;
     aTimeEl.innerHTML = tOpts;
     lTimeEl.innerHTML = tOpts;
@@ -4813,19 +3797,16 @@ const CUSTOM_FIELD_TYPES = [
       menuOptions.map(m => `<option value="${escapeHtml(m.value)}">${escapeHtml(m.label)}</option>`).join('');
     lMenuEl.value = [...lMenuEl.options].some(o => o.value === prevLM) ? prevLM : '__all__';
 
-    const timingSelectHtml =
-      `<option value="">未指定</option>` +
-      TIMINGS.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
-    document.getElementById('cfgFwTiming').innerHTML =
-      TIMINGS.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('') +
-      `<option value="">未指定</option>`;
-    document.getElementById('cfgDefaultTiming').innerHTML = timingSelectHtml;
+    const options = (current) => (current && !TIMINGS.includes(current) ? [...TIMINGS, current] : TIMINGS)
+      .map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
+    document.getElementById('cfgFwTiming').innerHTML = options(settings.fwDefaultTiming) + `<option value="">未指定</option>`;
+    document.getElementById('cfgDefaultTiming').innerHTML = `<option value="">未指定</option>` + options(settings.defaultTiming);
+    applyProfileTimingSelect();
   }
 
   function applySettingsToUi() {
     document.getElementById('cfgFwAutoSync').checked = settings.fwAutoSync !== false;
     document.getElementById('cfgFwAutoCreate').checked = settings.fwAutoCreate !== false;
-    document.getElementById('cfgFwTiming').value = settings.fwDefaultTiming ?? '練習後';
     applyProfileToUi();
     renderAutoBackupSection();
     renderAboutSection();
@@ -4848,6 +3829,7 @@ const CUSTOM_FIELD_TYPES = [
     }
     if (document.getElementById('settingsSheet')?.classList.contains('active')) {
       renderTagCustomList();
+      renderStorageGauge();
     }
   }
 
@@ -4867,7 +3849,7 @@ const CUSTOM_FIELD_TYPES = [
 
   async function runInstallPrompt() {
     if (!deferredInstallPrompt) {
-      alert('ブラウザのメニューから「ホーム画面に追加」または「アプリをインストール」を選択してください。');
+      showAlert('ブラウザのメニューから「ホーム画面に追加」または「アプリをインストール」を選択してください。', 'ホーム画面に追加');
       return;
     }
     deferredInstallPrompt.prompt();
@@ -4928,22 +3910,6 @@ const CUSTOM_FIELD_TYPES = [
     });
   });
 
-  document.querySelectorAll('#periodRow .seg-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('#periodRow .seg-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      analyticsDays = Number(btn.dataset.days);
-      renderAnalytics();
-    });
-  });
-  document.getElementById('analyticsTimingFilter').addEventListener('change', renderAnalytics);
-  document.getElementById('avgLineToggle').addEventListener('change', renderAnalytics);
-  document.getElementById('chartSpacingSelect').addEventListener('change', renderAnalytics);
-
-  document.getElementById('listTimingFilter').addEventListener('change', renderList);
-  document.getElementById('listMenuFilter').addEventListener('change', renderList);
-  document.getElementById('listSortSelect').addEventListener('change', renderList);
-
   document.getElementById('cfgFwAutoSync').addEventListener('change', (e) => {
     settings.fwAutoSync = e.target.checked;
     saveSettings();
@@ -4956,39 +3922,6 @@ const CUSTOM_FIELD_TYPES = [
   document.getElementById('cfgFwTiming').addEventListener('change', (e) => {
     settings.fwDefaultTiming = e.target.value;
     saveSettings();
-  });
-
-  document.getElementById('cfgAutoBackupEnabled').addEventListener('change', (e) => {
-    settings.autoBackupEnabled = e.target.checked;
-    saveSettings();
-    showToast(settings.autoBackupEnabled ? '自動バックアップをONにしました' : '自動バックアップをOFFにしました');
-  });
-  document.getElementById('cfgAutoBackupLimit').addEventListener('change', (e) => {
-    const newLimit = normalizeAutoBackupLimit(e.target.value);
-    const list = loadAutoBackups();
-    if (list.length > newLimit) {
-      const ok = confirm(`現在の履歴は ${list.length}件あります。上限を ${newLimit}件にすると古い ${list.length - newLimit}件が削除されます。よろしいですか？`);
-      if (!ok) {
-        e.target.value = String(settings.autoBackupLimit);
-        return;
-      }
-      settings.autoBackupLimit = newLimit;
-      saveSettings();
-      saveAutoBackups(list);
-    } else {
-      settings.autoBackupLimit = newLimit;
-      saveSettings();
-    }
-    renderAutoBackupSection();
-    renderAboutSection();
-    showToast(`自動バックアップの上限を ${newLimit}件に設定しました`);
-  });
-
-  document.getElementById('tagAddInput').addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      addCustomTag();
-    }
   });
 
   function onPlayerFilterChange(val) {
@@ -5004,31 +3937,20 @@ const CUSTOM_FIELD_TYPES = [
   document.querySelectorAll('.sheet-backdrop').forEach(bg => {
     bg.addEventListener('click', (e) => { if (e.target === bg) closeSheet(bg.id); });
   });
-
-  document.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape') return;
-    for (const id of ['resetSheet', 'ruleSheet', 'scheduleSheet', 'detailSheet', 'settingsSheet']) {
-      if (document.getElementById(id)?.classList.contains('active')) {
-        closeSheet(id);
-        break;
-      }
-    }
+  document.getElementById('dialogBackdrop').addEventListener('click', (e) => {
+    if (e.target.id === 'dialogBackdrop') dismissDialog();
   });
 
-  // 設定シート内スクロールに応じて上部ナビピルの選択表示を連動
-  document.getElementById('settingsSheetScroll')?.addEventListener('scroll', () => {
-    const scroller = document.getElementById('settingsSheetScroll');
-    const secIds = ['myProfileSection', 'tagCustomSection', 'dataSection', 'fwConfigSection', 'aboutSection'];
-    const scrollerTop = scroller.getBoundingClientRect().top;
-    let activeId = secIds[0];
-    for (const id of secIds) {
-      const el = document.getElementById(id);
-      if (el && el.getBoundingClientRect().top - scrollerTop <= 80) {
-        activeId = id;
-      }
-    }
-    setActiveSettingsPill(activeId);
-  }, { passive: true });
+  // Escape で、いちばん手前のダイアログ・シートから閉じる
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if (document.getElementById('dialogBackdrop').classList.contains('active')) { dismissDialog(); return; }
+    const z = (el) => Number(getComputedStyle(el).zIndex) || 0;
+    const top = [...document.querySelectorAll('.sheet-backdrop.active')]
+      .map((el, i) => ({ el, i }))
+      .sort((a, b) => z(b.el) - z(a.el) || b.i - a.i)[0];
+    if (top) closeSheet(top.el.id);
+  });
 
   window.addEventListener('message', (e) => {
     if (e.origin !== PRODUCTION_ORIGIN && e.origin !== window.location.origin) return;
@@ -5053,7 +3975,14 @@ const CUSTOM_FIELD_TYPES = [
     }
   });
 
+
+  window.addEventListener('hashchange', () => {
+    const hash = window.location.hash.replace('#', '');
+    if (TAB_SUBTITLES[hash] && hash !== currentTab) switchTab(hash);
+  });
+
   document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden' && typeof saveHealthDraftNow === 'function') saveHealthDraftNow();
     if (document.visibilityState === 'visible') {
       syncFootworkEntries(false);
       generateWeeklyEvents();
@@ -5064,683 +3993,24 @@ const CUSTOM_FIELD_TYPES = [
     }
   });
 
-  // ====== v3: 試合・練習・目標・大会 ======
-  const fieldVal = (id) => document.getElementById(id).value;
-  const setField = (id, v) => { document.getElementById(id).value = v ?? ''; };
-  const isDateStr = (v) => /^\d{4}-\d{2}-\d{2}$/.test(v || '');
-
-  function addDaysStr(dateStr, n) {
-    const d = new Date(`${dateStr}T12:00:00`);
-    d.setDate(d.getDate() + n);
-    return getLocalDateStr(d);
-  }
-
-  function newId(prefix) {
-    return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-  }
-
-  function emptyActivities() {
-    return { match: [], practice: [], goal: [], tournament: [] };
-  }
-
-  function normalizeActivity(type, raw) {
-    if (!raw || typeof raw !== 'object') return null;
-    const str = (v, n) => String(v ?? '').slice(0, n);
-    const now = new Date().toISOString();
-    const item = {
-      id: str(raw.id, 80).replace(/[^\w-]/g, '') || newId(type),
-      date: isDateStr(raw.date) ? raw.date : '',
-      createdAt: raw.createdAt || now,
-      updatedAt: raw.updatedAt || now
-    };
-    if (type === 'match') {
-      item.opponent = str(raw.opponent, 80);
-      item.games = [0, 1, 2].map(i => [toNumOrNull(raw.games?.[i]?.[0]), toNumOrNull(raw.games?.[i]?.[1])]);
-      item.result = ['勝ち', '負け', '引き分け'].includes(raw.result) ? raw.result : '';
-      item.review = str(raw.review, 2000);
-    } else if (type === 'practice') {
-      item.start = str(raw.start, 5);
-      item.end = str(raw.end, 5);
-      item.minutes = toNumOrNull(raw.minutes);
-      item.place = str(raw.place, 120);
-      item.menus = Array.isArray(raw.menus) ? raw.menus.map(m => str(m, 20)) : [];
-      item.content = str(raw.content, 2000);
-      item.review = str(raw.review, 2000);
-    } else if (type === 'goal') {
-      item.title = str(raw.title, 100);
-      item.detail = str(raw.detail, 2000);
-      item.status = ['未着手', '挑戦中', '達成'].includes(raw.status) ? raw.status : '未着手';
-      item.progress = Math.min(100, Math.max(0, toNumOrNull(raw.progress) ?? 0));
-    } else {
-      item.name = str(raw.name, 100);
-      item.event = str(raw.event, 60);
-      item.rank = str(raw.rank, 60);
-      item.result = str(raw.result, 2000);
-    }
-    return item;
-  }
-
-  function normalizeActivities(raw) {
-    const out = emptyActivities();
-    ACTIVITY_TYPES.forEach(t => {
-      out[t] = (Array.isArray(raw?.[t]) ? raw[t] : []).map(x => normalizeActivity(t, x)).filter(Boolean);
-    });
-    return out;
-  }
-
-  function loadActivities() {
-    try { activities = normalizeActivities(JSON.parse(localStorage.getItem(ACTIVITY_KEY) || '{}')); }
-    catch { activities = emptyActivities(); }
-  }
-
-  function saveActivities() {
-    try {
-      localStorage.setItem(ACTIVITY_KEY, JSON.stringify(activities));
-      return true;
-    } catch {
-      showToast('保存容量が不足しています。JSON保存をしてください');
-      return false;
-    }
-  }
-
-  function activityCount() {
-    return ACTIVITY_TYPES.reduce((n, t) => n + activities[t].length, 0);
-  }
-  function totalDataCount() { return records.length + activityCount(); }
-
-  function sortedActivities(type) {
-    const list = [...activities[type]];
-    if (type === 'goal') {
-      return list.sort((a, b) =>
-        (a.status === '達成') - (b.status === '達成')
-        || (a.date || '9999').localeCompare(b.date || '9999'));
-    }
-    return list.sort((a, b) => (b.date + b.createdAt).localeCompare(a.date + a.createdAt));
-  }
-
-  function activitiesOn(dateStr) {
-    return ACTIVITY_TYPES.flatMap(type => activities[type].filter(x => x.date === dateStr).map(item => ({ type, item })));
-  }
-
-  function activitiesInPeriod(type, days) {
-    if (days <= 0) return activities[type];
-    const today = getLocalDateStr();
-    const from = addDaysStr(today, -(days - 1));
-    return activities[type].filter(x => x.date >= from && x.date <= today);
-  }
-
-  function scoreText(games) {
-    return games.filter(g => g[0] !== null || g[1] !== null).map(g => `${g[0] ?? '-'}-${g[1] ?? '-'}`).join(' / ');
-  }
-
-  function formatMinutes(min) {
-    if (!min) return '0分';
-    const h = Math.floor(min / 60), m = min % 60;
-    return h ? `${h}時間${m ? `${m}分` : ''}` : `${m}分`;
-  }
-
-  // ---- 表示 ----
-  function activitySummaryLine(type, x) {
-    if (type === 'match') return [x.opponent ? `vs ${x.opponent}` : '試合', x.result, scoreText(x.games)].filter(Boolean).join('　');
-    if (type === 'practice') return [x.menus.join('・') || x.content || '練習', x.minutes ? formatMinutes(x.minutes) : ''].filter(Boolean).join('　');
-    if (type === 'goal') return `${x.title}（${x.status} ${x.progress}%）`;
-    return [x.name, x.event, x.rank].filter(Boolean).join('　');
-  }
-
-  function activityCardHtml(type, x) {
-    const meta = ACTIVITY_META[type];
-    const dateText = type === 'goal' ? (x.date ? `期限 ${formatDateJp(x.date)}` : '期限なし') : formatDateJp(x.date);
-    const pill = (text, cls = '') => text ? `<span class="r-pill ${cls}">${escapeHtml(text)}</span>` : '';
-    const note = (label, text) => text ? `<div class="rec-note"><strong>${label}</strong> ${escapeHtml(text)}</div>` : '';
-    let pills = '', body = '', extra = '';
-
-    if (type === 'match') {
-      pills = pill(x.result, x.result === '勝ち' ? 'win' : x.result === '負け' ? 'lose' : '');
-      body = `<div class="act-title">${escapeHtml(x.opponent ? `vs ${x.opponent}` : '対戦相手未入力')}</div>`
-        + (scoreText(x.games) ? `<div class="act-score">${escapeHtml(scoreText(x.games))}</div>` : '')
-        + note('振り返り', x.review);
-    } else if (type === 'practice') {
-      pills = pill(x.minutes ? formatMinutes(x.minutes) : '', 'timing');
-      const when = x.start || x.end ? `${x.start}〜${x.end}` : '';
-      const info = [when, x.place ? `📍 ${x.place}` : ''].filter(Boolean).join('　');
-      body = (info ? `<div class="rec-metrics">${escapeHtml(info)}</div>` : '')
-        + (x.menus.length ? `<div class="rec-chips">${x.menus.map(m => pill(m)).join('')}</div>` : '')
-        + note('内容', x.content) + note('振り返り', x.review);
-    } else if (type === 'goal') {
-      const done = x.status === '達成';
-      pills = pill(x.status, done ? 'win' : 'timing');
-      let remain = '';
-      if (x.date && !done) {
-        const diff = Math.round((new Date(`${x.date}T12:00:00`) - new Date(`${getLocalDateStr()}T12:00:00`)) / 86400000);
-        remain = diff > 0 ? `あと${diff}日` : diff === 0 ? '今日が期限' : `期限を${-diff}日過ぎています`;
-      }
-      body = `<div class="act-title">${escapeHtml(x.title)}</div>`
-        + `<div class="progress-track"><div class="progress-fill ${done ? 'done' : ''}" style="width:${x.progress}%"></div></div>`
-        + `<div class="head-sub">達成度 ${x.progress}%${remain ? `　${escapeHtml(remain)}` : ''}</div>`
-        + note('内容', x.detail);
-      if (!done) extra = `<button type="button" class="btn btn-green btn-sm" data-act="done" data-type="goal" data-id="${x.id}">達成！</button>`;
-    } else {
-      pills = pill(x.rank, 'win');
-      body = `<div class="act-title">${escapeHtml(x.name)}</div>`
-        + (x.event ? `<div class="rec-chips">${pill(x.event, 'timing')}</div>` : '')
-        + note('成績', x.result);
-    }
-
-    return `<div class="rec-card act-card"><div class="rec-top"><span class="rec-date">${meta.ico} ${escapeHtml(dateText)}</span><div>${pills}</div></div>${body}<div class="rec-actions">${extra}<button type="button" class="btn btn-soft btn-sm" data-act="edit" data-type="${type}" data-id="${x.id}">編集</button><button type="button" class="btn btn-danger btn-sm" data-act="del" data-type="${type}" data-id="${x.id}">削除</button></div></div>`;
-  }
-
-  function renderActivityList(type) {
-    const items = sortedActivities(type);
-    document.getElementById(`${type}Count`).textContent = `${items.length}件`;
-    document.getElementById(`${type}List`).innerHTML = items.length
-      ? items.map(x => activityCardHtml(type, x)).join('')
-      : '<div class="chart-empty">まだ記録がありません</div>';
-  }
-
-  function updateDatalists() {
-    const fill = (id, values) => {
-      document.getElementById(id).innerHTML = [...new Set(values.filter(Boolean))].slice(0, 30)
-        .map(v => `<option value="${escapeHtml(v)}">`).join('');
-    };
-    fill('opponentOptions', sortedActivities('match').map(x => x.opponent));
-    fill('placeOptions', [...sortedActivities('practice').map(x => x.place), ...scheduleEvents.map(e => e.place)]);
-  }
-
-  function showActivityScreen(type) {
-    // 未入力のまま開き直したときは、日付を今日に戻す
-    if (!actEditing[type] && !actDirty[type]) resetActivityForm(type);
-    updateDatalists();
-    renderActivityList(type);
-  }
-
-  // ---- 入力フォーム ----
-  function renderChoice(containerId, options, current, onPick) {
-    const box = document.getElementById(containerId);
-    box.innerHTML = options.map(o => `<button type="button" class="chip ${current === o ? 'active' : ''}" data-v="${o}" aria-pressed="${current === o}">${o}</button>`).join('');
-    box.querySelectorAll('button').forEach(b => b.addEventListener('click', () => onPick(b.dataset.v)));
-  }
-
-  function renderMatchResult() {
-    renderChoice('mResult', ['勝ち', '負け', '引き分け'], matchResult, (v) => {
-      matchResult = matchResult === v ? '' : v;
-      matchResultManual = matchResult !== '';
-      actDirty.match = true;
-      renderMatchResult();
-    });
-  }
-
-  function readGames() {
-    return [1, 2, 3].map(i => [toNumOrNull(fieldVal(`mG${i}a`)), toNumOrNull(fieldVal(`mG${i}b`))]);
-  }
-
-  function judgeGames(games) {
-    let win = 0, lose = 0;
-    games.forEach(([a, b]) => {
-      if (a === null || b === null) return;
-      if (a > b) win++; else if (b > a) lose++;
-    });
-    return win > lose ? '勝ち' : lose > win ? '負け' : '';
-  }
-
-  function renderGoalStatus() {
-    renderChoice('gStatus', ['未着手', '挑戦中', '達成'], goalStatus, (v) => {
-      goalStatus = v;
-      if (v === '達成') setField('gProgress', 100);
-      else if (v === '未着手') setField('gProgress', 0);
-      else if (Number(fieldVal('gProgress')) >= 100) setField('gProgress', 90);
-      actDirty.goal = true;
-      updateProgressText();
-      renderGoalStatus();
-    });
-  }
-
-  function updateProgressText() {
-    document.getElementById('gProgressText').textContent = `${fieldVal('gProgress')}%`;
-  }
-
-  function renderPracticeMenuChips() {
-    const wrap = document.getElementById('pMenuChips');
-    const names = (settings.customMenus || []).filter(i => !i.hidden).map(i => i.name);
-    practiceMenus.forEach(n => { if (!names.includes(n)) names.push(n); });
-    wrap.innerHTML = names.length
-      ? names.map(n => `<button type="button" class="chip ${practiceMenus.has(n) ? 'active' : ''}" data-v="${escapeHtml(n)}" aria-pressed="${practiceMenus.has(n)}">${escapeHtml(n)}</button>`).join('')
-      : '<div class="hint">「カスタマイズ」から項目を表示できます。</div>';
-    wrap.querySelectorAll('.chip').forEach(btn => btn.addEventListener('click', () => {
-      const v = btn.dataset.v;
-      if (practiceMenus.has(v)) practiceMenus.delete(v); else practiceMenus.add(v);
-      btn.classList.toggle('active', practiceMenus.has(v));
-      btn.setAttribute('aria-pressed', practiceMenus.has(v));
-      actDirty.practice = true;
-    }));
-  }
-
-  function calcPracticeMinutes() {
-    const s = fieldVal('pStart'), e = fieldVal('pEnd');
-    if (!s || !e) return;
-    const toMin = (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
-    const diff = toMin(e) - toMin(s);
-    setField('pMinutes', diff > 0 ? diff : '');
-  }
-
-  function setEditUi(type, editing) {
-    document.getElementById(`${type}EditBanner`).style.display = editing ? 'flex' : 'none';
-    document.getElementById(`${type}SaveBtn`).textContent = editing ? '変更を保存する' : `${ACTIVITY_META[type].name}を保存する`;
-  }
-
-  function resetActivityForm(type) {
-    actEditing[type] = null;
-    actDirty[type] = false;
-    document.getElementById(`${type}Form`).reset();
-    const today = getLocalDateStr();
-    if (type === 'match') {
-      setField('mDate', today);
-      matchResult = '';
-      matchResultManual = false;
-      renderMatchResult();
-    } else if (type === 'practice') {
-      setField('pDate', today);
-      practiceMenus = new Set();
-      renderPracticeMenuChips();
-    } else if (type === 'goal') {
-      goalStatus = '未着手';
-      setField('gProgress', 0);
-      updateProgressText();
-      renderGoalStatus();
-    } else {
-      setField('tDate', today);
-    }
-    setEditUi(type, false);
-  }
-
-  function fillActivityForm(type, x) {
-    resetActivityForm(type);
-    actEditing[type] = x.id;
-    if (type === 'match') {
-      setField('mDate', x.date);
-      setField('mOpponent', x.opponent);
-      x.games.forEach((g, i) => { setField(`mG${i + 1}a`, g[0]); setField(`mG${i + 1}b`, g[1]); });
-      matchResult = x.result;
-      matchResultManual = x.result !== judgeGames(x.games);
-      renderMatchResult();
-      setField('mReview', x.review);
-    } else if (type === 'practice') {
-      setField('pDate', x.date);
-      setField('pStart', x.start);
-      setField('pEnd', x.end);
-      setField('pMinutes', x.minutes);
-      setField('pPlace', x.place);
-      practiceMenus = new Set(x.menus);
-      renderPracticeMenuChips();
-      setField('pContent', x.content);
-      setField('pReview', x.review);
-    } else if (type === 'goal') {
-      setField('gTitle', x.title);
-      setField('gDetail', x.detail);
-      setField('gDeadline', x.date);
-      goalStatus = x.status;
-      setField('gProgress', x.progress);
-      updateProgressText();
-      renderGoalStatus();
-    } else {
-      setField('tName', x.name);
-      setField('tDate', x.date);
-      setField('tEvent', x.event);
-      setField('tRank', x.rank);
-      setField('tResult', x.result);
-    }
-    setEditUi(type, true);
-  }
-
-  function openActivity(type, id = null, date = '') {
-    if (id) {
-      const item = activities[type].find(x => x.id === id);
-      if (!item) return;
-      fillActivityForm(type, item);
-    } else if (date) {
-      resetActivityForm(type);
-      setField(type === 'match' ? 'mDate' : type === 'practice' ? 'pDate' : type === 'goal' ? 'gDeadline' : 'tDate', date);
-    }
-    actDirty[type] = true;
-    switchTab(type);
-  }
-
-  function readActivityForm(type) {
-    if (type === 'match') {
-      return { date: fieldVal('mDate'), opponent: fieldVal('mOpponent').trim(), games: readGames(), result: matchResult, review: fieldVal('mReview').trim() };
-    }
-    if (type === 'practice') {
-      return {
-        date: fieldVal('pDate'), start: fieldVal('pStart'), end: fieldVal('pEnd'), minutes: toNumOrNull(fieldVal('pMinutes')),
-        place: fieldVal('pPlace').trim(), menus: [...practiceMenus], content: fieldVal('pContent').trim(), review: fieldVal('pReview').trim()
-      };
-    }
-    if (type === 'goal') {
-      return { title: fieldVal('gTitle').trim(), detail: fieldVal('gDetail').trim(), date: fieldVal('gDeadline'), status: goalStatus, progress: Number(fieldVal('gProgress')) };
-    }
-    return { name: fieldVal('tName').trim(), date: fieldVal('tDate'), event: fieldVal('tEvent').trim(), rank: fieldVal('tRank').trim(), result: fieldVal('tResult').trim() };
-  }
-
-  function checkActivity(type, d) {
-    if (type === 'goal') return d.title ? '' : '目標を入力してください';
-    if (!d.date) return type === 'tournament' ? '開催日を選んでください' : '日付を選んでください';
-    if (type === 'tournament') return d.name ? '' : '大会名を入力してください';
-    if (type === 'match') {
-      return d.opponent || d.result || d.review || scoreText(d.games) ? '' : '対戦相手かスコアを入力してください';
-    }
-    if (d.start && d.end && d.end <= d.start) return '終了時間は開始より後にしてください';
-    return d.menus.length || d.content || d.minutes || d.place || d.review || d.start ? '' : '練習内容か時間を入力してください';
-  }
-
-  function submitActivity(type) {
-    const data = readActivityForm(type);
-    const error = checkActivity(type, data);
-    if (error) { showToast(error); return; }
-    const list = activities[type];
-    const idx = list.findIndex(x => x.id === actEditing[type]);
-    const prev = idx >= 0 ? list[idx] : null;
-    const item = normalizeActivity(type, { ...data, id: prev?.id, createdAt: prev?.createdAt, updatedAt: new Date().toISOString() });
-    if (prev) list[idx] = item; else list.push(item);
-    if (!saveActivities()) {
-      if (prev) list[idx] = prev; else list.pop();
+  // ====== 初期化（追加ファイルを読み込んだあとに実行） ======
+  function appInit() {
+    const loaded = window.BR_LOADED || {};
+    const missing = ['records', 'views', 'settings'].filter(k => loaded[k] !== APP_VERSION.slice(1));
+    if (missing.length) {
+      const box = document.createElement('div');
+      box.className = 'load-error';
+      box.setAttribute('role', 'alert');
+      box.textContent = `アプリの部品が読み込めませんでした（${missing.map(k => `app-${k}.js`).join('、')}）。index.html と同じ場所に全部のファイルを置いて、ページを読み込み直してください。記録データは消えていません。`;
+      document.body.prepend(box);
       return;
     }
-    captureAutoBackup(prev ? 'update' : 'save');
-    resetActivityForm(type);
-    updateDatalists();
-    renderAllViews();
-    showToast(`${ACTIVITY_META[type].name}を${prev ? '更新' : '保存'}しました ✓`);
-  }
-
-  function refreshAfterActivityChange() {
-    renderAllViews();
-    closeSheet('detailSheet');
-  }
-
-  function deleteActivity(type, id) {
-    const item = activities[type].find(x => x.id === id);
-    if (!item || !confirm(`この${ACTIVITY_META[type].name}の記録を削除しますか？\n${activitySummaryLine(type, item)}`)) return;
-    captureAutoBackup('delete');
-    activities[type] = activities[type].filter(x => x.id !== id);
-    saveActivities();
-    if (actEditing[type] === id) resetActivityForm(type);
-    refreshAfterActivityChange();
-    showToast('削除しました（自動履歴から戻せます）');
-  }
-
-  function markGoalDone(id) {
-    const goal = activities.goal.find(x => x.id === id);
-    if (!goal) return;
-    goal.status = '達成';
-    goal.progress = 100;
-    goal.updatedAt = new Date().toISOString();
-    saveActivities();
-    captureAutoBackup('update');
-    if (actEditing.goal === id) resetActivityForm('goal');
-    refreshAfterActivityChange();
-    showToast('目標達成おめでとう！ 🎉');
-  }
-
-  function initActivityEvents() {
-    ACTIVITY_TYPES.forEach(type => {
-      const form = document.getElementById(`${type}Form`);
-      form.addEventListener('submit', (e) => { e.preventDefault(); submitActivity(type); });
-      form.addEventListener('input', () => { actDirty[type] = true; });
-      // キーボードの「Enter」で途中保存されないようにする
-      form.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') e.preventDefault(); });
-    });
-    [1, 2, 3].forEach(i => ['a', 'b'].forEach(side => {
-      document.getElementById(`mG${i}${side}`).addEventListener('input', () => {
-        if (matchResultManual) return;
-        matchResult = judgeGames(readGames());
-        renderMatchResult();
-      });
-    }));
-    ['pStart', 'pEnd'].forEach(id => document.getElementById(id).addEventListener('input', calcPracticeMinutes));
-    document.getElementById('gProgress').addEventListener('input', () => {
-      const p = Number(fieldVal('gProgress'));
-      goalStatus = p >= 100 ? '達成' : p > 0 ? '挑戦中' : '未着手';
-      updateProgressText();
-      renderGoalStatus();
-    });
-    document.querySelectorAll('#listKindRow .seg-btn').forEach(btn => {
-      btn.addEventListener('click', () => { listKind = btn.dataset.kind; renderList(); });
-    });
-    document.addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-act]');
-      if (!btn) return;
-      const { act, type, id } = btn.dataset;
-      if (act === 'edit') { closeSheet('detailSheet'); openActivity(type, id); }
-      else if (act === 'del') deleteActivity(type, id);
-      else if (act === 'done') markGoalDone(id);
-    });
-  }
-
-  // ---- 分析のまとめ ----
-  function renderActivitySummary() {
-    const matches = activitiesInPeriod('match', analyticsDays);
-    const wins = matches.filter(x => x.result === '勝ち').length;
-    const losses = matches.filter(x => x.result === '負け').length;
-    const practices = activitiesInPeriod('practice', analyticsDays);
-    const minutes = practices.reduce((n, x) => n + (x.minutes || 0), 0);
-    const goals = activities.goal;
-    const done = goals.filter(x => x.status === '達成').length;
-    const tours = activitiesInPeriod('tournament', analyticsDays);
-    const lastTour = [...tours].sort((a, b) => b.date.localeCompare(a.date))[0];
-    const card = (kind, name, value, sub) =>
-      `<button type="button" class="kpi-card" data-kind="${kind}"><div class="kpi-name">${name}</div><div class="kpi-val">${value}</div><div class="kpi-sub">${escapeHtml(sub)}</div></button>`;
-    const box = document.getElementById('activitySummary');
-    box.innerHTML =
-      card('match', '🏆 試合', `${matches.length}試合`, wins + losses ? `${wins}勝${losses}敗（勝率${Math.round(wins / (wins + losses) * 100)}%）` : '勝敗の記録なし')
-      + card('practice', '🏸 練習', `${practices.length}回`, `合計 ${formatMinutes(minutes)}`)
-      + card('goal', '🎯 目標（全期間）', `${done}/${goals.length}`, '達成した目標')
-      + card('tournament', '🥇 大会', `${tours.length}件`, lastTour?.rank ? `直近：${lastTour.rank}` : '順位の記録なし');
-    box.querySelectorAll('[data-kind]').forEach(b => b.addEventListener('click', () => { listKind = b.dataset.kind; switchTab('list'); }));
-  }
-
-  // ---- カレンダー：選択日の記録 ----
-  function renderDayRecords(date) {
-    const lines = [
-      ...records.filter(r => r.date === date).map(r => `❤️ 健康（${timingDisplay(r.timing)}）${r.weight !== null ? `　${r.weight}kg` : ''}`),
-      ...getFwSessionsForDate(date).map(s => `⚡ フットワーク　${s.achievement ?? '-'}%`),
-      ...activitiesOn(date).map(a => `${ACTIVITY_META[a.type].ico} ${activitySummaryLine(a.type, a.item)}`)
-    ];
-    const box = document.getElementById('scheduleDayRecords');
-    box.innerHTML = `<div class="sub-section-title" style="margin-top:14px;"><span>この日の記録</span><span class="head-sub">${lines.length}件</span></div>`
-      + lines.map(t => `<button type="button" class="record-line" data-open-day>${escapeHtml(t)}</button>`).join('')
-      + '<button type="button" class="btn btn-soft btn-sm" style="width:100%; margin-top:8px;" data-open-day>記録を見る・追加する</button>';
-    box.querySelectorAll('[data-open-day]').forEach(b => b.addEventListener('click', () => openDateDetail(date)));
-  }
-
-  // ====== 毎週の自動登録 ======
-  function normalizeRule(raw) {
-    if (!raw || typeof raw !== 'object' || !raw.title || !isDateStr(raw.startDate)) return null;
-    const weekdays = [...new Set((Array.isArray(raw.weekdays) ? raw.weekdays : []).map(Number))].filter(n => n >= 0 && n <= 6).sort();
-    if (!weekdays.length) return null;
-    const str = (v, n) => String(v ?? '').slice(0, n);
-    return {
-      id: str(raw.id, 80).replace(/[^\w-]/g, '') || newId('rule'),
-      title: str(raw.title, 80),
-      type: SCHEDULE_TYPES.includes(raw.type) ? raw.type : 'その他',
-      weekdays,
-      start: str(raw.start, 5),
-      end: str(raw.end, 5),
-      place: str(raw.place, 120),
-      memo: str(raw.memo, 1000),
-      startDate: raw.startDate,
-      endDate: isDateStr(raw.endDate) ? raw.endDate : '',
-      skipDates: Array.isArray(raw.skipDates) ? raw.skipDates.filter(isDateStr) : [],
-      updatedAt: raw.updatedAt || new Date().toISOString()
-    };
-  }
-
-  function loadScheduleRules() {
-    try {
-      const v = JSON.parse(localStorage.getItem(RULES_KEY) || '[]');
-      scheduleRules = Array.isArray(v) ? v.map(normalizeRule).filter(Boolean) : [];
-    } catch { scheduleRules = []; }
-  }
-
-  function saveScheduleRules() {
-    try { localStorage.setItem(RULES_KEY, JSON.stringify(scheduleRules)); return true; }
-    catch { showToast('保存容量が不足しています'); return false; }
-  }
-
-  // ルールから予定を作る。何度実行しても重複せず、削除した日は復活しない
-  function generateWeeklyEvents(untilStr = '') {
-    if (!scheduleRules.length) return;
-    const today = getLocalDateStr();
-    let until = addDaysStr(today, RULE_WEEKS_AHEAD * 7);
-    if (untilStr > until) until = untilStr;
-    const cap = addDaysStr(today, 730);
-    if (until > cap) until = cap;
-    const have = new Set(scheduleEvents.filter(e => e.ruleId).map(e => `${e.ruleId}|${e.ruleDate}`));
-    const oldest = addDaysStr(today, -366);
-    let added = 0;
-    scheduleRules.forEach(rule => {
-      const last = rule.endDate && rule.endDate < until ? rule.endDate : until;
-      const skip = new Set(rule.skipDates);
-      let date = rule.startDate > oldest ? rule.startDate : oldest;
-      for (; date <= last; date = addDaysStr(date, 1)) {
-        if (!rule.weekdays.includes(new Date(`${date}T12:00:00`).getDay())) continue;
-        if (skip.has(date) || have.has(`${rule.id}|${date}`)) continue;
-        scheduleEvents.push({
-          id: `sch_w_${rule.id}_${date}`, ruleId: rule.id, ruleDate: date, date,
-          title: rule.title, type: rule.type, start: rule.start, end: rule.end, place: rule.place, memo: rule.memo,
-          seriesId: null, createdAt: new Date().toISOString()
-        });
-        added++;
-      }
-    });
-    if (added) {
-      try { persistScheduleEvents(); } catch { showToast('保存容量が不足しています'); }
-    }
-  }
-
-  function skipRuleDate(ev) {
-    const rule = ev?.ruleId && scheduleRules.find(r => r.id === ev.ruleId);
-    if (!rule) return;
-    rule.skipDates = [...new Set([...rule.skipDates, ev.ruleDate])];
-    rule.updatedAt = new Date().toISOString();
-    saveScheduleRules();
-  }
-
-  // バックアップの予定を統合（今ある予定は消さない）
-  function mergeScheduleData(events, rules) {
-    const ruleMap = new Map(scheduleRules.map(r => [r.id, r]));
-    (Array.isArray(rules) ? rules : []).map(normalizeRule).filter(Boolean).forEach(r => {
-      const cur = ruleMap.get(r.id);
-      ruleMap.set(r.id, cur ? { ...r, skipDates: [...new Set([...cur.skipDates, ...r.skipDates])] } : r);
-    });
-    scheduleRules = [...ruleMap.values()];
-    const map = new Map(scheduleEvents.map(e => [String(e.id), e]));
-    (Array.isArray(events) ? events : []).filter(e => e && e.id && isDateStr(e.date) && e.title).forEach(e => {
-      map.set(String(e.id), { ...e, id: String(e.id).replace(/[^\w-]/g, ''), type: SCHEDULE_TYPES.includes(e.type) ? e.type : 'その他' });
-    });
-    scheduleEvents = [...map.values()];
-    saveScheduleRules();
-    persistScheduleEvents();
-    generateWeeklyEvents();
-  }
-
-  function renderRuleWeekdays() {
-    const box = document.getElementById('ruleWeekdays');
-    box.innerHTML = WEEKDAYS.map((w, i) => `<button type="button" class="chip ${ruleWeekdaySet.has(i) ? 'active' : ''}" data-d="${i}" aria-pressed="${ruleWeekdaySet.has(i)}">${w}</button>`).join('');
-    box.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
-      const d = Number(b.dataset.d);
-      if (ruleWeekdaySet.has(d)) ruleWeekdaySet.delete(d); else ruleWeekdaySet.add(d);
-      renderRuleWeekdays();
-    }));
-  }
-
-  function openRuleForm(id = null) {
-    const rule = id ? scheduleRules.find(r => r.id === id) : null;
-    editingRuleId = rule?.id || null;
-    document.getElementById('ruleForm').reset();
-    document.getElementById('ruleSheetTitle').textContent = rule ? '毎週の登録を編集' : '毎週の自動登録';
-    document.getElementById('ruleFromLabel').textContent = rule ? '変更する日（この日以降）*' : '開始日 *';
-    ruleWeekdaySet = new Set(rule ? rule.weekdays : [new Date(`${selectedScheduleDate}T12:00:00`).getDay()]);
-    renderRuleWeekdays();
-    setField('ruleTitle', rule?.title);
-    setField('ruleType', rule?.type || '部活');
-    setField('ruleStart', rule?.start);
-    setField('ruleEnd', rule?.end);
-    setField('rulePlace', rule?.place);
-    setField('ruleMemo', rule?.memo);
-    const today = getLocalDateStr();
-    setField('ruleFrom', rule ? (rule.startDate > today ? rule.startDate : today) : (selectedScheduleDate || today));
-    setField('ruleUntil', rule?.endDate);
-    const del = document.getElementById('ruleDeleteBtn');
-    del.style.display = rule ? 'inline-flex' : 'none';
-    del.onclick = () => deleteRule(editingRuleId);
-    openSheet('ruleSheet');
-  }
-
-  // 今日（指定日）以降の、手直ししていない自動予定を取り除く
-  function removeFutureRuleEvents(ruleId, fromDate) {
-    scheduleEvents = scheduleEvents.filter(e => !(e.ruleId === ruleId && !e.edited && e.date >= fromDate));
-  }
-
-  function saveRule(ev) {
-    ev.preventDefault();
-    const title = fieldVal('ruleTitle').trim();
-    const start = fieldVal('ruleStart'), end = fieldVal('ruleEnd');
-    let from = fieldVal('ruleFrom');
-    const until = fieldVal('ruleUntil');
-    if (!ruleWeekdaySet.size) { showToast('曜日を1つ以上選んでください'); return; }
-    if (!title) { showToast('予定名を入力してください'); return; }
-    if (!from) { showToast('開始日を選んでください'); return; }
-    const today = getLocalDateStr();
-    const old = editingRuleId && scheduleRules.find(r => r.id === editingRuleId);
-    if (old && from < today) from = today;
-    if (until && until < from) { showToast('終了日は開始日以降にしてください'); return; }
-    if (start && end && end <= start) { showToast('終了時間は開始より後にしてください'); return; }
-    const rule = normalizeRule({
-      id: old?.id, title, type: fieldVal('ruleType'), weekdays: [...ruleWeekdaySet], start, end,
-      place: fieldVal('rulePlace').trim(), memo: fieldVal('ruleMemo').trim(),
-      startDate: from, endDate: until, skipDates: old?.skipDates || []
-    });
-    if (old) {
-      removeFutureRuleEvents(rule.id, from);
-      scheduleRules = scheduleRules.map(r => r.id === rule.id ? rule : r);
-    } else {
-      scheduleRules.push(rule);
-    }
-    if (!saveScheduleRules()) return;
-    persistScheduleEvents();
-    generateWeeklyEvents();
-    closeSheet('ruleSheet');
-    renderCalendar();
-    showToast('毎週の予定を自動登録しました ✓');
-  }
-
-  function deleteRule(id) {
-    const rule = scheduleRules.find(r => r.id === id);
-    if (!rule || !confirm(`「${rule.title}」の毎週登録を削除しますか？\n今日以降の自動予定も削除されます（過去の予定と、個別に編集した予定は残ります）。`)) return;
-    removeFutureRuleEvents(id, getLocalDateStr());
-    scheduleRules = scheduleRules.filter(r => r.id !== id);
-    saveScheduleRules();
-    persistScheduleEvents();
-    closeSheet('ruleSheet');
-    renderCalendar();
-    showToast('毎週の自動登録を削除しました');
-  }
-
-  function renderRuleList() {
-    const box = document.getElementById('ruleList');
-    if (!scheduleRules.length) {
-      box.innerHTML = '<div class="hint">「毎週 月・水は部活」のように設定すると、予定が自動で入ります。</div>';
-      return;
-    }
-    box.innerHTML = scheduleRules.map(r => `<div class="schedule-item" style="--event-color:${SCHEDULE_COLORS[r.type]}"><div class="schedule-item-head"><div><div class="schedule-item-title">${escapeHtml(r.title)}</div><div class="schedule-meta">毎週 ${r.weekdays.map(d => WEEKDAYS[d]).join('・')}　${escapeHtml(r.start)}${r.end ? `〜${escapeHtml(r.end)}` : ''}${r.place ? `　📍${escapeHtml(r.place)}` : ''}\n${escapeHtml(r.startDate)} から${r.endDate ? ` ${escapeHtml(r.endDate)} まで` : '（終了日なし）'}</div></div><button type="button" class="btn btn-outline btn-sm" data-rule="${r.id}">編集</button></div></div>`).join('');
-    box.querySelectorAll('[data-rule]').forEach(b => b.addEventListener('click', () => openRuleForm(b.dataset.rule)));
-  }
-
-  // ====== 初期化 ======
-  (function init() {
+    loadState();
+    applyTagSettings();
+    applyAppearance();
     loadScheduleEvents();
     loadScheduleRules();
     generateWeeklyEvents();
-    loadState();
     loadActivities();
     populateFilterSelects();
     applySettingsToUi();
@@ -5749,6 +4019,13 @@ const CUSTOM_FIELD_TYPES = [
     resetForm();
     ACTIVITY_TYPES.forEach(t => resetActivityForm(t));
     initActivityEvents();
+    initViewEvents();
+    initSettingsEvents();
+    restoreHealthDraft();
+    // 健康記録の入力途中の内容を下書きとして残す
+    ['input', 'click', 'change'].forEach(type => document.getElementById('tab-input').addEventListener(type, scheduleHealthDraft));
+    ['cfInputSaveBtn', 'cfInputClearBtn'].forEach(id => document.getElementById(id).addEventListener('click', scheduleHealthDraft));
+    window.addEventListener('pagehide', saveHealthDraftNow);
     syncFootworkEntries(false);
     renderBackupStatus();
     renderAutoBackupSection();
@@ -5756,23 +4033,14 @@ const CUSTOM_FIELD_TYPES = [
 
     const hash = window.location.hash.replace('#', '');
     switchTab(TAB_SUBTITLES[hash] ? hash : 'home');
-    if (hash === 'data') {
-      openSettingsSheet('dataSection');
-    } else if (hash === 'profile') {
-      openSettingsSheet('myProfileSection');
-    } else if (hash === 'settings') {
-      openSettingsSheet();
-    } else if (hash === 'customfields') {
-      openSettingsSheet('customFieldsConfigSection');
-    } else if (hash === 'tags') {
-      openSettingsSheet('tagCustomSection');
-    } else if (hash === 'fwconfig') {
-      openSettingsSheet('fwConfigSection');
-    } else if (hash === 'about') {
-      openSettingsSheet('aboutSection');
-    }
-  })();
+    const sections = { data: 'dataSection', profile: 'myProfileSection', customfields: 'customFieldsConfigSection', tags: 'tagCustomSection', fwconfig: 'fwConfigSection', about: 'aboutSection' };
+    if (hash === 'settings') openSettingsSheet();
+    else if (sections[hash]) openSettingsSheet(sections[hash]);
+  }
+  document.addEventListener('DOMContentLoaded', appInit);
 </script>
-<script src="./enhancements.js"></script>
+<script src="app-records.js"></script>
+<script src="app-views.js"></script>
+<script src="app-settings.js"></script>
 </body>
 </html>

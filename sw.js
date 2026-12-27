@@ -2,8 +2,10 @@ const CACHE_NAME = 'badminton-record-v5';
 const PRECACHE_URLS = [
   './',
   './index.html',
-  './enhancements.css',
-  './enhancements.js',
+  './app-plus.css',
+  './app-records.js',
+  './app-views.js',
+  './app-settings.js',
   './manifest.json',
   './icon-192.png',
   './icon-512.png'
@@ -45,15 +47,9 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // HTML / CSS / JS はネットワーク優先（更新反映を早くしつつオフライン時はキャッシュ表示）
+  // HTML はネットワーク優先（更新反映を早くしつつオフライン時はキャッシュ表示）
   const accept = req.headers.get('accept') || '';
-  if (
-    req.mode === 'navigate' ||
-    accept.includes('text/html') ||
-    url.pathname.endsWith('.html') ||
-    url.pathname.endsWith('.css') ||
-    url.pathname.endsWith('.js')
-  ) {
+  if (req.mode === 'navigate' || accept.includes('text/html') || url.pathname.endsWith('.html')) {
     event.respondWith(
       fetch(req)
         .then((res) => {
@@ -68,7 +64,23 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 静的アセットはキャッシュ優先
+  // アプリ本体の JS・CSS もネットワーク優先（HTML と版がずれないようにする）
+  if (url.pathname.endsWith('.js') || url.pathname.endsWith('.css')) {
+    event.respondWith(
+      fetch(req, { cache: 'no-cache' })
+        .then((res) => {
+          if (res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+          }
+          return res;
+        })
+        .catch(() => caches.match(req))
+    );
+    return;
+  }
+
+  // 画像などの静的ファイルはキャッシュ優先
   event.respondWith(
     caches.match(req).then((cached) => {
       if (cached) return cached;

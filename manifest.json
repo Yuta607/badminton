@@ -1,13 +1,13 @@
 {
   "name": "バドミントン部 体組成・練習記録",
   "short_name": "バド記録",
-  "description": "毎日の体組成・疲労度・練習メニュー・試合・食事・ガットをスマホで簡単管理できる記録アプリ",
+  "description": "毎日の体組成・疲労度・練習メニューをスマホで簡単管理できる記録アプリ",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#f3f6fb",
-  "theme_color": "#1d4ed8",
+  "background_color": "#f1f5f9",
+  "theme_color": "#2563eb",
   "lang": "ja",
   "icons": [
     {
@@ -38,67 +38,73 @@
   "shortcuts": [
     {
       "name": "試合を記録",
-      "short_name": "試合",
+      "short_name": "試合を記録",
       "url": "./#match",
       "icons": [
         {
           "src": "./icon-192.png",
-          "sizes": "192x192"
+          "sizes": "192x192",
+          "type": "image/png"
         }
       ]
     },
     {
       "name": "練習を記録",
-      "short_name": "練習",
+      "short_name": "練習を記録",
       "url": "./#practice",
       "icons": [
         {
           "src": "./icon-192.png",
-          "sizes": "192x192"
+          "sizes": "192x192",
+          "type": "image/png"
         }
       ]
     },
     {
       "name": "健康を記録",
-      "short_name": "健康",
+      "short_name": "健康を記録",
       "url": "./#input",
       "icons": [
         {
           "src": "./icon-192.png",
-          "sizes": "192x192"
+          "sizes": "192x192",
+          "type": "image/png"
         }
       ]
     },
     {
       "name": "食事を記録",
-      "short_name": "食事",
-      "url": "./#meal",
+      "short_name": "食事を記録",
+      "url": "./#food",
       "icons": [
         {
           "src": "./icon-192.png",
-          "sizes": "192x192"
+          "sizes": "192x192",
+          "type": "image/png"
         }
       ]
     },
     {
       "name": "ガットを記録",
-      "short_name": "ガット",
+      "short_name": "ガットを記録",
       "url": "./#gut",
       "icons": [
         {
           "src": "./icon-192.png",
-          "sizes": "192x192"
+          "sizes": "192x192",
+          "type": "image/png"
         }
       ]
     },
     {
       "name": "カレンダー",
-      "short_name": "予定",
+      "short_name": "カレンダー",
       "url": "./#calendar",
       "icons": [
         {
           "src": "./icon-192.png",
-          "sizes": "192x192"
+          "sizes": "192x192",
+          "type": "image/png"
         }
       ]
     }
