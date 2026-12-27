@@ -1,6 +1,6 @@
-/* バド記録 v4.0.0 ― ダイアログ、設定画面、バックアップ・復元、プロフィール
+/* バド記録 v4.1.0 ― ダイアログ、設定画面、バックアップ・復元、プロフィール
    index.html の本体スクリプトと同じグローバル変数を使います。index.html と同じフォルダに置いてください。 */
-(window.BR_LOADED = window.BR_LOADED || {}).settings = '4.0.0';
+(window.BR_LOADED = window.BR_LOADED || {}).settings = '4.1.0';
 
 // ====== 独自ダイアログ（alert / confirm の代わり） ======
 let dialogQueue = Promise.resolve();
@@ -1069,7 +1069,7 @@ function exportCsv() {
     const avg = nums.length ? Math.round(nums.reduce((a, b) => a + Number(b), 0) / nums.length) : '';
     const reps = fw.length ? fw.reduce((a, b) => a + (Number(b.playedCount) || 0), 0) : '';
     return [
-      r.date, timingDisplay(r.timing), r.height ?? '', r.weight ?? '', r.bmi ?? '',
+      r.date, r.timing || '', r.height ?? '', r.weight ?? '', r.bmi ?? '',
       r.muscle ?? '', r.bone ?? '', r.bodyFat ?? '', r.sleep ?? '', r.fatigue ?? '',
       (r.tensions || []).join('・'), (r.menus || []).join('・'), avg, reps, r.menuNote || '', r.memo || '', ...formatCustomValuesForCsv(r.customValues)
     ].map(csvEscape).join(',');
@@ -1391,6 +1391,12 @@ function addManualPlayer() {
 
 // ====== 更新履歴・使い方 ======
 const CHANGELOG = [
+  ['v4.1.0（2026-12-28）', [
+    '測定タイミングを画面からなくし、健康記録は1日1件にしました（過去の記録は残ります）',
+    'ホームに今日の予定・今週の練習・ガットの日数を表示',
+    '試合画面に相手ごと・ペアごとの対戦成績を追加',
+    'グラフの項目を選択式にしてコンパクトにしました'
+  ]],
   ['v4.0.0（2026-12-27）', [
     'ホームに「食事」「ガット」を追加',
     '試合記録を参考画面の構成に変更（シングルス／ダブルス、1〜3セット、大会の紐づけ、ゲームカウント、途中棄権）',
@@ -1408,7 +1414,7 @@ const GUIDE = [
   ['試合・食事・ガット', '上の日付をタップすると日付を変えられます。「登録」で保存、「送信」で内容をLINEなどに送るかコピーできます。'],
   ['健康記録', '入力途中の内容は自動で下書き保存されます。「前回コピー」はコピーする項目を選べます。'],
   ['予定', 'カレンダーの「予定を追加」は1件ずつ（繰り返しもできます）。部活など決まった曜日の予定は「毎週の自動登録」が便利です。'],
-  ['分析・一覧', '分析では期間やタイミングを絞ってグラフを確認できます。一覧ではキーワードで全記録を探せます。'],
+  ['分析・一覧', '分析では期間と項目を選んでグラフを確認できます。一覧ではキーワードで全記録を探せます。'],
   ['バックアップ', 'データはこの端末のブラウザ内に保存されます。機種変更や誤削除に備えて、設定から定期的に JSON 保存してください。']
 ];
 

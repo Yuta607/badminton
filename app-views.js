@@ -1,6 +1,6 @@
-/* バド記録 v4.0.0 ― 分析・一覧・詳細表示・共有レポート・カレンダー・予定管理
+/* バド記録 v4.1.0 ― 分析・一覧・詳細表示・共有レポート・カレンダー・予定管理
    index.html と同じフォルダに置いてください。 */
-(window.BR_LOADED = window.BR_LOADED || {}).views = '4.0.0';
+(window.BR_LOADED = window.BR_LOADED || {}).views = '4.1.0';
 
 // ====== 期間 ======
 let analyticsPeriod = '0';
@@ -94,10 +94,10 @@ function renderAnalytics() {
   if (!metrics.some(m => m.key === activeMetric)) activeMetric = 'weight';
   const metric = metrics.find(m => m.key === activeMetric);
   const mWrap = document.getElementById('metricChips');
-  mWrap.innerHTML = metrics.map(m =>
-    `<button type="button" class="metric-chip ${m.isFw ? 'fw-chip' : ''} ${activeMetric === m.key ? 'active' : ''}" data-m="${escapeHtml(m.key)}">${escapeHtml(m.label)}</button>`
-  ).join('');
-  mWrap.querySelectorAll('.metric-chip').forEach(btn => btn.addEventListener('click', () => { activeMetric = btn.dataset.m; renderAnalytics(); }));
+  mWrap.innerHTML = `<select id="metricSelect" class="compare-select" aria-label="グラフの項目">${metrics.map(m =>
+    `<option value="${escapeHtml(m.key)}" ${activeMetric === m.key ? 'selected' : ''}>項目：${escapeHtml(m.label)}</option>`
+  ).join('')}</select>`;
+  mWrap.firstElementChild.addEventListener('change', e => { activeMetric = e.target.value; renderAnalytics(); });
 
   const sel = document.getElementById('compareSelect');
   if (compareMetric === activeMetric || !metrics.some(m => m.key === compareMetric)) compareMetric = '';
@@ -120,7 +120,7 @@ function renderChart(metric, second, range, timing) {
   const container = document.getElementById('chartContainer');
   const hint = document.getElementById('chartScrollHint');
   const legend = document.getElementById('chartLegend');
-  const daily = document.getElementById('dailyAvgToggle').checked || !!second;
+  const daily = true; // 1日に複数の記録があるときは平均で表示
   let a = metricPoints(metric, range, timing);
   let b = second ? metricPoints(second, range, timing) : [];
   if (daily) { a = dailyAverage(a); b = dailyAverage(b); }
@@ -1116,7 +1116,7 @@ function renderScheduleSearch() {
 
 function renderDayRecords(date) {
   const lines = [
-    ...records.filter(r => r.date === date).map(r => `❤️ 健康（${timingDisplay(r.timing)}）${r.weight !== null ? `　${r.weight}kg` : ''}`),
+    ...records.filter(r => r.date === date).map(r => `❤️ 健康${r.weight !== null ? `　${r.weight}kg` : ''}`),
     ...getFwSessionsForDate(date).map(s => `⚡ フットワーク　${s.achievement ?? '-'}%`),
     ...activitiesOn(date).map(a => `${ACTIVITY_META[a.type].ico} ${activitySummaryLine(a.type, a.item)}`)
   ];

@@ -1,6 +1,6 @@
-/* バド記録 v4.0.0 ― 記録画面（試合・練習・目標・大会・食事・ガット）、送信、健康記録の下書き
+/* バド記録 v4.1.0 ― 記録画面（試合・練習・目標・大会・食事・ガット）、送信、健康記録の下書き
    index.html の本体スクリプトと同じグローバル変数を使います。index.html と同じフォルダに置いてください。 */
-(window.BR_LOADED = window.BR_LOADED || {}).records = '4.0.0';
+(window.BR_LOADED = window.BR_LOADED || {}).records = '4.1.0';
 
 // ====== 共通 ======
 const fieldVal = (id) => document.getElementById(id).value;
@@ -364,7 +364,61 @@ function activityCardHtml(type, x, opts = {}) {
   return `<div class="rec-card act-card"><div class="rec-top"><span class="rec-date">${meta.ico} ${escapeHtml(dateText)}</span><div class="pill-row">${pills}</div></div>${body}${actions}</div>`;
 }
 
+let h2hMode = 'opponent';
+
+// 相手ごと・ペアごとの勝敗
+function renderHeadToHead() {
+  const tabs = document.getElementById('h2hTabs'), box = document.getElementById('h2hList');
+  tabs.innerHTML = [['opponent', '相手ごと'], ['partner', 'ペアごと']].map(([k, l]) => `<button type="button" class="chip ${h2hMode === k ? 'active' : ''}" data-h2h="${k}" aria-pressed="${h2hMode === k}">${l}</button>`).join('');
+  tabs.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { h2hMode = b.dataset.h2h; renderHeadToHead(); }));
+  const groups = new Map();
+  sortedActivities('match').forEach(m => { // 新しい順
+    let name = '';
+    if (h2hMode === 'opponent') name = [m.opponent, m.format === 'singles' ? '' : m.opponent2].map(v => (v || '').trim()).filter(Boolean).sort().join('・');
+    else if (m.format === 'doubles') name = (m.partner || '').trim();
+    if (!name) return;
+    if (!groups.has(name)) groups.set(name, { name, list: [], win: 0, lose: 0 });
+    const g = groups.get(name);
+    g.list.push(m);
+    if (m.result === '勝ち') g.win++;
+    if (m.result === '負け') g.lose++;
+  });
+  const row = g => {
+    const rate = g.win + g.lose ? `勝率${Math.round(g.win / (g.win + g.lose) * 100)}%` : '勝敗なし';
+    return `<details class="h2h-row"><summary><span class="h2h-name">${escapeHtml(g.name)}</span><span class="h2h-score">${g.win}勝${g.lose}敗<small>${rate}</small></span></summary>`
+      + g.list.slice(0, 5).map(m => `<div class="h2h-line">${escapeHtml(formatDateJp(m.date))}　${escapeHtml(m.result || '')}　${escapeHtml(scoreText(m.games) || '')}${m.review ? `<div class="head-sub">${escapeHtml(m.review)}</div>` : ''}</div>`).join('')
+      + '</details>';
+  };
+  const list = [...groups.values()].sort((a, b) => b.list.length - a.list.length);
+  box.innerHTML = list.length ? list.map(row).join('')
+    : `<div class="hint">${h2hMode === 'opponent' ? '相手の名前を入れて試合を登録すると、ここに勝敗が出ます。' : 'ダブルスでパートナー名を入れて登録すると、ここに勝敗が出ます。'}</div>`;
+}
+
+// ホームの「今日の状況」
+function renderHomeSummary() {
+  const box = document.getElementById('homeSummary');
+  if (!box) return;
+  const today = getLocalDateStr(), from = weekStartOf(today);
+  const events = scheduleEventsForDate(today);
+  const minutes = activities.practice.filter(p => p.date >= from && p.date <= today).reduce((a, p) => a + (Number(p.minutes) || 0), 0);
+  const gut = sortedActivities('gut').find(g => g.date <= today);
+  const days = gut ? Math.round((new Date(`${today}T12:00:00`) - new Date(`${gut.date}T12:00:00`)) / 86400000) : null;
+  const tile = (go, label, value, sub) => `<button type="button" class="home-tile" data-go="${go}"><span class="lbl">${label}</span><strong>${escapeHtml(value)}</strong><span class="sub">${escapeHtml(sub || '\u00a0')}</span></button>`;
+  box.innerHTML = tile('calendar', '今日の予定', events.length ? events[0].title : 'なし', events.length ? `${events[0].start || '時間未定'}${events.length > 1 ? `　ほか${events.length - 1}件` : ''}` : '')
+    + tile('practice', '今週の練習', minutes ? formatMinutes(minutes) : '0分', settings.goalWeekMinutes ? `目標 ${formatMinutes(settings.goalWeekMinutes)}` : '')
+    + tile('gut', 'ガット', gut ? (days === 0 ? '今日張った' : `${days}日目`) : '未登録', gut ? (gut.racket || '張ってから') : '');
+  box.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => {
+    if (b.dataset.go === 'calendar') {
+      selectedScheduleDate = today;
+      calYear = Number(today.slice(0, 4));
+      calMonth = Number(today.slice(5, 7)) - 1;
+    }
+    switchTab(b.dataset.go);
+  }));
+}
+
 function renderActivityList(type) {
+  if (type === 'match') renderHeadToHead();
   const items = sortedActivities(type);
   document.getElementById(`${type}Count`).textContent = `${items.length}件`;
   document.getElementById(`${type}List`).innerHTML = items.length
@@ -1207,7 +1261,7 @@ async function openHealthForDate(date) {
 }
 
 const COPY_FIELDS = [
-  ['height', '身長'], ['timing', '測定タイミング'], ['menus', '練習メニュー・補足'], ['weight', '体重'], ['muscle', '筋肉量'],
+  ['height', '身長'], ['menus', '練習メニュー・補足'], ['weight', '体重'], ['muscle', '筋肉量'],
   ['bone', '推定骨量'], ['bodyFat', '体脂肪率'], ['sleep', '睡眠時間'], ['fatigue', '疲労度'], ['tensions', '体の張り'],
   ['memo', '体調・メモ'], ['custom', '追加項目']
 ];
@@ -1222,7 +1276,7 @@ async function copyPreviousRecord() {
   if (!prev) { showToast('まだコピーできる過去の記録がありません'); return; }
   const picked = await openDialog({
     title: '前回の記録からコピー',
-    message: `${formatDateJp(prev.date)}（${timingDisplay(prev.timing)}）の記録から、コピーする項目を選んでください。`,
+    message: `${formatDateJp(prev.date)}の記録から、コピーする項目を選んでください。`,
     html: `<div class="check-grid">${COPY_FIELDS.map(([k, l]) => `<label><input type="checkbox" value="${k}" ${settings.copyFields.includes(k) ? 'checked' : ''}>${l}</label>`).join('')}</div>`,
     buttons: [
       { label: 'キャンセル', value: null },

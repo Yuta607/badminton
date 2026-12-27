@@ -1302,6 +1302,7 @@
 
     <!-- ====== 0. ホーム（5つのカード） ====== -->
     <section id="tab-home" class="tab-pane active">
+      <div class="home-summary" id="homeSummary"></div>
       <div class="home-grid">
         <button type="button" class="home-card" data-screen="match" onclick="switchTab('match')">
           <span class="home-ico" aria-hidden="true">🏆</span>
@@ -1382,7 +1383,7 @@
         <div class="field">
           <label class="f-label" for="inputDate">日付</label>
           <input type="date" id="inputDate">
-          <div class="rule-note">ルール：同じ日でも<strong>測定タイミング</strong>が違えば別記録として複数保存できます（同日・同タイミングは上書き編集）。</div>
+          <div class="rule-note">健康記録は1日1件です。同じ日に保存すると、入力した項目を追記・更新します。</div>
           <div class="same-day-box" id="sameDayBox" style="display:none;">
             <div>この日の記録（タップで読み込み・編集）：</div>
             <div class="same-day-pills" id="sameDayPills"></div>
@@ -1390,11 +1391,11 @@
         </div>
 
         <div class="banner dup-warn" id="duplicateBanner" style="display:none;">
-          <div id="duplicateText">この日付・タイミングの記録がすでにあります</div>
+          <div id="duplicateText">この日の記録がすでにあります</div>
           <button type="button" class="btn btn-primary btn-xs" onclick="loadDuplicateForEdit()">読み込んで編集</button>
         </div>
 
-        <div class="field">
+        <div class="field" style="display:none;">
           <div class="field-label-row">
             <label class="f-label">測定タイミング（任意・もう一度タップで解除）</label>
             <span class="head-sub" id="timingLabelCurrent">未指定</span>
@@ -1568,6 +1569,11 @@
           <button type="submit" class="ref-btn" id="matchSaveBtn">登録</button>
         </div>
       </form>
+      <div class="card">
+        <div class="card-head"><h2>対戦成績</h2></div>
+        <div class="h2h-tabs" id="h2hTabs"></div>
+        <div id="h2hList"></div>
+      </div>
       <div class="card">
         <div class="card-head"><h2>試合の記録</h2><span class="head-sub" id="matchCount">0件</span></div>
         <div id="matchList"></div>
@@ -1756,7 +1762,7 @@
             <div><label class="f-label" for="rangeTo">終了日</label><input type="date" id="rangeTo"></div>
           </div>
         </div>
-        <div class="field" style="margin-bottom:0;">
+        <div class="field" style="display:none;">
           <label class="f-label" for="analyticsTimingFilter">測定タイミング絞り込み</label>
           <select id="analyticsTimingFilter"></select>
         </div>
@@ -1770,7 +1776,7 @@
         <div class="metric-chips" id="metricChips"></div>
         <select id="compareSelect" class="compare-select" aria-label="重ねて比較する項目"></select>
         <div class="chart-tools">
-          <label class="check-label"><input type="checkbox" id="dailyAvgToggle">日ごとの平均</label>
+          <label class="check-label" style="display:none;"><input type="checkbox" id="dailyAvgToggle">日ごとの平均</label>
           <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer; font-weight:700; color:#334155;">
             <input type="checkbox" id="avgLineToggle" checked style="width:16px; height:16px; accent-color:var(--primary);">
             平均ライン
@@ -1916,7 +1922,7 @@
         </div>
         <div id="listHealthBlock">
         <div class="grid-2" style="margin-bottom:8px;">
-          <select id="listTimingFilter" aria-label="タイミング絞り込み"></select>
+          <select id="listTimingFilter" aria-label="タイミング絞り込み" style="display:none;"></select>
           <select id="listMenuFilter" aria-label="メニュー絞り込み"></select>
         </div>
         <div style="display:flex; gap:8px; margin-bottom:10px;">
@@ -2066,7 +2072,7 @@
             <label class="f-label" for="cfgDefaultBone">初期値：推定骨量 (kg)</label>
             <input type="number" id="cfgDefaultBone" step="0.1" inputmode="decimal" placeholder="任意" autocomplete="off">
           </div>
-          <div class="field">
+          <div class="field" style="display:none;">
             <label class="f-label" for="cfgDefaultTiming">よく使うタイミング</label>
             <select id="cfgDefaultTiming"></select>
           </div>
@@ -2119,7 +2125,7 @@
         <div class="tag-tabs">
           <button type="button" class="tag-tab-btn active" id="tagTabMenus" onclick="switchTagCustomTab('menus')">練習メニュー</button>
           <button type="button" class="tag-tab-btn" id="tagTabTensions" onclick="switchTagCustomTab('tensions')">体の張り・部位</button>
-          <button type="button" class="tag-tab-btn" id="tagTabTimings" onclick="switchTagCustomTab('timings')">測定タイミング</button>
+          <button type="button" class="tag-tab-btn" id="tagTabTimings" style="display:none;" onclick="switchTagCustomTab('timings')">測定タイミング</button>
           <button type="button" class="tag-tab-btn" id="tagTabTypes" onclick="switchTagCustomTab('types')">予定の種類</button>
         </div>
 
@@ -2237,7 +2243,7 @@
           <span>未入力の日も自動で記録を作成する</span>
           <input type="checkbox" id="cfgFwAutoCreate" checked>
         </div>
-        <div class="setting-row">
+        <div class="setting-row" style="display:none;">
           <span>自動作成時のタイミング</span>
           <select id="cfgFwTiming" style="width:auto; min-height:34px; padding:4px 8px; font-size:0.82rem;"></select>
         </div>
@@ -2271,7 +2277,7 @@
         </div>
 
         <div class="version-row">
-          <strong id="aboutVersionText">バージョン：v4.0.0</strong>
+          <strong id="aboutVersionText">バージョン：v4.1.0</strong>
           <span id="aboutDataSummaryText">記録 0件・自動履歴 0件</span>
         </div>
 
@@ -2455,7 +2461,7 @@
 
 <script>
   // ====== 設定定数 ======
-  const APP_VERSION = 'v4.0.0';
+  const APP_VERSION = 'v4.1.0';
   const APP_RELEASE_DATE = '2026-12-27';
   const FOOTWORK_URL = 'https://yuta607.github.io/-/';
   const PRODUCTION_ORIGIN = 'https://yuta607.github.io';
@@ -2834,7 +2840,7 @@ const CUSTOM_FIELD_TYPES = [
   }
 
   function timingDisplay(t) {
-    return normalizeTiming(t) || '未指定';
+    return ''; // 測定タイミングは画面に出さない（保存データは残す）
   }
 
   function normalizeTagItems(savedList, defaults) {
@@ -3125,9 +3131,7 @@ const CUSTOM_FIELD_TYPES = [
   }
 
   function applyFwEntryToRecords(entry) {
-    let target = records.find(r => r.date === entry.date && r.timing === settings.fwDefaultTiming)
-      || records.filter(r => r.date === entry.date && r.timing !== '朝').sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)))[0]
-      || records.filter(r => r.date === entry.date).sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)))[0];
+    let target = records.filter(r => r.date === entry.date).sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)))[0];
 
     const line = formatFwNoteLine(entry);
     const sessionCopy = {
@@ -3161,7 +3165,7 @@ const CUSTOM_FIELD_TYPES = [
       records.push(normalizeRecord({
         id: `rec_fw_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
         date: entry.date,
-        timing: settings.fwDefaultTiming,
+        timing: '',
         menus: ['フットワーク'],
         menuNote: line,
         footworkSessions: [sessionCopy],
@@ -3269,6 +3273,7 @@ const CUSTOM_FIELD_TYPES = [
     }
 
     if (tab === 'home') {
+      renderHomeSummary();
       renderBackupStatus();
     } else if (ACTIVITY_TYPES.includes(tab)) {
       showActivityScreen(tab);
@@ -3467,7 +3472,7 @@ const CUSTOM_FIELD_TYPES = [
       box.style.display = 'block';
       pills.innerHTML = sameDay.map(r => {
         const w = r.weight !== null ? ` ${r.weight}kg` : (r.footworkSessions?.length ? ' FW' : '');
-        return `<button type="button" class="same-day-pill js-same-day-pill" data-id="${escapeHtml(r.id)}">${escapeHtml(timingDisplay(r.timing))}${escapeHtml(w)}</button>`;
+        return `<button type="button" class="same-day-pill js-same-day-pill" data-id="${escapeHtml(r.id)}">${escapeHtml(w.trim() || '記録')}</button>`;
       }).join('');
       pills.querySelectorAll('.js-same-day-pill').forEach(btn => {
         btn.addEventListener('click', () => startEditRecord(btn.dataset.id));
@@ -3477,11 +3482,11 @@ const CUSTOM_FIELD_TYPES = [
       pills.innerHTML = '';
     }
 
-    const dup = records.find(r => r.date === dateStr && r.timing === selectedTiming && r.id !== editingRecordId);
+    const dup = editingRecordId ? null : latestRecordOn(dateStr);
     const dupBanner = document.getElementById('duplicateBanner');
     if (dup) {
       document.getElementById('duplicateText').textContent =
-        `「${formatDateJp(dateStr)}・${timingDisplay(selectedTiming)}」の記録がすでにあります`;
+        `${formatDateJp(dateStr)}の記録があります。保存すると追記・更新します`;
       dupBanner.style.display = 'flex';
       dupBanner.dataset.dupId = dup.id;
     } else {
@@ -3502,7 +3507,7 @@ const CUSTOM_FIELD_TYPES = [
     editingRecordId = r.id;
     document.getElementById('formHeading').textContent = '記録を編集';
     document.getElementById('editModeBanner').style.display = 'flex';
-    document.getElementById('editModeLabel').textContent = `${formatDateJp(r.date)}（${timingDisplay(r.timing)}）を編集中`;
+    document.getElementById('editModeLabel').textContent = `${formatDateJp(r.date)}を編集中`;
     document.getElementById('inputDate').value = r.date;
     selectedTiming = r.timing;
     renderTimingChips();
@@ -3542,7 +3547,7 @@ const CUSTOM_FIELD_TYPES = [
     document.getElementById('editModeBanner').style.display = 'none';
     const d = overrideDate || getLocalDateStr();
     document.getElementById('inputDate').value = d;
-    selectedTiming = (settings.autoApplyDefaults && settings.defaultTiming) ? settings.defaultTiming : '';
+    selectedTiming = '';
     renderTimingChips();
     draftCustomValues = {};
     renderCustomFieldCards();
@@ -3570,18 +3575,39 @@ const CUSTOM_FIELD_TYPES = [
     markHealthClean();
   }
 
+  function latestRecordOn(date) {
+    return records.filter(r => r.date === date).sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)))[0] || null;
+  }
+
+  // 空欄は前の値を残し、入力した項目だけを反映する
+  function mergeHealthRecord(old, next) {
+    const out = { ...old };
+    const empty = v => v === null || v === undefined || v === '';
+    ['height', 'weight', 'bmi', 'muscle', 'bone', 'bodyFat', 'sleep', 'fatigue'].forEach(k => { if (!empty(next[k])) out[k] = next[k]; });
+    // 自動で入った初期値は、記録済みの値を上書きしない
+    [['height', 'heightAutoTag'], ['bone', 'boneAutoTag'], ['sleep', 'sleepAutoTag']].forEach(([k, id]) => {
+      const tag = document.getElementById(id);
+      if (tag && tag.style.display !== 'none' && !empty(old[k])) out[k] = old[k];
+    });
+    out.tensions = [...new Set([...(old.tensions || []), ...next.tensions])];
+    out.menus = [...new Set([...(old.menus || []), ...next.menus])];
+    ['menuNote', 'memo'].forEach(k => {
+      if (next[k] && !(old[k] || '').includes(next[k])) out[k] = old[k] ? `${old[k]}\n${next[k]}` : next[k];
+    });
+    out.customValues = { ...old.customValues, ...next.customValues };
+    out.footworkSessions = next.footworkSessions.length ? next.footworkSessions : old.footworkSessions;
+    out.autoBmi = next.autoBmi;
+    out.updatedAt = next.updatedAt;
+    return out;
+  }
+
   async function saveCurrentRecord() {
     const date = document.getElementById('inputDate').value;
     if (!date) { showToast('日付を選択してください'); return; }
 
-    const dup = records.find(r => r.date === date && r.timing === selectedTiming && r.id !== editingRecordId);
     const wasEditing = !!editingRecordId;
-    let targetId = editingRecordId;
-    if (dup) {
-      const ok = await askConfirm(`「${formatDateJp(date)}・${timingDisplay(selectedTiming)}」の記録がすでにあります。\n（別記録として残したい場合は「測定タイミング」を変えてください）`, { title: '既存の記録を上書きしますか？', okText: '上書きする' });
-      if (!ok) return;
-      targetId = dup.id;
-    }
+    const dup = wasEditing ? null : latestRecordOn(date);
+    const targetId = editingRecordId || dup?.id;
 
     const height = toNumOrNull(document.getElementById('inputHeight').value);
     const weight = toNumOrNull(document.getElementById('inputWeight').value);
@@ -3638,7 +3664,8 @@ const CUSTOM_FIELD_TYPES = [
     });
 
     const idx = records.findIndex(r => r.id === obj.id);
-    if (idx >= 0) records[idx] = obj;
+    if (dup) records[idx] = mergeHealthRecord(dup, obj);
+    else if (idx >= 0) records[idx] = obj;
     else records.push(obj);
     saveRecords();
 
@@ -3660,7 +3687,7 @@ const CUSTOM_FIELD_TYPES = [
   async function deleteRecord(id) {
     const r = records.find(i => i.id === id);
     if (!r) return;
-    if (!await askConfirm(`${formatDateJp(r.date)}（${timingDisplay(r.timing)}）の記録を削除します。`, { title: '削除しますか？', okText: '削除', danger: true })) return;
+    if (!await askConfirm(`${formatDateJp(r.date)}の記録を削除します。`, { title: '削除しますか？', okText: '削除', danger: true })) return;
     captureAutoBackup('delete');
     records = records.filter(i => i.id !== id);
     saveRecords();
@@ -3743,7 +3770,7 @@ const CUSTOM_FIELD_TYPES = [
           <span class="rec-date">${formatDateJp(r.date)}</span>
           <div style="display:flex; gap:4px; align-items:center;">
             ${fwBadge}
-            <span class="r-pill timing">${escapeHtml(timingDisplay(r.timing))}</span>
+            
           </div>
         </div>
         ${stats.length ? `<div class="rec-metrics">${stats.map(s => `<span>${s}</span>`).join('')}</div>` : ''}
@@ -3821,6 +3848,7 @@ const CUSTOM_FIELD_TYPES = [
     checkSameDayRecords();
     updateFwToolbarStatus();
     renderPracticeMenuChips();
+    if (currentTab === 'home') renderHomeSummary();
     if (ACTIVITY_TYPES.includes(currentTab)) renderActivityList(currentTab);
     if (currentTab === 'analytics') renderAnalytics();
     else if (currentTab === 'calendar') renderCalendar();
