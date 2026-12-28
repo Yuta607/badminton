@@ -1551,6 +1551,7 @@
         </div>
         <datalist id="playerOptions"></datalist><datalist id="opponentOptions"></datalist>
         <div class="ref-label center">スコア</div>
+        <button type="button" class="btn btn-primary full-btn" id="openCounterBtn" onclick="openCounter()">🔢 得点カウンターで数える</button>
         <div id="mScoreRows">
           <div class="score-line" data-set="1"><input type="number" id="mG1a" min="0" step="1" inputmode="numeric" placeholder="0" aria-label="第1セット 自分の点"><span aria-hidden="true">-</span><input type="number" id="mG1b" min="0" step="1" inputmode="numeric" placeholder="0" aria-label="第1セット 相手の点"></div>
           <div class="score-line" data-set="2"><input type="number" id="mG2a" min="0" step="1" inputmode="numeric" placeholder="0" aria-label="第2セット 自分の点"><span aria-hidden="true">-</span><input type="number" id="mG2b" min="0" step="1" inputmode="numeric" placeholder="0" aria-label="第2セット 相手の点"></div>
@@ -2281,7 +2282,7 @@
         </div>
 
         <div class="version-row">
-          <strong id="aboutVersionText">バージョン：v4.2.0</strong>
+          <strong id="aboutVersionText">バージョン：v4.3.0</strong>
           <span id="aboutDataSummaryText">記録 0件・自動履歴 0件</span>
         </div>
 
@@ -2465,7 +2466,7 @@
 
 <script>
   // ====== 設定定数 ======
-  const APP_VERSION = 'v4.2.0';
+  const APP_VERSION = 'v4.3.0';
   const APP_RELEASE_DATE = '2026-12-27';
   const FOOTWORK_URL = 'https://yuta607.github.io/-/';
   const PRODUCTION_ORIGIN = 'https://yuta607.github.io';

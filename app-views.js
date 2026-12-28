@@ -1,6 +1,6 @@
-/* バド記録 v4.2.0 ― 分析・一覧・詳細表示・共有レポート・カレンダー・予定管理
+/* バド記録 v4.3.0 ― 分析・一覧・詳細表示・共有レポート・カレンダー・予定管理
    index.html と同じフォルダに置いてください。 */
-(window.BR_LOADED = window.BR_LOADED || {}).views = '4.2.0';
+(window.BR_LOADED = window.BR_LOADED || {}).views = '4.3.0';
 
 // ====== 期間 ======
 let analyticsPeriod = '0';
@@ -479,7 +479,7 @@ function renderList() {
         if ((range.from || range.to) && !inRange(x.date, range)) return;
         if (!matchesSubFilter(x, current)) return;
         if (words.length && !hit(activitySearchText(type, x))) return;
-        entries.push({ date: x.date, key: x.date + x.createdAt, html: () => activityRow(type, x) });
+        entries.push({ date: x.date, key: (x.date || '0000') + x.createdAt, html: () => activityRow(type, x) });
       });
     });
     if (timeline) {

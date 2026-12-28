@@ -1,6 +1,6 @@
-/* バド記録 v4.2.0 ― ダイアログ、設定画面、バックアップ・復元、プロフィール
+/* バド記録 v4.3.0 ― ダイアログ、設定画面、バックアップ・復元、プロフィール
    index.html の本体スクリプトと同じグローバル変数を使います。index.html と同じフォルダに置いてください。 */
-(window.BR_LOADED = window.BR_LOADED || {}).settings = '4.2.0';
+(window.BR_LOADED = window.BR_LOADED || {}).settings = '4.3.0';
 
 // ====== 独自ダイアログ（alert / confirm の代わり） ======
 let dialogQueue = Promise.resolve();
@@ -1391,6 +1391,7 @@ function addManualPlayer() {
 
 // ====== 更新履歴・使い方 ======
 const CHANGELOG = [
+  ['v4.3.0（2026-12-28）', ['試合画面に得点カウンターを追加']],
   ['v4.2.0（2026-12-28）', [
     '前回の試合から名前をコピー',
     '試合画面から大会を追加',

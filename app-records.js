@@ -1,6 +1,6 @@
-/* バド記録 v4.2.0 ― 記録画面（試合・練習・目標・大会・食事・ガット）、送信、健康記録の下書き
+/* バド記録 v4.3.0 ― 記録画面（試合・練習・目標・大会・食事・ガット）、送信、健康記録の下書き
    index.html の本体スクリプトと同じグローバル変数を使います。index.html と同じフォルダに置いてください。 */
-(window.BR_LOADED = window.BR_LOADED || {}).records = '4.2.0';
+(window.BR_LOADED = window.BR_LOADED || {}).records = '4.3.0';
 
 // ====== 共通 ======
 const fieldVal = (id) => document.getElementById(id).value;
@@ -503,6 +503,181 @@ function readGames() {
   return [1, 2, 3].map(i => i <= matchSets
     ? [toNumOrNull(fieldVal(`mG${i}a`)), toNumOrNull(fieldVal(`mG${i}b`))]
     : [null, null]);
+}
+
+// ====== 得点カウンター ======
+let counter = null; // { rule, sets, games, a, b, history, first, side }
+let counterLock = null;
+const counterKey = () => pkey('badminton_counter_v1');
+const COUNTER_CAPS = { 21: 30, 15: 21, 11: 15 };
+
+function defaultCounterRule() {
+  const saved = Number(localStorage.getItem('badminton_counter_rule'));
+  return COUNTER_CAPS[saved] ? saved : (getLocalDateStr() >= '2027-01-04' ? 15 : 21);
+}
+
+// 1ゲームの勝者（'a'=自分 / 'b'=相手 / ''=まだ）
+function counterGameWinner(a, b, rule) {
+  const cap = COUNTER_CAPS[rule];
+  if (a === cap || (a >= rule && a - b >= 2)) return 'a';
+  if (b === cap || (b >= rule && b - a >= 2)) return 'b';
+  return '';
+}
+
+function counterMatchOver(c) {
+  if (c.sets === 2) return c.games.length >= 2;
+  const need = Math.floor(c.sets / 2) + 1;
+  return c.games.filter(g => g[0] > g[1]).length >= need || c.games.filter(g => g[1] > g[0]).length >= need;
+}
+
+function saveCounter() {
+  try { localStorage.setItem(counterKey(), JSON.stringify(counter)); } catch { /* 保存できなくても数え続ける */ }
+}
+
+async function keepScreenOn() {
+  try { counterLock = await navigator.wakeLock?.request('screen'); } catch { counterLock = null; }
+}
+
+function openCounter() {
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(counterKey())); } catch { saved = null; }
+  counter = saved && Array.isArray(saved.games) && Array.isArray(saved.history) ? saved : null;
+  if (!counter) newCounter();
+  let box = document.getElementById('scoreCounter');
+  if (!box) {
+    box = document.createElement('div');
+    box.id = 'scoreCounter';
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-modal', 'true');
+    box.setAttribute('aria-label', '得点カウンター');
+    box.addEventListener('click', onCounterClick);
+    box.addEventListener('change', onCounterRule);
+    document.body.appendChild(box);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && box.classList.contains('active')) keepScreenOn(); });
+  }
+  box.classList.add('active');
+  document.body.style.overflow = 'hidden';
+  keepScreenOn();
+  renderCounter();
+}
+
+function newCounter() {
+  counter = { rule: defaultCounterRule(), sets: matchSets, games: [], a: 0, b: 0, history: [], first: 'a', side: 'a' };
+}
+
+function closeCounter() {
+  document.getElementById('scoreCounter').classList.remove('active');
+  document.body.style.overflow = '';
+  counterLock?.release().catch(() => {});
+  counterLock = null;
+}
+
+function counterNames() {
+  const doubles = matchFormat === 'doubles';
+  const join = ids => ids.map(id => fieldVal(id).trim()).filter(Boolean).join('・');
+  return {
+    a: join(doubles ? ['mMe', 'mPartner'] : ['mMe']) || '自分',
+    b: join(doubles ? ['mOpponent', 'mOpponent2'] : ['mOpponent']) || '相手'
+  };
+}
+
+function renderCounter() {
+  const c = counter, box = document.getElementById('scoreCounter'), names = counterNames();
+  const winner = counterGameWinner(c.a, c.b, c.rule);
+  const over = counterMatchOver(c);
+  const started = c.history.length > 0;
+  const server = started ? c.side : c.first;
+  const court = (server === 'a' ? c.a : c.b) % 2 === 0 ? '右' : '左';
+  const won = k => c.games.filter(g => (k === 'a' ? g[0] > g[1] : g[1] > g[0])).length;
+  const panel = k => `<button type="button" class="sc-side sc-${k}" data-sc="${k}" ${winner || over ? 'disabled' : ''}>
+      <span class="sc-name">${escapeHtml(names[k])}</span>
+      <span class="sc-point">${c[k]}</span>
+      <span class="sc-won">取ったゲーム ${won(k)}</span>
+      <span class="sc-serve">${server === k && !winner && !over ? `🏸 サーブ（${court}）` : '\u00a0'}</span>
+    </button>`;
+  let message = '';
+  if (over) message = `<strong>試合終了</strong><button type="button" class="btn btn-primary" data-sc="apply">スコアを試合記録に入れる</button>`;
+  else if (winner) message = `<strong>第${c.games.length + 1}ゲーム：${escapeHtml(names[winner])}の勝ち</strong><button type="button" class="btn btn-primary" data-sc="next">ゲームを確定して次へ</button>`;
+  box.innerHTML = `
+    <div class="sc-head">
+      <button type="button" class="sc-btn" data-sc="close">閉じる</button>
+      <strong>${over ? '試合終了' : `第${c.games.length + 1}ゲーム`}</strong>
+      <select id="scRule" class="sc-btn" aria-label="何点先取か" ${started || c.games.length ? 'disabled' : ''}>
+        ${[21, 15, 11].map(n => `<option value="${n}" ${n === c.rule ? 'selected' : ''}>${n}点</option>`).join('')}
+      </select>
+    </div>
+    <div class="sc-games">${c.games.map(g => `<span>${g[0]}-${g[1]}</span>`).join('') || '<span>点が入った側をタップ</span>'}</div>
+    <div class="sc-board">${panel('a')}${panel('b')}</div>
+    <div class="sc-message" aria-live="polite">${message}</div>
+    <div class="sc-foot">
+      <button type="button" class="sc-btn" data-sc="undo" ${started ? '' : 'disabled'}>↩ 1つ戻す</button>
+      ${!started && !c.games.length ? '<button type="button" class="sc-btn" data-sc="serve">最初のサーブを交代</button>' : '<button type="button" class="sc-btn" data-sc="reset">最初から</button>'}
+      ${!over && (started || c.games.length) ? '<button type="button" class="sc-btn" data-sc="apply">途中で終える</button>' : ''}
+    </div>`;
+}
+
+function onCounterRule(e) {
+  if (e.target.id !== 'scRule') return;
+  counter.rule = Number(e.target.value);
+  try { localStorage.setItem('badminton_counter_rule', String(counter.rule)); } catch { /* 次回は初期値になる */ }
+  saveCounter();
+  renderCounter();
+}
+
+async function onCounterClick(e) {
+  const act = e.target.closest('[data-sc]')?.dataset.sc;
+  if (!act) return;
+  const c = counter;
+  // 1つ戻す用に、操作前の状態を残す
+  const snapshot = () => c.history.push([c.a, c.b, c.side, c.games.map(g => [...g])]);
+  if (act === 'a' || act === 'b') {
+    if (counterGameWinner(c.a, c.b, c.rule) || counterMatchOver(c)) return;
+    snapshot();
+    c[act]++;
+    c.side = act;
+    navigator.vibrate?.(30);
+  } else if (act === 'next') {
+    snapshot();
+    c.side = counterGameWinner(c.a, c.b, c.rule);
+    c.games.push([c.a, c.b]);
+    if (!counterMatchOver(c)) { c.a = 0; c.b = 0; }
+  } else if (act === 'undo') {
+    const last = c.history.pop();
+    if (!last) return;
+    [c.a, c.b, c.side, c.games] = last;
+  } else if (act === 'serve') {
+    c.first = c.first === 'a' ? 'b' : 'a';
+  } else if (act === 'reset') {
+    if (!await askConfirm('数えた点をすべて消して、最初からにします。', { okText: '最初からにする', danger: true })) return;
+    newCounter();
+  } else if (act === 'close') {
+    closeCounter();
+    return;
+  } else if (act === 'apply') {
+    applyCounter();
+    return;
+  }
+  saveCounter();
+  renderCounter();
+}
+
+async function applyCounter() {
+  const c = counter;
+  const games = c.games.map(g => [...g]);
+  if (!counterMatchOver(c) && (c.a || c.b)) games.push([c.a, c.b]);
+  if (scoreText(readGames()) && !await askConfirm('入力済みのスコアを、カウンターの点で置き換えます。', { okText: '置き換える' })) return;
+  matchSets = Math.max(c.sets, games.length);
+  [1, 2, 3].forEach(i => {
+    setField(`mG${i}a`, games[i - 1]?.[0]);
+    setField(`mG${i}b`, games[i - 1]?.[1]);
+  });
+  matchResultManual = false;
+  actDirty.match = true;
+  renderMatchControls();
+  autoJudgeMatch();
+  try { localStorage.removeItem(counterKey()); } catch { /* 次に開いたときに残るだけ */ }
+  closeCounter();
+  showToast('スコアを入れました。確認して「登録」を押してください');
 }
 
 // 前回の試合の形式と名前だけを入れる（スコアとメモはコピーしない）

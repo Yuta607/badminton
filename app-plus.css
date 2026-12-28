@@ -386,3 +386,33 @@ input[type="search"] { width: 100%; padding: 11px 12px; border: 1px solid var(--
 .li-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.9rem; }
 .li-row > :not(summary) { margin-bottom: 8px; }
 #mCopyLast { margin-bottom: 8px; }
+
+/* v4.3 得点カウンター */
+#openCounterBtn { margin-bottom: 8px; }
+#scoreCounter { display: none; position: fixed; inset: 0; z-index: 100; flex-direction: column; gap: 8px; background: #0f172a; color: #fff; padding: calc(10px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom)); }
+#scoreCounter.active { display: flex; }
+.sc-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.sc-btn { min-height: 48px; padding: 0 14px; border-radius: 12px; border: 1px solid #475569; background: #1e293b; color: #fff; font: inherit; font-weight: 700; }
+.sc-btn:disabled { opacity: .45; }
+.sc-games { display: flex; justify-content: center; gap: 14px; min-height: 22px; color: #cbd5e1; font-weight: 700; }
+.sc-board { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sc-side { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-width: 0; border: 0; border-radius: 18px; color: #fff; font: inherit; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.sc-a { background: #1d4ed8; }
+.sc-b { background: #b91c1c; }
+.sc-side:active:not(:disabled) { filter: brightness(1.25); }
+.sc-name { max-width: 100%; padding: 0 6px; font-weight: 800; overflow-wrap: anywhere; }
+.sc-point { font-size: min(34vw, 36vh); font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
+.sc-won, .sc-serve { font-size: .85rem; font-weight: 700; }
+.sc-message { display: flex; flex-direction: column; gap: 8px; text-align: center; }
+.sc-message:empty { display: none; }
+.sc-foot { display: flex; gap: 8px; }
+.sc-foot .sc-btn { flex: 1; padding: 0 4px; font-size: .85rem; }
+@media (orientation: landscape) { .sc-point { font-size: 42vh; } .sc-side { gap: 0; } }
+.sc-head .sc-btn { width: auto; flex: 0 0 auto; white-space: nowrap; }
+.sc-side { overflow: hidden; }
+@media (orientation: landscape) and (max-height: 520px) {
+  #scoreCounter { gap: 4px; }
+  .sc-point { font-size: 30vh; }
+  .sc-message { flex-direction: row; align-items: center; justify-content: center; }
+  .sc-message .btn { width: auto; }
+}
