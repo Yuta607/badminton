@@ -1,6 +1,6 @@
-/* バド記録 v4.1.0 ― 分析・一覧・詳細表示・共有レポート・カレンダー・予定管理
+/* バド記録 v4.2.0 ― 分析・一覧・詳細表示・共有レポート・カレンダー・予定管理
    index.html と同じフォルダに置いてください。 */
-(window.BR_LOADED = window.BR_LOADED || {}).views = '4.1.0';
+(window.BR_LOADED = window.BR_LOADED || {}).views = '4.2.0';
 
 // ====== 期間 ======
 let analyticsPeriod = '0';
@@ -407,6 +407,20 @@ function healthSearchText(r) {
     ...(settings.customFields || []).map(f => r.customValues?.[f.id] !== undefined ? `${f.name} ${customFieldValuePreview(f, r.customValues[f.id])}` : '')].join(' ').toLowerCase();
 }
 
+function listRow(icon, date, text, card) {
+  const day = isDateStr(date) ? `${formatShortDate(date)}<small>${WEEKDAYS[new Date(`${date}T12:00:00`).getDay()]}</small>` : '―';
+  return `<details class="li-row"><summary><span class="li-date">${day}</span><span class="li-ico" aria-hidden="true">${icon}</span><span class="li-text">${escapeHtml(text)}</span></summary>${card}</details>`;
+}
+
+function healthRow(r) {
+  const has = v => v !== null && v !== undefined && v !== '';
+  const text = [has(r.weight) ? `${r.weight}kg` : '', has(r.bodyFat) ? `${r.bodyFat}%` : '', has(r.sleep) ? `睡眠${r.sleep}h` : '', has(r.fatigue) ? `疲労${r.fatigue}` : ''].filter(Boolean).join('・')
+    || r.menus.join('・') || r.memo || '健康記録';
+  return listRow('❤️', r.date, text, renderRecordCardHtml(r, false));
+}
+
+const activityRow = (type, x) => listRow(ACTIVITY_META[type].ico, x.date, activitySummaryLine(type, x), activityCardHtml(type, x));
+
 function monthGroupsHtml(entries) {
   const groups = new Map();
   entries.forEach(e => {
@@ -465,14 +479,14 @@ function renderList() {
         if ((range.from || range.to) && !inRange(x.date, range)) return;
         if (!matchesSubFilter(x, current)) return;
         if (words.length && !hit(activitySearchText(type, x))) return;
-        entries.push({ date: x.date, key: x.date + x.createdAt, html: () => activityCardHtml(type, x) });
+        entries.push({ date: x.date, key: x.date + x.createdAt, html: () => activityRow(type, x) });
       });
     });
     if (timeline) {
       records.forEach(r => {
         if ((range.from || range.to) && !inRange(r.date, range)) return;
         if (words.length && !hit(healthSearchText(r))) return;
-        entries.push({ date: r.date, key: r.date + r.updatedAt, html: () => renderRecordCardHtml(r, false) });
+        entries.push({ date: r.date, key: r.date + r.updatedAt, html: () => healthRow(r) });
       });
     }
     entries.sort((a, b) => sort === 'asc' ? a.key.localeCompare(b.key) : b.key.localeCompare(a.key));
@@ -513,13 +527,13 @@ function renderList() {
 
   if (sort === 'desc' || sort === 'asc') {
     const entries = [
-      ...list.map(r => ({ date: r.date, key: r.date + r.updatedAt, html: () => renderRecordCardHtml(r, false) })),
-      ...practices.map(p => ({ date: p.date, key: p.date + p.createdAt, html: () => activityCardHtml('practice', p) }))
+      ...list.map(r => ({ date: r.date, key: r.date + r.updatedAt, html: () => healthRow(r) })),
+      ...practices.map(p => ({ date: p.date, key: p.date + p.createdAt, html: () => activityRow('practice', p) }))
     ].sort((a, b) => sort === 'asc' ? a.key.localeCompare(b.key) : b.key.localeCompare(a.key));
     box.innerHTML = monthGroupsHtml(entries);
   } else {
     const limit = listMonthLimit * 8;
-    box.innerHTML = list.slice(0, limit).map(r => renderRecordCardHtml(r, false)).join('') + practices.map(p => activityCardHtml('practice', p)).join('')
+    box.innerHTML = list.slice(0, limit).map(healthRow).join('') + practices.map(p => activityRow('practice', p)).join('')
       + (list.length > limit ? '<button type="button" class="btn btn-soft btn-sm full-btn" id="listMoreBtn">さらに表示</button>' : '');
   }
   bindListBox(box);
@@ -702,13 +716,26 @@ function openScheduleForm(id = null, date = selectedScheduleDate, source = null)
   setField('schMemo', v?.memo);
   fillTypeSelect('schType', v?.type || '部活');
   setField('schRepeat', 'none');
-  document.getElementById('schRepeat').closest('div').style.display = e ? 'none' : '';
+  document.getElementById('schRepeatBtnWrap').style.display = e ? 'none' : '';
   document.getElementById('schRepeatEndWrap').style.display = 'none';
   setField('schRepeatEnd', '');
   document.getElementById('scheduleDeleteBtn').style.display = e ? 'block' : 'none';
   updateDatalists();
   updateOverlapWarning();
   openSheet('scheduleSheet');
+}
+
+// 入力中の内容を引き継いで「繰り返す予定」の画面へ
+function switchToRepeat() {
+  const date = fieldVal('schDate') || selectedScheduleDate || getLocalDateStr();
+  const source = {
+    title: fieldVal('schTitle'), type: fieldVal('schType'), start: fieldVal('schStart'), end: fieldVal('schEnd'),
+    place: fieldVal('schPlace'), memo: fieldVal('schMemo'), weekdays: [new Date(`${date}T12:00:00`).getDay()], freq: 'weekly'
+  };
+  selectedScheduleDate = date;
+  closeSheet('scheduleSheet');
+  openRuleForm(null, source);
+  document.getElementById('ruleSheetTitle').textContent = '繰り返す予定を追加';
 }
 
 function duplicateSchedule(id) {
@@ -1257,7 +1284,7 @@ function openRuleForm(id = null, source = null) {
   const v = rule || source;
   editingRuleId = rule?.id || null;
   document.getElementById('ruleForm').reset();
-  document.getElementById('ruleSheetTitle').textContent = rule ? '自動登録を編集' : source ? '自動登録を複製' : '毎週の自動登録';
+  document.getElementById('ruleSheetTitle').textContent = rule ? '繰り返す予定を編集' : source ? '繰り返す予定を複製' : '繰り返す予定を追加';
   document.getElementById('ruleFromLabel').textContent = rule ? '変更する日（この日以降）*' : '開始日 *';
   ruleWeekdaySet = new Set(v ? v.weekdays : [new Date(`${selectedScheduleDate}T12:00:00`).getDay()]);
   renderRuleWeekdays();

@@ -1,6 +1,6 @@
-/* バド記録 v4.1.0 ― 記録画面（試合・練習・目標・大会・食事・ガット）、送信、健康記録の下書き
+/* バド記録 v4.2.0 ― 記録画面（試合・練習・目標・大会・食事・ガット）、送信、健康記録の下書き
    index.html の本体スクリプトと同じグローバル変数を使います。index.html と同じフォルダに置いてください。 */
-(window.BR_LOADED = window.BR_LOADED || {}).records = '4.1.0';
+(window.BR_LOADED = window.BR_LOADED || {}).records = '4.2.0';
 
 // ====== 共通 ======
 const fieldVal = (id) => document.getElementById(id).value;
@@ -505,10 +505,41 @@ function readGames() {
     : [null, null]);
 }
 
+// 前回の試合の形式と名前だけを入れる（スコアとメモはコピーしない）
+function copyLastMatch() {
+  const last = sortedActivities('match').find(m => m.id !== actEditing.match);
+  if (!last) { showToast('コピーできる試合がまだありません'); return; }
+  matchFormat = last.format || (last.partner || last.opponent2 ? 'doubles' : 'singles');
+  matchSets = last.setCount || matchSets;
+  setField('mMe', last.me);
+  setField('mPartner', last.partner);
+  setField('mOpponent', last.opponent);
+  setField('mOpponent2', last.opponent2);
+  actDirty.match = true;
+  renderMatchControls();
+  showToast(`${formatShortDate(last.date)}の試合からコピーしました`);
+}
+
+// 試合画面の「大会を追加」
+async function addTournamentFromMatch() {
+  fillTournamentSelect('');
+  const name = await askText('大会を追加', '', { message: '試合の日付で大会を登録します。順位などは「大会」画面であとから入れられます。', okText: '追加', maxLength: 60 });
+  if (!name || !name.trim()) return;
+  const now = new Date().toISOString();
+  const item = normalizeActivity('tournament', { name: name.trim(), date: fieldVal('mDate') || getLocalDateStr(), event: '', rank: '', result: '', createdAt: now, updatedAt: now });
+  activities.tournament.push(item);
+  if (!saveActivities()) { activities.tournament.pop(); return; }
+  fillTournamentSelect(item.id);
+  actDirty.match = true;
+  captureAutoBackup('save');
+  showToast('大会を追加しました');
+}
+
 function fillTournamentSelect(selected) {
   const sel = document.getElementById('mTournament');
   sel.innerHTML = '<option value="">大会なし</option>' + sortedActivities('tournament')
-    .map(t => `<option value="${t.id}">${escapeHtml(`${formatShortDate(t.date)} ${t.name}`)}</option>`).join('');
+    .map(t => `<option value="${t.id}">${escapeHtml(`${formatShortDate(t.date)} ${t.name}`)}</option>`).join('') + '<option value="__new__">＋ 大会を追加…</option>';
+  sel.onchange = () => { if (sel.value === '__new__') addTournamentFromMatch(); };
   sel.value = [...sel.options].some(o => o.value === selected) ? selected : '';
 }
 
@@ -855,7 +886,7 @@ function readActivityForm(type) {
       me: fieldVal('mMe').trim(), partner: doubles ? fieldVal('mPartner').trim() : '',
       opponent: fieldVal('mOpponent').trim(), opponent2: doubles ? fieldVal('mOpponent2').trim() : '',
       games: readGames(), result: matchResult, retired: matchRetired,
-      tournamentId: fieldVal('mTournament'), review: fieldVal('mReview').trim()
+      tournamentId: fieldVal('mTournament') === '__new__' ? '' : fieldVal('mTournament'), review: fieldVal('mReview').trim()
     };
   }
   if (type === 'practice') {

@@ -726,7 +726,6 @@
   .cal-mini { font-size: 0.62rem; font-weight: 700; color: #334155; line-height: 1.05; white-space: nowrap; }
   .cal-mini.fw { color: #166534; }
 
-
   /* ====== 予定カレンダー拡張 ====== */
   .schedule-toolbar{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:10px 0}
   .schedule-toolbar .btn{flex:1;min-width:92px}
@@ -1405,6 +1404,20 @@
 
         <!-- 体組成（2列グリッド・BMI自動切替はラベル横にコンパクト配置） -->
         <div class="grid-2">
+
+          <div class="field">
+            <label class="f-label" for="inputWeight">体重 (kg)</label>
+            <input type="number" id="inputWeight" step="0.1" inputmode="decimal" placeholder="55.0" enterkeyhint="next" autocomplete="off">
+          </div>
+
+          <div class="field">
+            <label class="f-label" for="inputBodyFat">体脂肪率 (%)</label>
+            <input type="number" id="inputBodyFat" step="0.1" inputmode="decimal" placeholder="14.0" enterkeyhint="next" autocomplete="off">
+          </div>
+        </div>
+        <details class="body-more">
+          <summary>細かい項目（身長・BMI・筋肉量・骨量）</summary>
+          <div class="grid-2">
           <div class="field">
             <div class="field-label-row">
               <label class="f-label" for="inputHeight">身長 (cm)</label>
@@ -1412,12 +1425,6 @@
             </div>
             <input type="number" id="inputHeight" step="0.1" inputmode="decimal" placeholder="160.0" enterkeyhint="next" autocomplete="off">
           </div>
-
-          <div class="field">
-            <label class="f-label" for="inputWeight">体重 (kg)</label>
-            <input type="number" id="inputWeight" step="0.1" inputmode="decimal" placeholder="55.0" enterkeyhint="next" autocomplete="off">
-          </div>
-
           <div class="field">
             <div class="field-label-row">
               <label class="f-label" for="inputBmi">BMI</label>
@@ -1428,12 +1435,10 @@
             </div>
             <input type="number" id="inputBmi" step="0.1" inputmode="decimal" placeholder="21.5" enterkeyhint="next" autocomplete="off">
           </div>
-
           <div class="field">
             <label class="f-label" for="inputMuscle">筋肉量 (kg)</label>
             <input type="number" id="inputMuscle" step="0.1" inputmode="decimal" placeholder="43.2" enterkeyhint="next" autocomplete="off">
           </div>
-
           <div class="field">
             <div class="field-label-row">
               <label class="f-label" for="inputBone">推定骨量 (kg)</label>
@@ -1441,12 +1446,8 @@
             </div>
             <input type="number" id="inputBone" step="0.1" inputmode="decimal" placeholder="2.5" enterkeyhint="next" autocomplete="off">
           </div>
-
-          <div class="field">
-            <label class="f-label" for="inputBodyFat">体脂肪率 (%)</label>
-            <input type="number" id="inputBodyFat" step="0.1" inputmode="decimal" placeholder="14.0" enterkeyhint="next" autocomplete="off">
           </div>
-        </div>
+        </details>
 
         <!-- この日に連携されたフットワーク -->
         <div class="fw-linked-box" id="inputFwBox" style="display:none;">
@@ -1536,6 +1537,7 @@
         <div class="ref-seg" id="mFormat" role="radiogroup" aria-label="種目"></div>
         <div class="ref-seg" id="mSets" role="radiogroup" aria-label="セット数"></div>
         <div class="ref-label center">プレイヤー</div>
+        <button type="button" class="btn btn-soft btn-sm full-btn" id="mCopyLast" onclick="copyLastMatch()">前回の試合から名前をコピー</button>
         <div class="vs-grid">
           <div class="vs-side me">
             <input type="text" id="mMe" maxlength="40" list="playerOptions" placeholder="自分" aria-label="自分の名前" autocomplete="off">
@@ -1851,7 +1853,7 @@
           <button type="button" class="btn btn-outline btn-sm" id="calMonthViewBtn" onclick="setCalendarView('month')">月表示</button>
           <button type="button" class="btn btn-outline btn-sm" id="calWeekViewBtn" onclick="setCalendarView('week')">週表示</button>
           <button type="button" class="btn btn-primary btn-sm" onclick="openScheduleForm()">＋ 予定を追加</button>
-          <button type="button" class="btn btn-soft btn-sm" onclick="openRuleForm()">🔁 繰り返し自動登録</button>
+          
         </div>
         <div class="cal-mode-row" id="calModeRow" role="group" aria-label="色分けの切り替え"></div>
         <div class="cal-summary" id="calSummary"></div>
@@ -1877,7 +1879,7 @@
       </div>
       <div class="card">
         <div class="card-head">
-          <h2>🔁 繰り返し自動登録</h2>
+          <h2>🔁 繰り返す予定</h2>
           <button type="button" class="btn btn-primary btn-sm" onclick="openRuleForm()">＋ 追加</button>
         </div>
         <div id="ruleList"></div>
@@ -1921,6 +1923,7 @@
           <div id="listActContainer"></div>
         </div>
         <div id="listHealthBlock">
+        <details class="list-filter"><summary>絞り込み・並び替え</summary>
         <div class="grid-2" style="margin-bottom:8px;">
           <select id="listTimingFilter" aria-label="タイミング絞り込み" style="display:none;"></select>
           <select id="listMenuFilter" aria-label="メニュー絞り込み"></select>
@@ -1935,6 +1938,7 @@
           </select>
           <button type="button" class="btn btn-outline btn-sm" onclick="resetListFilters()">絞り込みリセット</button>
         </div>
+        </details>
         <div id="listContainer"></div>
         </div>
       </div>
@@ -2277,7 +2281,7 @@
         </div>
 
         <div class="version-row">
-          <strong id="aboutVersionText">バージョン：v4.1.0</strong>
+          <strong id="aboutVersionText">バージョン：v4.2.0</strong>
           <span id="aboutDataSummaryText">記録 0件・自動履歴 0件</span>
         </div>
 
@@ -2365,7 +2369,6 @@
     </div>
   </div>
 
-
   <div class="sheet-backdrop" id="scheduleSheet" role="dialog" aria-modal="true" aria-labelledby="scheduleSheetTitle">
     <div class="sheet" style="max-height:92vh;">
       <div class="sheet-head"><h3 id="scheduleSheetTitle">予定を追加</h3><button type="button" class="close-x" onclick="closeSheet('scheduleSheet')" aria-label="閉じる">×</button></div>
@@ -2388,7 +2391,8 @@
             <div><label for="schEnd">終了時間</label><input id="schEnd" type="time"></div>
             <div class="full"><label for="schPlace">場所・体育館・会場</label><input id="schPlace" maxlength="120" placeholder="例：学校体育館"></div>
             <div class="full"><label for="schMemo">詳細・メモ（集合時間など）</label><textarea id="schMemo" maxlength="1000" placeholder="集合時間、持ち物、練習内容など"></textarea></div>
-            <div class="full"><label for="schRepeat">繰り返し登録（この回数分をまとめて追加）</label><select id="schRepeat"><option value="none">繰り返さない</option><option value="daily">毎日</option><option value="weekly">毎週同じ曜日</option><option value="biweekly">隔週</option><option value="monthly">毎月同じ週の同じ曜日</option></select><div class="hint">終了日を決めずにずっと続けたい予定は「繰り返し自動登録」を使ってください。</div></div>
+            <div class="full" id="schRepeatBtnWrap"><button type="button" class="btn btn-soft full-btn" onclick="switchToRepeat()">🔁 繰り返す予定にする</button></div>
+            <div class="full gone"><label for="schRepeat">繰り返し登録（この回数分をまとめて追加）</label><select id="schRepeat"><option value="none">繰り返さない</option><option value="daily">毎日</option><option value="weekly">毎週同じ曜日</option><option value="biweekly">隔週</option><option value="monthly">毎月同じ週の同じ曜日</option></select><div class="hint">終了日を決めずにずっと続けたい予定は「繰り返し自動登録」を使ってください。</div></div>
             <div class="full" id="schRepeatEndWrap" style="display:none"><label for="schRepeatEnd">繰り返し終了日</label><input id="schRepeatEnd" type="date"></div>
           </div>
           <div id="scheduleOverlapWarning" class="schedule-warning" style="display:none"></div>
@@ -2401,7 +2405,7 @@
   <!-- ====== 毎週の自動登録シート ====== -->
   <div class="sheet-backdrop" id="ruleSheet" role="dialog" aria-modal="true" aria-labelledby="ruleSheetTitle">
     <div class="sheet" style="max-height:92vh;">
-      <div class="sheet-head"><h3 id="ruleSheetTitle">繰り返し自動登録</h3><button type="button" class="close-x" onclick="closeSheet('ruleSheet')" aria-label="閉じる">×</button></div>
+      <div class="sheet-head"><h3 id="ruleSheetTitle">繰り返す予定</h3><button type="button" class="close-x" onclick="closeSheet('ruleSheet')" aria-label="閉じる">×</button></div>
       <form id="ruleForm" onsubmit="saveRule(event)" novalidate>
         <div class="field"><label class="f-label" for="ruleFreq">繰り返し方</label><select id="ruleFreq"><option value="weekly">毎週</option><option value="biweekly">隔週</option><option value="monthly">毎月第n曜日</option></select></div>
         <div class="field" id="ruleNthWrap" style="display:none;"><label class="f-label" for="ruleNth">第何週</label><select id="ruleNth"><option value="1">第1</option><option value="2">第2</option><option value="3">第3</option><option value="4">第4</option><option value="5">第5</option><option value="-1">最終</option></select></div>
@@ -2461,7 +2465,7 @@
 
 <script>
   // ====== 設定定数 ======
-  const APP_VERSION = 'v4.1.0';
+  const APP_VERSION = 'v4.2.0';
   const APP_RELEASE_DATE = '2026-12-27';
   const FOOTWORK_URL = 'https://yuta607.github.io/-/';
   const PRODUCTION_ORIGIN = 'https://yuta607.github.io';
@@ -2682,7 +2686,6 @@ const CUSTOM_FIELD_TYPES = [
     SCHEDULE_TYPES = settings.scheduleTypes.map(t => t.name);
     SCHEDULE_COLORS = Object.fromEntries(settings.scheduleTypes.map(t => [t.name, t.color]));
   }
-
 
   // ====== 追加項目（カスタム入力） ======
   function normalizeCustomFields(list) {
@@ -4002,7 +4005,6 @@ const CUSTOM_FIELD_TYPES = [
       syncFootworkEntries(false);
     }
   });
-
 
   window.addEventListener('hashchange', () => {
     const hash = window.location.hash.replace('#', '');
