@@ -1273,10 +1273,11 @@
     </button>
   </header>
 
-  <!-- 試合・食事・ガット画面のヘッダー（‹ カレンダー ｜ 日付 ｜ 送信） -->
+  <!-- 記録画面のヘッダー（‹ 戻る ｜ 日付または画面名 ｜ 送信） -->
   <div class="ref-head" id="refHead" style="display:none;">
-    <button type="button" class="ref-back" onclick="backToCalendar(currentTab)"><span aria-hidden="true">‹</span> カレンダー</button>
+    <button type="button" class="ref-back" onclick="goBack()"><span aria-hidden="true">‹</span> 戻る</button>
     <div class="ref-dates">
+      <span class="ref-title" id="refTitle"></span>
       <label class="ref-date" data-for="match"><span id="mDateText"></span><input type="date" id="mDate" form="matchForm" aria-label="試合の日付"></label>
       <label class="ref-date" data-for="food"><span id="fDateText"></span><input type="date" id="fDate" form="foodForm" aria-label="食事の日付"></label>
       <label class="ref-date" data-for="gut"><span id="sDateText"></span><input type="date" id="sDate" form="gutForm" aria-label="ガットを張った日付"></label>
@@ -1302,6 +1303,7 @@
     <!-- ====== 0. ホーム（5つのカード） ====== -->
     <section id="tab-home" class="tab-pane active">
       <div class="home-summary" id="homeSummary"></div>
+      <div class="next-issue" id="homeNext" hidden></div>
       <div class="home-grid">
         <button type="button" class="home-card" data-screen="match" onclick="switchTab('match')">
           <span class="home-ico" aria-hidden="true">🏆</span>
@@ -1358,7 +1360,6 @@
 
     <!-- ====== 1. 健康（既存の入力画面） ====== -->
     <section id="tab-input" class="tab-pane">
-      <div class="screen-head"><button type="button" class="back-btn" onclick="switchTab('home')">‹ ホーム</button><h2>❤️ 健康</h2></div>
 
       <div class="card">
         <div class="card-head">
@@ -1487,7 +1488,8 @@
           <div class="chip-group" id="tensionChips"></div>
         </div>
 
-        <details class="fold-box" id="legacyPracticeBox">
+        <button type="button" class="btn btn-soft full-btn practice-link" onclick="openActivity('practice', null, document.getElementById('inputDate').value)">🏸 練習を記録 ›</button>
+        <details class="fold-box gone" id="legacyPracticeBox">
           <summary>🏸 練習メニューも一緒に記録する</summary>
           <div class="fold-body">
         <div class="field">
@@ -1529,7 +1531,12 @@
     <!-- ====== 試合 ====== -->
     <section id="tab-match" class="tab-pane">
       <h2 class="sr-only">試合の記録を入力</h2>
-      <form class="ref-form" id="matchForm" data-type="match" novalidate>
+      <div class="view-tabs" id="matchTabs" role="tablist">
+        <button type="button" role="tab" data-view="form" onclick="setMatchView('form')">記録する</button>
+        <button type="button" role="tab" data-view="h2h" onclick="setMatchView('h2h')">対戦成績</button>
+        <button type="button" role="tab" data-view="list" onclick="setMatchView('list')">過去の試合</button>
+      </div>
+      <form class="ref-form" id="matchForm" data-type="match" data-panel="form" novalidate>
         <div class="banner edit-mode" id="matchEditBanner" style="display:none;">
           <div><strong>記録を編集中です</strong></div>
           <button type="button" class="btn btn-outline btn-xs" onclick="resetActivityForm('match')">新規入力に戻る</button>
@@ -1559,6 +1566,8 @@
         </div>
         <div class="game-count" id="mGameCount" aria-live="polite"></div>
         <textarea id="mReview" class="ref-memo" maxlength="2000" placeholder="メモ" aria-label="メモ"></textarea>
+        <label class="ref-label" for="mNext">🎯 次の課題</label>
+        <input type="text" id="mNext" maxlength="100" placeholder="例：バックの返球（ホームに表示されます）" autocomplete="off">
         <details class="fold-box" id="mMoreBox">
           <summary>勝敗・棄権・大会の設定</summary>
           <div class="fold-body">
@@ -1572,12 +1581,12 @@
           <button type="submit" class="ref-btn" id="matchSaveBtn">登録</button>
         </div>
       </form>
-      <div class="card">
+      <div class="card" data-panel="h2h">
         <div class="card-head"><h2>対戦成績</h2></div>
         <div class="h2h-tabs" id="h2hTabs"></div>
         <div id="h2hList"></div>
       </div>
-      <div class="card">
+      <div class="card" data-panel="list">
         <div class="card-head"><h2>試合の記録</h2><span class="head-sub" id="matchCount">0件</span></div>
         <div id="matchList"></div>
       </div>
@@ -1649,7 +1658,6 @@
 
     <!-- ====== 練習 ====== -->
     <section id="tab-practice" class="tab-pane">
-      <div class="screen-head"><button type="button" class="back-btn" onclick="switchTab('home')">‹ ホーム</button><h2>🏸 練習</h2></div>
       <div class="card" id="practiceGoalBox"></div>
       <form class="card act-form" id="practiceForm" data-type="practice" novalidate>
         <div class="banner edit-mode" id="practiceEditBanner" style="display:none;">
@@ -1684,7 +1692,6 @@
 
     <!-- ====== 目標 ====== -->
     <section id="tab-goal" class="tab-pane">
-      <div class="screen-head"><button type="button" class="back-btn" onclick="switchTab('home')">‹ ホーム</button><h2>🎯 目標</h2></div>
       <form class="card act-form" id="goalForm" data-type="goal" novalidate>
         <div class="banner edit-mode" id="goalEditBanner" style="display:none;">
           <div><strong>記録を編集中です</strong></div>
@@ -1720,7 +1727,6 @@
 
     <!-- ====== 大会 ====== -->
     <section id="tab-tournament" class="tab-pane">
-      <div class="screen-head"><button type="button" class="back-btn" onclick="switchTab('home')">‹ ホーム</button><h2>🥇 大会</h2></div>
       <form class="card act-form" id="tournamentForm" data-type="tournament" novalidate>
         <div class="banner edit-mode" id="tournamentEditBanner" style="display:none;">
           <div><strong>記録を編集中です</strong></div>
@@ -1777,6 +1783,7 @@
           <span class="head-sub">点タップで詳細</span>
         </div>
         <div class="metric-chips" id="metricChips"></div>
+        <div class="preset-row" id="comparePresets" aria-label="よく使う比較"></div>
         <select id="compareSelect" class="compare-select" aria-label="重ねて比較する項目"></select>
         <div class="chart-tools">
           <label class="check-label" style="display:none;"><input type="checkbox" id="dailyAvgToggle">日ごとの平均</label>
@@ -1794,6 +1801,7 @@
           </div>
         </div>
         <div class="chart-legend" id="chartLegend"></div>
+        <div class="chart-readout" id="chartReadout" aria-live="polite"></div>
         <div class="chart-scroll" id="chartContainer"></div>
         <div class="hint" id="chartScrollHint" style="text-align:center;">← 横にスクロールして過去の記録を見られます →</div>
         <div class="hint">※グラフ上の点をタップすると、その日のメニュー・張り・メモ・フットワーク詳細と編集ボタンが表示されます。</div>
@@ -2282,7 +2290,7 @@
         </div>
 
         <div class="version-row">
-          <strong id="aboutVersionText">バージョン：v4.3.0</strong>
+          <strong id="aboutVersionText">バージョン：v4.4.0</strong>
           <span id="aboutDataSummaryText">記録 0件・自動履歴 0件</span>
         </div>
 
@@ -2466,8 +2474,8 @@
 
 <script>
   // ====== 設定定数 ======
-  const APP_VERSION = 'v4.3.0';
-  const APP_RELEASE_DATE = '2026-12-27';
+  const APP_VERSION = 'v4.4.0';
+  const APP_RELEASE_DATE = '2026-12-29';
   const FOOTWORK_URL = 'https://yuta607.github.io/-/';
   const PRODUCTION_ORIGIN = 'https://yuta607.github.io';
 
@@ -2519,7 +2527,8 @@
     food: { name: '食事', ico: '🍙' },
     gut: { name: 'ガット', ico: '🧵' }
   };
-  const REF_SCREENS = ['match', 'food', 'gut'];   // 参考画像のヘッダーを使う画面
+  const REF_SCREENS = ['match', 'food', 'gut'];   // 日付と「送信」がヘッダーに出る画面
+  const TITLE_SCREENS = { practice: '🏸 練習', input: '❤️ 健康', goal: '🎯 目標', tournament: '🥇 大会' };
   const HOME_SCREENS = ['home', 'match', 'practice', 'input', 'goal', 'tournament', 'food', 'gut'];
   const QUICK_NAV = [['match', '🏆', '試合'], ['practice', '🏸', '練習'], ['input', '❤️', '健康'], ['goal', '🎯', '目標'], ['tournament', '🥇', '大会'], ['food', '🍙', '食事'], ['gut', '🧵', 'ガット']];
   const WEEKDAYS = ['日', '月', '火', '水', '木', '金', '土'];
@@ -3255,8 +3264,57 @@ const CUSTOM_FIELD_TYPES = [
   }
 
   // ====== タブ切替 ======
-  function switchTab(tab) {
+  // 「戻る」で通ってきた画面をたどる
+  let navStack = [];
+  let guardTimer = null;
+  let ignorePop = false;
+
+  function goBack() {
+    if (ACTIVITY_TYPES.includes(currentTab) && isActivityChanged(currentTab)) actDirty[currentTab] = true;
+    switchTab(navStack.pop() || 'home', true);
+  }
+
+  function topOverlay() {
+    if (document.getElementById('dialogBackdrop').classList.contains('active')) return dismissDialog;
+    const z = (el) => Number(getComputedStyle(el).zIndex) || 0;
+    const sheet = [...document.querySelectorAll('.sheet-backdrop.active')]
+      .map((el, i) => ({ el, i }))
+      .sort((a, b) => z(b.el) - z(a.el) || b.i - a.i)[0];
+    if (sheet) return () => closeSheet(sheet.el.id);
+    if (document.getElementById('scoreCounter')?.classList.contains('active')) return closeCounter;
+    return null;
+  }
+
+  // 戻れる場所があるあいだは、履歴を1つ余分に積んでおく（ホームではそのままアプリを閉じられる）
+  function syncBackGuard() {
+    clearTimeout(guardTimer);
+    guardTimer = setTimeout(() => {
+      if (ignorePop) return;
+      const need = currentTab !== 'home' || !!topOverlay();
+      const guarded = history.state?.br === 'guard';
+      if (need && !guarded) history.pushState({ br: 'guard' }, '', `#${currentTab}`);
+      else if (!need && guarded) { ignorePop = true; history.back(); }
+    }, 0);
+  }
+
+  function onPopState(e) {
+    const fix = () => history.replaceState(e.state, '', `#${currentTab}`);
+    if (ignorePop) { ignorePop = false; fix(); syncBackGuard(); return; }
+    if (e.state?.br === 'guard') return;
+    const close = topOverlay();
+    if (!close && currentTab === 'home') return;
+    fix();
+    if (close) close(); else goBack();
+    syncBackGuard();
+  }
+
+  function switchTab(tab, back = false) {
     if (!TAB_SUBTITLES[tab]) tab = 'home';
+    if (tab === 'home') navStack = [];
+    else if (!back && tab !== currentTab) {
+      const seen = navStack.indexOf(tab);
+      if (seen >= 0) navStack.length = seen; else navStack.push(currentTab);
+    }
     if (tab !== currentTab) prevTab = currentTab;
     currentTab = tab;
     document.querySelectorAll('.tab-pane').forEach(el => el.classList.remove('active'));
@@ -3265,15 +3323,18 @@ const CUSTOM_FIELD_TYPES = [
       btn.classList.toggle('active', btn.dataset.tab === (HOME_SCREENS.includes(tab) ? 'home' : tab));
     });
     const ref = REF_SCREENS.includes(tab);
-    document.querySelector('.app-header').style.display = ref ? 'none' : '';
+    const sub = ref || !!TITLE_SCREENS[tab];
+    document.querySelector('.app-header').style.display = sub ? 'none' : '';
     const refHead = document.getElementById('refHead');
-    refHead.style.display = ref ? '' : 'none';
+    refHead.style.display = sub ? '' : 'none';
+    document.getElementById('refTitle').textContent = TITLE_SCREENS[tab] || '';
+    refHead.querySelector('.ref-send').style.visibility = ref ? '' : 'hidden';
     refHead.querySelectorAll('[data-for]').forEach(el => { el.style.display = el.dataset.for === tab ? '' : 'none'; });
     renderQuickNav();
     document.getElementById('headerSubtitle').textContent = TAB_SUBTITLES[tab];
     document.getElementById('mainWrap').classList.toggle('footwork-mode', tab === 'footwork');
     if (window.location.hash !== `#${tab}`) {
-      history.replaceState(null, '', `#${tab}`);
+      history.replaceState(history.state, '', `#${tab}`);
     }
 
     if (tab === 'home') {
@@ -3297,6 +3358,7 @@ const CUSTOM_FIELD_TYPES = [
       renderBackupStatus();
     }
     window.scrollTo({ top: 0, behavior: 'auto' });
+    syncBackGuard();
   }
 
   function renderQuickNav() {
@@ -4063,6 +4125,9 @@ const CUSTOM_FIELD_TYPES = [
     renderAboutSection();
 
     const hash = window.location.hash.replace('#', '');
+    history.replaceState(null, '', window.location.href);
+    window.addEventListener('popstate', onPopState);
+    new MutationObserver(syncBackGuard).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] });
     switchTab(TAB_SUBTITLES[hash] ? hash : 'home');
     const sections = { data: 'dataSection', profile: 'myProfileSection', customfields: 'customFieldsConfigSection', tags: 'tagCustomSection', fwconfig: 'fwConfigSection', about: 'aboutSection' };
     if (hash === 'settings') openSettingsSheet();

@@ -416,3 +416,42 @@ input[type="search"] { width: 100%; padding: 11px 12px; border: 1px solid var(--
   .sc-message { flex-direction: row; align-items: center; justify-content: center; }
   .sc-message .btn { width: auto; }
 }
+
+/* v4.4 白いヘッダーに統一 */
+.app-header { background: #fff; color: var(--text); border-bottom: 1px solid #cbd5e1; box-shadow: none; }
+.app-header h1 { color: var(--primary); }
+.app-header .brand-text p { color: var(--muted); opacity: 1; }
+.app-header .nickname-badge { background: var(--primary-soft); border-color: var(--primary-border); color: var(--primary); }
+.app-header .icon-btn { background: var(--primary-soft); border-color: var(--primary-border); color: var(--primary); }
+.ref-title { font-size: 1.05rem; font-weight: 800; color: var(--primary); white-space: nowrap; }
+.ref-title:empty { display: none; }
+.ref-actions .ref-btn[type="button"] { background: #fff; color: var(--primary-2); border: 2px solid var(--primary-2); }
+
+.view-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 8px 0; padding: 4px; border-radius: 12px; background: var(--primary-soft); }
+.view-tabs button { min-height: 42px; border: 0; border-radius: 9px; background: transparent; color: var(--primary); font: inherit; font-size: .85rem; font-weight: 700; }
+.view-tabs button[aria-selected="true"] { background: var(--primary-2); color: #fff; }
+#tab-match[data-view="form"] > [data-panel]:not([data-panel="form"]),
+#tab-match[data-view="h2h"] > [data-panel]:not([data-panel="h2h"]),
+#tab-match[data-view="list"] > [data-panel]:not([data-panel="list"]) { display: none; }
+
+#mNext { margin-bottom: 12px; }
+.next-issue { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; padding: 10px 12px; border: 2px solid var(--primary-border); border-radius: 14px; background: #fff; }
+.next-issue[hidden] { display: none; }
+.next-issue > div { min-width: 0; }
+.next-issue .lbl { display: block; font-size: .72rem; color: var(--muted); }
+.next-issue strong { display: block; color: var(--primary); overflow-wrap: anywhere; }
+.next-issue .btn { flex-shrink: 0; width: auto; }
+.practice-link { margin-bottom: 12px; }
+
+.preset-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.preset-row .chip { min-height: 40px; }
+.chart-short { color: #b45309; }
+.chart-readout:empty { display: none; }
+.chart-readout { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 6px 0; padding: 8px 10px; border: 1px solid var(--border); border-radius: 12px; }
+.chart-readout > div { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: .86rem; font-weight: 700; }
+.chart-readout strong { width: 100%; }
+.chart-readout .btn { width: auto; flex-shrink: 0; }
+
+.sc-pick { display: flex; gap: 8px; }
+.sc-pick .sc-btn { flex: 1; min-width: 0; padding: 0 6px; font-size: .82rem; }
+.sc-rest { font-size: 1.6rem; }

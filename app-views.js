@@ -1,10 +1,11 @@
-/* バド記録 v4.3.0 ― 分析・一覧・詳細表示・共有レポート・カレンダー・予定管理
+/* バド記録 v4.4.0 ― 分析・一覧・詳細表示・共有レポート・カレンダー・予定管理
    index.html と同じフォルダに置いてください。 */
-(window.BR_LOADED = window.BR_LOADED || {}).views = '4.3.0';
+(window.BR_LOADED = window.BR_LOADED || {}).views = '4.4.0';
 
 // ====== 期間 ======
 let analyticsPeriod = '0';
 let compareMetric = '';
+const COMPARE_PRESETS = [['sleep', 'fatigue', '睡眠 × 疲労'], ['practiceMin', 'weight', '練習時間 × 体重'], ['weight', 'bodyFat', '体重 × 体脂肪率']];
 
 function periodRange(period) {
   const today = getLocalDateStr();
@@ -105,6 +106,19 @@ function renderAnalytics() {
     .map(m => `<option value="${escapeHtml(m.key)}">重ねる：${escapeHtml(m.label)}</option>`).join('');
   sel.value = compareMetric;
 
+  const presets = document.getElementById('comparePresets');
+  presets.innerHTML = COMPARE_PRESETS.map(([a, b, label], i) => {
+    const on = activeMetric === a && compareMetric === b;
+    return `<button type="button" class="chip ${on ? 'active' : ''}" data-preset="${i}" aria-pressed="${on}">${label}</button>`;
+  }).join('');
+  presets.querySelectorAll('button').forEach(btn => btn.addEventListener('click', () => {
+    const [a, b] = COMPARE_PRESETS[btn.dataset.preset];
+    const on = activeMetric === a && compareMetric === b; // もう一度押すと解除
+    activeMetric = a;
+    compareMetric = on ? '' : b;
+    renderAnalytics();
+  }));
+
   renderChart(metric, metrics.find(m => m.key === compareMetric) || null, range, timing);
   renderKpis(filtered, range);
   renderActivitySummary(range);
@@ -120,6 +134,8 @@ function renderChart(metric, second, range, timing) {
   const container = document.getElementById('chartContainer');
   const hint = document.getElementById('chartScrollHint');
   const legend = document.getElementById('chartLegend');
+  const readout = document.getElementById('chartReadout');
+  readout.innerHTML = '';
   const daily = true; // 1日に複数の記録があるときは平均で表示
   let a = metricPoints(metric, range, timing);
   let b = second ? metricPoints(second, range, timing) : [];
@@ -127,14 +143,15 @@ function renderChart(metric, second, range, timing) {
 
   if (!a.length && !b.length) {
     const filtered = analyticsPeriod !== '0' || timing !== '__all__';
-    container.innerHTML = `<div class="chart-empty">${metric.isFw ? 'フットワーク達成率のデータがまだありません。「フットワーク」タブから練習して保存するとここに表示されます。' : 'この条件の記録がまだありません。'}${filtered ? '<br><button type="button" class="btn btn-soft btn-sm" onclick="resetAnalyticsFilters()">絞り込みを解除</button>' : ''}</div>`;
+    container.innerHTML = `<div class="chart-empty">${second ? '比べる2つの項目の記録がありません。<br>' : ''}${metric.isFw ? 'フットワーク達成率のデータがまだありません。「フットワーク」タブから練習して保存するとここに表示されます。' : 'この条件の記録がまだありません。'}${filtered ? '<br><button type="button" class="btn btn-soft btn-sm" onclick="resetAnalyticsFilters()">絞り込みを解除</button>' : ''}</div>`;
     hint.style.display = 'none';
     legend.innerHTML = '';
     return;
   }
 
   const xs = daily ? [...new Set([...a, ...b].map(p => p.date))].sort().map(date => ({ date })) : a.map(p => ({ date: p.date, timing: p.timing }));
-  const colorB = '#f97316';
+  const colorB = ['#ea580c', '#d97706'].includes(metric.color) ? '#0f172a' : '#f97316';
+  // 2つ目が同じ系統の色にならないようにする
   const spacing = fieldVal('chartSpacingSelect');
   const stepX = spacing === 'wide' ? 68 : spacing === 'compact' ? 34 : 48;
   const dup = !daily && new Set(xs.map(p => p.date)).size < xs.length;
@@ -203,10 +220,18 @@ function renderChart(metric, second, range, timing) {
   const hits = xs.map((p, i) => `<rect class="chart-hit" data-date="${p.date}" x="${xOf(i) - colW / 2}" y="0" width="${colW}" height="${height}" fill="transparent" style="cursor:pointer"/>`).join('');
 
   container.innerHTML = `<svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" style="display:block;" role="img" aria-label="${escapeHtml(metric.short)}の変化グラフ">${grid}${guides}${body}${labels}${hits}</svg>`;
-  container.querySelectorAll('.chart-hit').forEach(el => el.addEventListener('click', () => openDateDetail(el.dataset.date)));
+  container.querySelectorAll('.chart-hit').forEach(el => el.addEventListener('click', () => {
+    const date = el.dataset.date;
+    if (!second) { openDateDetail(date); return; }
+    const text = (m, pts) => { const p = pts.find(x => x.date === date); return p ? `${p.value.toFixed(m.decimals)}${m.unit}` : '記録なし'; };
+    readout.innerHTML = `<div><strong>${escapeHtml(formatDateJp(date))}</strong><span style="color:${metric.color}">${escapeHtml(metric.short)} ${escapeHtml(text(metric, a))}</span><span style="color:${colorB}">${escapeHtml(second.short)} ${escapeHtml(text(second, b))}</span></div><button type="button" class="btn btn-soft btn-sm">くわしく</button>`;
+    readout.querySelector('button').addEventListener('click', () => openDateDetail(date));
+  }));
   container.scrollLeft = container.scrollWidth;
   legend.innerHTML = second
-    ? `<span><i style="background:${metric.color}"></i>${escapeHtml(metric.short)}（左の目盛り）</span><span><i style="background:${colorB}"></i>${escapeHtml(second.short)}（右の目盛り・点線）</span>`
+    ? `<span><i style="background:${metric.color}"></i>${escapeHtml(metric.short)}（左の目盛り）</span><span><i style="background:${colorB}"></i>${escapeHtml(second.short)}（右の目盛り・点線）</span>` + (a.length < 2 || b.length < 2
+      ? `<span class="chart-short">比べるには両方2日分以上の記録が必要です（今は ${escapeHtml(metric.short)} ${a.length}日・${escapeHtml(second.short)} ${b.length}日）</span>`
+      : '<span>グラフをタップすると2つの値が出ます</span>')
     : daily ? '<span>同じ日の記録は平均して表示しています</span>' : '';
 }
 

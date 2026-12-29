@@ -1,6 +1,6 @@
-/* バド記録 v4.3.0 ― 記録画面（試合・練習・目標・大会・食事・ガット）、送信、健康記録の下書き
+/* バド記録 v4.4.0 ― 記録画面（試合・練習・目標・大会・食事・ガット）、送信、健康記録の下書き
    index.html の本体スクリプトと同じグローバル変数を使います。index.html と同じフォルダに置いてください。 */
-(window.BR_LOADED = window.BR_LOADED || {}).records = '4.3.0';
+(window.BR_LOADED = window.BR_LOADED || {}).records = '4.4.0';
 
 // ====== 共通 ======
 const fieldVal = (id) => document.getElementById(id).value;
@@ -78,6 +78,8 @@ function normalizeActivity(type, raw) {
     item.retired = ['self', 'opponent'].includes(raw.retired) ? raw.retired : '';
     item.tournamentId = str(raw.tournamentId, 80).replace(/[^\w-]/g, '');
     item.review = str(raw.review, 2000);
+    item.next = str(raw.next, 100);
+    item.nextDone = raw.nextDone === true;
   } else if (type === 'practice') {
     item.start = str(raw.start, 5);
     item.end = str(raw.end, 5);
@@ -241,7 +243,7 @@ function activitySummaryLine(type, x) {
 }
 
 function activitySearchText(type, x) {
-  const extra = type === 'match' ? [ownNames(x), tournamentById(x.tournamentId)?.name || '', x.review]
+  const extra = type === 'match' ? [ownNames(x), tournamentById(x.tournamentId)?.name || '', x.review, x.next]
     : type === 'practice' ? [x.place, x.content, x.review]
     : type === 'goal' ? [x.detail, x.category]
     : type === 'tournament' ? [x.result]
@@ -310,7 +312,7 @@ function activityCardHtml(type, x, opts = {}) {
       + (ownNames(x) ? `<div class="head-sub">${escapeHtml(ownNames(x))}</div>` : '')
       + (scoreText(x.games) ? `<div class="act-score">${c.win + c.lose ? `<span class="game-pill">${c.win}-${c.lose}</span> ` : ''}${escapeHtml(scoreText(x.games))}</div>` : '')
       + (tour ? `<div class="rec-chips">${pill(`🥇 ${tour.name}`)}</div>` : '')
-      + note('メモ', x.review);
+      + note('メモ', x.review) + note('次の課題', x.next);
   } else if (type === 'practice') {
     pills = pill(x.minutes ? formatMinutes(x.minutes) : '', 'timing');
     const when = x.start || x.end ? `${x.start}〜${x.end}` : '';
@@ -366,6 +368,11 @@ function activityCardHtml(type, x, opts = {}) {
 
 let h2hMode = 'opponent';
 
+function setMatchView(view) {
+  document.getElementById('tab-match').dataset.view = view;
+  document.querySelectorAll('#matchTabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.view === view)));
+}
+
 // 相手ごと・ペアごとの勝敗
 function renderHeadToHead() {
   const tabs = document.getElementById('h2hTabs'), box = document.getElementById('h2hList');
@@ -407,6 +414,7 @@ function renderHomeSummary() {
   box.innerHTML = tile('calendar', '今日の予定', events.length ? events[0].title : 'なし', events.length ? `${events[0].start || '時間未定'}${events.length > 1 ? `　ほか${events.length - 1}件` : ''}` : '')
     + tile('practice', '今週の練習', minutes ? formatMinutes(minutes) : '0分', settings.goalWeekMinutes ? `目標 ${formatMinutes(settings.goalWeekMinutes)}` : '')
     + tile('gut', 'ガット', gut ? (days === 0 ? '今日張った' : `${days}日目`) : '未登録', gut ? (gut.racket || '張ってから') : '');
+  renderNextIssue();
   box.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => {
     if (b.dataset.go === 'calendar') {
       selectedScheduleDate = today;
@@ -415,6 +423,23 @@ function renderHomeSummary() {
     }
     switchTab(b.dataset.go);
   }));
+}
+
+// いちばん新しい試合の「次の課題」。「できた」を押すまでホームに出す
+function renderNextIssue() {
+  const box = document.getElementById('homeNext');
+  const m = sortedActivities('match').find(x => x.next);
+  box.hidden = !m || m.nextDone;
+  if (box.hidden) { box.innerHTML = ''; return; }
+  box.innerHTML = `<div><span class="lbl">🎯 次の課題（${escapeHtml(formatShortDate(m.date))}の試合）</span><strong>${escapeHtml(m.next)}</strong></div><button type="button" class="btn btn-soft btn-sm">できた</button>`;
+  box.querySelector('button').addEventListener('click', () => {
+    m.nextDone = true;
+    m.updatedAt = new Date().toISOString();
+    if (!saveActivities()) { m.nextDone = false; return; }
+    captureAutoBackup('update');
+    renderNextIssue();
+    showToast('おつかれさまです！ 課題を完了にしました');
+  });
 }
 
 function renderActivityList(type) {
@@ -510,6 +535,7 @@ let counter = null; // { rule, sets, games, a, b, history, first, side }
 let counterLock = null;
 const counterKey = () => pkey('badminton_counter_v1');
 const COUNTER_CAPS = { 21: 30, 15: 21, 11: 15 };
+const COUNTER_REST = { 21: 11, 15: 8 }; // どちらかが先にこの点になったら休憩
 
 function defaultCounterRule() {
   const saved = Number(localStorage.getItem('badminton_counter_rule'));
@@ -538,11 +564,19 @@ async function keepScreenOn() {
   try { counterLock = await navigator.wakeLock?.request('screen'); } catch { counterLock = null; }
 }
 
-function openCounter() {
+async function openCounter() {
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem(counterKey())); } catch { saved = null; }
-  counter = saved && Array.isArray(saved.games) && Array.isArray(saved.history) ? saved : null;
-  if (!counter) newCounter();
+  const usable = saved && Array.isArray(saved.games) && Array.isArray(saved.history)
+    && (saved.a || saved.b || saved.games.length);
+  if (usable) {
+    const score = [...saved.games.map(g => `${g[0]}-${g[1]}`), `${saved.a}-${saved.b}`].join('、');
+    const fresh = await askConfirm(`前に数えた点が残っています（${score}）。`, { title: '得点カウンター', okText: '最初から', cancelText: '続きから' });
+    if (fresh) newCounter(); else counter = saved;
+    saveCounter();
+  } else {
+    newCounter();
+  }
   let box = document.getElementById('scoreCounter');
   if (!box) {
     box = document.createElement('div');
@@ -561,8 +595,9 @@ function openCounter() {
   renderCounter();
 }
 
+// right は、各チームで右コートにいる人（0 か 1）
 function newCounter() {
-  counter = { rule: defaultCounterRule(), sets: matchSets, games: [], a: 0, b: 0, history: [], first: 'a', side: 'a' };
+  counter = { rule: defaultCounterRule(), sets: matchSets, games: [], a: 0, b: 0, history: [], first: 'a', side: 'a', doubles: matchFormat === 'doubles', right: { a: 0, b: 0 }, rest: false };
 }
 
 function closeCounter() {
@@ -572,32 +607,47 @@ function closeCounter() {
   counterLock = null;
 }
 
-function counterNames() {
-  const doubles = matchFormat === 'doubles';
-  const join = ids => ids.map(id => fieldVal(id).trim()).filter(Boolean).join('・');
+function counterPlayers() {
+  const name = (id, alt) => fieldVal(id).trim() || alt;
   return {
-    a: join(doubles ? ['mMe', 'mPartner'] : ['mMe']) || '自分',
-    b: join(doubles ? ['mOpponent', 'mOpponent2'] : ['mOpponent']) || '相手'
+    a: [name('mMe', '自分'), name('mPartner', '相方')],
+    b: [name('mOpponent', counter.doubles ? '相手A' : '相手'), name('mOpponent2', '相手B')]
   };
 }
 
+function counterNames() {
+  const p = counterPlayers();
+  const join = list => counter.doubles ? list.join('・') : list[0];
+  return { a: join(p.a), b: join(p.b) };
+}
+
 function renderCounter() {
-  const c = counter, box = document.getElementById('scoreCounter'), names = counterNames();
+  const c = counter, box = document.getElementById('scoreCounter'), names = counterNames(), players = counterPlayers();
   const winner = counterGameWinner(c.a, c.b, c.rule);
   const over = counterMatchOver(c);
   const started = c.history.length > 0;
   const server = started ? c.side : c.first;
-  const court = (server === 'a' ? c.a : c.b) % 2 === 0 ? '右' : '左';
+  const even = c[server] % 2 === 0;
+  const court = even ? '右' : '左';
+  const right = c.right || { a: 0, b: 0 };
+  const serverName = players[server][even ? right[server] : 1 - right[server]];
+  const serveText = c.doubles ? `🏸 ${serverName}（${court}から）` : `🏸 サーブ（${court}）`;
   const won = k => c.games.filter(g => (k === 'a' ? g[0] > g[1] : g[1] > g[0])).length;
-  const panel = k => `<button type="button" class="sc-side sc-${k}" data-sc="${k}" ${winner || over ? 'disabled' : ''}>
+  const panel = k => `<button type="button" class="sc-side sc-${k}" data-sc="${k}" ${winner || over || c.rest ? 'disabled' : ''}>
       <span class="sc-name">${escapeHtml(names[k])}</span>
       <span class="sc-point">${c[k]}</span>
       <span class="sc-won">取ったゲーム ${won(k)}</span>
-      <span class="sc-serve">${server === k && !winner && !over ? `🏸 サーブ（${court}）` : '\u00a0'}</span>
+      <span class="sc-serve">${server === k && !winner && !over ? escapeHtml(serveText) : '\u00a0'}</span>
     </button>`;
   let message = '';
   if (over) message = `<strong>試合終了</strong><button type="button" class="btn btn-primary" data-sc="apply">スコアを試合記録に入れる</button>`;
   else if (winner) message = `<strong>第${c.games.length + 1}ゲーム：${escapeHtml(names[winner])}の勝ち</strong><button type="button" class="btn btn-primary" data-sc="next">ゲームを確定して次へ</button>`;
+  else if (c.rest) message = `<strong class="sc-rest">☕ 休憩</strong><button type="button" class="btn btn-primary" data-sc="resume">再開</button>`;
+  // ダブルスは各ゲームの始めに、サーブする人と受ける人を選べる
+  const other = server === 'a' ? 'b' : 'a';
+  const pick = c.doubles && !c.a && !c.b && !over
+    ? `<div class="sc-pick"><button type="button" class="sc-btn" data-sc="pickServer">サーブ：${escapeHtml(players[server][right[server]])} ⇄</button><button type="button" class="sc-btn" data-sc="pickReceiver">レシーブ：${escapeHtml(players[other][right[other]])} ⇄</button></div>`
+    : '';
   box.innerHTML = `
     <div class="sc-head">
       <button type="button" class="sc-btn" data-sc="close">閉じる</button>
@@ -607,6 +657,7 @@ function renderCounter() {
       </select>
     </div>
     <div class="sc-games">${c.games.map(g => `<span>${g[0]}-${g[1]}</span>`).join('') || '<span>点が入った側をタップ</span>'}</div>
+    ${pick}
     <div class="sc-board">${panel('a')}${panel('b')}</div>
     <div class="sc-message" aria-live="polite">${message}</div>
     <div class="sc-foot">
@@ -629,13 +680,25 @@ async function onCounterClick(e) {
   if (!act) return;
   const c = counter;
   // 1つ戻す用に、操作前の状態を残す
-  const snapshot = () => c.history.push([c.a, c.b, c.side, c.games.map(g => [...g])]);
+  c.right = c.right || { a: 0, b: 0 };
+  const snapshot = () => c.history.push([c.a, c.b, c.side, c.games.map(g => [...g]), { ...c.right }]);
+  const serving = () => (c.history.length ? c.side : c.first);
   if (act === 'a' || act === 'b') {
-    if (counterGameWinner(c.a, c.b, c.rule) || counterMatchOver(c)) return;
+    if (c.rest || counterGameWinner(c.a, c.b, c.rule) || counterMatchOver(c)) return;
+    const server = serving();
     snapshot();
     c[act]++;
+    // サーブ側が得点したら、ペアの左右が入れ替わる
+    if (act === server) c.right[act] = 1 - c.right[act];
     c.side = act;
-    navigator.vibrate?.(30);
+    const other = act === 'a' ? 'b' : 'a';
+    c.rest = c[act] === COUNTER_REST[c.rule] && c[other] < c[act];
+    navigator.vibrate?.(c.rest ? [300, 150, 300] : 30);
+  } else if (act === 'resume') {
+    c.rest = false;
+  } else if (act === 'pickServer' || act === 'pickReceiver') {
+    const k = act === 'pickServer' ? serving() : (serving() === 'a' ? 'b' : 'a');
+    c.right[k] = 1 - c.right[k];
   } else if (act === 'next') {
     snapshot();
     c.side = counterGameWinner(c.a, c.b, c.rule);
@@ -645,6 +708,8 @@ async function onCounterClick(e) {
     const last = c.history.pop();
     if (!last) return;
     [c.a, c.b, c.side, c.games] = last;
+    c.right = last[4] || c.right;
+    c.rest = false;
   } else if (act === 'serve') {
     c.first = c.first === 'a' ? 'b' : 'a';
   } else if (act === 'reset') {
@@ -956,6 +1021,7 @@ function fillActivityForm(type, x) {
     fillTournamentSelect(x.tournamentId);
     document.getElementById('mMoreBox').open = !!(x.tournamentId || x.retired || (x.result && !scoreText(x.games)));
     setField('mReview', x.review);
+    setField('mNext', x.next);
     renderMatchControls();
   } else if (type === 'practice') {
     setField('pDate', x.date);
@@ -1048,7 +1114,7 @@ function showActivityScreen(type) {
     if (item) fillActivityForm(type, item); else resetActivityForm(type);
   }
   updateDatalists();
-  if (type === 'match') fillTournamentSelect(fieldVal('mTournament'));
+  if (type === 'match') { setMatchView('form'); fillTournamentSelect(fieldVal('mTournament')); }
   if (type === 'practice') { renderPracticeMenuChips(); renderPracticeGoalBox(); }
   renderActivityList(type);
 }
@@ -1061,7 +1127,7 @@ function readActivityForm(type) {
       me: fieldVal('mMe').trim(), partner: doubles ? fieldVal('mPartner').trim() : '',
       opponent: fieldVal('mOpponent').trim(), opponent2: doubles ? fieldVal('mOpponent2').trim() : '',
       games: readGames(), result: matchResult, retired: matchRetired,
-      tournamentId: fieldVal('mTournament') === '__new__' ? '' : fieldVal('mTournament'), review: fieldVal('mReview').trim()
+      tournamentId: fieldVal('mTournament') === '__new__' ? '' : fieldVal('mTournament'), review: fieldVal('mReview').trim(), next: fieldVal('mNext').trim()
     };
   }
   if (type === 'practice') {
@@ -1095,7 +1161,7 @@ function readActivityForm(type) {
 }
 
 function hasActivityContent(type, d) {
-  if (type === 'match') return !!(d.opponent || d.opponent2 || d.result || d.review || scoreText(d.games));
+  if (type === 'match') return !!(d.opponent || d.opponent2 || d.result || d.review || d.next || scoreText(d.games));
   if (type === 'practice') return !!(d.menus.length || d.content || d.minutes || d.place || d.review || d.start);
   if (type === 'goal') return !!d.title;
   if (type === 'tournament') return !!d.name;
@@ -1139,6 +1205,7 @@ function submitActivity(type) {
     }
     if (data.status === '達成' && !data.completedAt) data.completedAt = getLocalDateStr();
   }
+  if (type === 'match') data.nextDone = !!(prev && prev.next === data.next && prev.nextDone);
   if (type === 'food') data.healthId = prev && prev.date === data.date ? prev.healthId : '';
   const item = normalizeActivity(type, { ...data, id: prev?.id, createdAt: prev?.createdAt, updatedAt: new Date().toISOString() });
   if (type === 'food') syncFoodToHealth(item);
@@ -1201,18 +1268,7 @@ async function clearActivityForm(type) {
 async function cancelRefScreen(type) {
   if (isActivityChanged(type) && !await askConfirm('入力中の内容は保存されません。破棄しますか？', { okText: '破棄する', danger: true })) return;
   resetActivityForm(type);
-  switchTab(['calendar', 'list', 'analytics'].includes(prevTab) ? prevTab : 'home');
-}
-
-function backToCalendar(type) {
-  const date = fieldVal(ACT_DATE_FIELD[type]);
-  if (isDateStr(date)) {
-    selectedScheduleDate = date;
-    calYear = Number(date.slice(0, 4));
-    calMonth = Number(date.slice(5, 7)) - 1;
-  }
-  if (isActivityChanged(type)) { actDirty[type] = true; showToast('入力中の内容はそのまま残しています'); }
-  switchTab('calendar');
+  goBack();
 }
 
 // ====== 送信（共有） ======
@@ -1245,6 +1301,7 @@ function activityShareText(type, d) {
     const tour = tournamentById(d.tournamentId);
     if (tour) lines.push(`大会：${tour.name}`);
     if (d.review) lines.push(`メモ：${d.review}`);
+    if (d.next) lines.push(`次の課題：${d.next}`);
   } else if (type === 'food') {
     if (d.weight !== null) lines.push(`体重：${d.weight}kg`);
     if (d.bodyFat !== null) lines.push(`体脂肪率：${d.bodyFat}%`);
@@ -1467,7 +1524,7 @@ async function openHealthForDate(date) {
 }
 
 const COPY_FIELDS = [
-  ['height', '身長'], ['menus', '練習メニュー・補足'], ['weight', '体重'], ['muscle', '筋肉量'],
+  ['height', '身長'], ['weight', '体重'], ['muscle', '筋肉量'],
   ['bone', '推定骨量'], ['bodyFat', '体脂肪率'], ['sleep', '睡眠時間'], ['fatigue', '疲労度'], ['tensions', '体の張り'],
   ['memo', '体調・メモ'], ['custom', '追加項目']
 ];
@@ -1492,7 +1549,7 @@ async function copyPreviousRecord() {
   if (!picked) return;
   settings.copyFields = picked;
   saveSettings();
-  applyCopiedFields(prev, picked);
+  applyCopiedFields(prev, picked.filter(k => COPY_FIELDS.some(([f]) => f === k)));
   scheduleHealthDraft();
   showToast(picked.length ? `${formatShortDate(prev.date)} の記録から ${picked.length}項目をコピーしました` : 'コピーする項目が選ばれていません');
 }
