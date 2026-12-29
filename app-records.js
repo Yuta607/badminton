@@ -1,6 +1,6 @@
-/* バド記録 v4.4.0 ― 記録画面（試合・練習・目標・大会・食事・ガット）、送信、健康記録の下書き
+/* バド記録 v4.5.0 ― 記録画面（試合・練習・目標・大会・食事・ガット）、送信、健康記録の下書き
    index.html の本体スクリプトと同じグローバル変数を使います。index.html と同じフォルダに置いてください。 */
-(window.BR_LOADED = window.BR_LOADED || {}).records = '4.4.0';
+(window.BR_LOADED = window.BR_LOADED || {}).records = '4.5.0';
 
 // ====== 共通 ======
 const fieldVal = (id) => document.getElementById(id).value;
@@ -410,11 +410,13 @@ function renderHomeSummary() {
   const minutes = activities.practice.filter(p => p.date >= from && p.date <= today).reduce((a, p) => a + (Number(p.minutes) || 0), 0);
   const gut = sortedActivities('gut').find(g => g.date <= today);
   const days = gut ? Math.round((new Date(`${today}T12:00:00`) - new Date(`${gut.date}T12:00:00`)) / 86400000) : null;
-  const tile = (go, label, value, sub) => `<button type="button" class="home-tile" data-go="${go}"><span class="lbl">${label}</span><strong>${escapeHtml(value)}</strong><span class="sub">${escapeHtml(sub || '\u00a0')}</span></button>`;
+  const tile = (go, label, value, sub, cls = '') => `<button type="button" class="home-tile ${cls}" data-go="${go}"><span class="lbl">${label}</span><strong>${escapeHtml(value)}</strong><span class="sub">${escapeHtml(sub || '\u00a0')}</span></button>`;
+  const overdue = !!settings.gutRemindDays && days !== null && days >= settings.gutRemindDays;
   box.innerHTML = tile('calendar', '今日の予定', events.length ? events[0].title : 'なし', events.length ? `${events[0].start || '時間未定'}${events.length > 1 ? `　ほか${events.length - 1}件` : ''}` : '')
-    + tile('practice', '今週の練習', minutes ? formatMinutes(minutes) : '0分', settings.goalWeekMinutes ? `目標 ${formatMinutes(settings.goalWeekMinutes)}` : '')
-    + tile('gut', 'ガット', gut ? (days === 0 ? '今日張った' : `${days}日目`) : '未登録', gut ? (gut.racket || '張ってから') : '');
+    + tile('practice', '今週の練習', minutes ? formatMinutes(minutes) : '0分', loadTimer() && !loadTimer().end ? '⏱ 計測中' : settings.goalWeekMinutes ? `目標 ${formatMinutes(settings.goalWeekMinutes)}` : '')
+    + tile('gut', 'ガット', gut ? (days === 0 ? '今日張った' : `${days}日目`) : '未登録', overdue ? 'そろそろ張り替え' : gut ? (gut.racket || '張ってから') : '', overdue ? 'warn' : '');
   renderNextIssue();
+  renderCountdown();
   box.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => {
     if (b.dataset.go === 'calendar') {
       selectedScheduleDate = today;
@@ -459,8 +461,8 @@ function updateDatalists() {
   };
   const matches = sortedActivities('match');
   const guts = sortedActivities('gut');
-  fill('opponentOptions', matches.flatMap(x => [x.opponent, x.opponent2]));
-  fill('playerOptions', [settings.nickname, ...matches.flatMap(x => [x.me, x.partner])]);
+  fill('opponentOptions', [...settings.friends.map(f => f.name), ...matches.flatMap(x => [x.opponent, x.opponent2])]);
+  fill('playerOptions', [settings.nickname, ...settings.friends.map(f => f.name), ...matches.flatMap(x => [x.me, x.partner])]);
   fill('placeOptions', [...settings.favoritePlaces, ...sortedActivities('practice').map(x => x.place), ...scheduleEvents.map(e => e.place)]);
   fill('racketOptions', guts.map(x => x.racket));
   fill('stringOptions', guts.flatMap(x => [x.string, x.stringCross]));
@@ -481,6 +483,7 @@ function renderChoice(containerId, options, current, onPick) {
 }
 
 function renderMatchControls() {
+  renderMatchFriends();
   renderSegmented('mFormat', [['singles', 'シングルス'], ['doubles', 'ダブルス']], matchFormat, (v) => {
     matchFormat = v; actDirty.match = true; renderMatchControls();
   });
@@ -645,6 +648,9 @@ function renderCounter() {
   else if (c.rest) message = `<strong class="sc-rest">☕ 休憩</strong><button type="button" class="btn btn-primary" data-sc="resume">再開</button>`;
   // ダブルスは各ゲームの始めに、サーブする人と受ける人を選べる
   const other = server === 'a' ? 'b' : 'a';
+  const format = !started && !c.games.length
+    ? `<div class="sc-pick"><button type="button" class="sc-btn" data-sc="format">${c.doubles ? 'ダブルス' : 'シングルス'}（タップで切り替え）</button></div>`
+    : '';
   const pick = c.doubles && !c.a && !c.b && !over
     ? `<div class="sc-pick"><button type="button" class="sc-btn" data-sc="pickServer">サーブ：${escapeHtml(players[server][right[server]])} ⇄</button><button type="button" class="sc-btn" data-sc="pickReceiver">レシーブ：${escapeHtml(players[other][right[other]])} ⇄</button></div>`
     : '';
@@ -657,7 +663,7 @@ function renderCounter() {
       </select>
     </div>
     <div class="sc-games">${c.games.map(g => `<span>${g[0]}-${g[1]}</span>`).join('') || '<span>点が入った側をタップ</span>'}</div>
-    ${pick}
+    ${format}${pick}
     <div class="sc-board">${panel('a')}${panel('b')}</div>
     <div class="sc-message" aria-live="polite">${message}</div>
     <div class="sc-foot">
@@ -694,6 +700,11 @@ async function onCounterClick(e) {
     const other = act === 'a' ? 'b' : 'a';
     c.rest = c[act] === COUNTER_REST[c.rule] && c[other] < c[act];
     navigator.vibrate?.(c.rest ? [300, 150, 300] : 30);
+  } else if (act === 'format') {
+    c.doubles = !c.doubles;
+    c.right = { a: 0, b: 0 };
+    matchFormat = c.doubles ? 'doubles' : 'singles';
+    renderMatchControls();
   } else if (act === 'resume') {
     c.rest = false;
   } else if (act === 'pickServer' || act === 'pickReceiver') {
@@ -732,6 +743,7 @@ async function applyCounter() {
   if (!counterMatchOver(c) && (c.a || c.b)) games.push([c.a, c.b]);
   if (scoreText(readGames()) && !await askConfirm('入力済みのスコアを、カウンターの点で置き換えます。', { okText: '置き換える' })) return;
   matchSets = Math.max(c.sets, games.length);
+  if (typeof c.doubles === 'boolean') matchFormat = c.doubles ? 'doubles' : 'singles';
   [1, 2, 3].forEach(i => {
     setField(`mG${i}a`, games[i - 1]?.[0]);
     setField(`mG${i}b`, games[i - 1]?.[1]);
@@ -742,6 +754,7 @@ async function applyCounter() {
   autoJudgeMatch();
   try { localStorage.removeItem(counterKey()); } catch { /* 次に開いたときに残るだけ */ }
   closeCounter();
+  if (currentTab !== 'match') switchTab('match');
   showToast('スコアを入れました。確認して「登録」を押してください');
 }
 
@@ -947,6 +960,7 @@ function setEditUi(type, editing) {
 }
 
 function updateRefDate(type) {
+  if (type === 'gut') { setField('sDateBody', fieldVal('sDate')); setField('gutRemind', String(settings.gutRemindDays)); }
   const label = document.getElementById(`${ACT_DATE_FIELD[type]}Text`);
   if (label) label.textContent = formatDateKanji(fieldVal(ACT_DATE_FIELD[type]));
 }
@@ -965,6 +979,7 @@ function resetActivityForm(type) {
   document.getElementById(`${type}Form`).reset();
   const today = getLocalDateStr();
   if (type === 'match') {
+    friendTarget = null;
     setField('mDate', today);
     setField('mMe', settings.nickname);
     const last = sortedActivities('match')[0];
@@ -1115,7 +1130,7 @@ function showActivityScreen(type) {
   }
   updateDatalists();
   if (type === 'match') { setMatchView('form'); fillTournamentSelect(fieldVal('mTournament')); }
-  if (type === 'practice') { renderPracticeMenuChips(); renderPracticeGoalBox(); }
+  if (type === 'practice') { renderPracticeMenuChips(); renderPracticeGoalBox(); renderTimer(); }
   renderActivityList(type);
 }
 
@@ -1215,6 +1230,7 @@ function submitActivity(type) {
     return;
   }
   captureAutoBackup(prev ? 'update' : 'save');
+  if (type === 'practice' && !prev && loadTimer()?.end) { saveTimer(null); renderTimer(); }
   resetActivityForm(type);
   if (type === 'food') loadFoodForDate(item.date);
   updateDatalists();
@@ -1404,6 +1420,19 @@ function initActivityEvents() {
     });
   });
 
+  document.getElementById('sDateBody').addEventListener('change', (e) => {
+    if (e.target.value) { setField('sDate', e.target.value); actDirty.gut = true; }
+    updateRefDate('gut');
+  });
+  document.getElementById('gutRemind').addEventListener('change', (e) => {
+    settings.gutRemindDays = Number(e.target.value);
+    saveSettings();
+    showToast('張り替えの目安を保存しました');
+  });
+  // 友達を入れる欄を覚えておく
+  ['mMe', 'mPartner', 'mOpponent', 'mOpponent2'].forEach(id => document.getElementById(id).addEventListener('focus', () => { friendTarget = id; }));
+  document.getElementById('matchForm').addEventListener('input', renderMatchFriends);
+
   document.querySelectorAll('#listKindRow .seg-btn').forEach(btn => {
     btn.addEventListener('click', () => { listKind = btn.dataset.kind; resetListState(); renderList(); });
   });
@@ -1574,4 +1603,235 @@ function applyCopiedFields(prev, keys) {
   if (has('custom')) { draftCustomValues = cloneCustomValue(prev.customValues) || {}; renderCustomFieldCards(); }
   if (document.getElementById('autoBmiToggle').checked) calcBmi();
   checkSameDayRecords();
+}
+
+// ====== ホームから得点カウンター ======
+function openCounterFromHome() {
+  if (!isActivityChanged('match')) resetActivityForm('match');
+  openCounter();
+}
+
+// ====== 大会までのカウントダウン ======
+function daysBetween(from, to) {
+  return Math.round((new Date(`${to}T12:00:00`) - new Date(`${from}T12:00:00`)) / 86400000);
+}
+
+function renderCountdown() {
+  const box = document.getElementById('homeTour');
+  const today = getLocalDateStr();
+  const next = activities.tournament.filter(t => t.date >= today).sort((a, b) => a.date.localeCompare(b.date))[0];
+  box.hidden = !next;
+  if (!next) return;
+  const n = daysBetween(today, next.date);
+  box.innerHTML = `<span>🥇 ${escapeHtml(next.name || '大会')}</span><strong>${n === 0 ? '今日が本番！' : `あと${n}日`}</strong>`;
+}
+
+// ====== 練習タイマー ======
+const timerKey = () => pkey('badminton_timer_v1');
+let timerTick = null;
+
+function loadTimer() {
+  try {
+    const t = JSON.parse(localStorage.getItem(timerKey()));
+    return t && Number.isFinite(t.start) ? t : null;
+  } catch { return null; }
+}
+
+function saveTimer(t) {
+  try {
+    if (t) localStorage.setItem(timerKey(), JSON.stringify(t)); else localStorage.removeItem(timerKey());
+    return true;
+  } catch { showToast('タイマーを保存できませんでした'); return false; }
+}
+
+function elapsedText(ms) {
+  const s = Math.max(0, Math.floor(ms / 1000));
+  const two = n => String(n).padStart(2, '0');
+  return `${Math.floor(s / 3600)}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}`;
+}
+
+function timerMinutes(t) { return Math.max(1, Math.round((t.end - t.start) / 60000)); }
+
+function renderTimer() {
+  const box = document.getElementById('practiceTimer');
+  const t = loadTimer();
+  clearInterval(timerTick);
+  if (!t) {
+    box.innerHTML = '<button type="button" class="btn btn-primary full-btn" data-timer="start">▶ 練習を開始（時間をはかる）</button>';
+  } else if (!t.end) {
+    box.innerHTML = `<div class="timer-time" id="timerTime">${elapsedText(Date.now() - t.start)}</div><div class="data-btn-grid"><button type="button" class="btn btn-primary" data-timer="stop">■ 終了</button><button type="button" class="btn btn-outline" data-timer="discard">取り消す</button></div>`;
+    timerTick = setInterval(() => {
+      const el = document.getElementById('timerTime');
+      if (el) el.textContent = elapsedText(Date.now() - t.start);
+    }, 1000);
+  } else {
+    box.innerHTML = `<div class="hint">はかった時間（${escapeHtml(formatMinutes(timerMinutes(t)))}）はまだ登録していません。</div><div class="data-btn-grid"><button type="button" class="btn btn-soft" data-timer="fill">入力欄に入れる</button><button type="button" class="btn btn-outline" data-timer="discard">消す</button></div>`;
+  }
+  box.querySelectorAll('[data-timer]').forEach(b => b.addEventListener('click', () => onTimer(b.dataset.timer)));
+}
+
+function fillFromTimer(t) {
+  if (actEditing.practice) resetActivityForm('practice'); // 編集中の記録は書き換えない
+  const hm = ms => { const d = new Date(ms); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+  const start = hm(t.start), end = hm(t.end);
+  setField('pDate', getLocalDateStr(new Date(t.start)));
+  setField('pStart', start === end ? '' : start);
+  setField('pEnd', start === end ? '' : end);
+  setField('pMinutes', timerMinutes(t));
+  actDirty.practice = true;
+  showToast('時間を入れました。内容を書いて「登録」を押してください');
+}
+
+async function onTimer(act) {
+  const t = loadTimer();
+  if (act === 'start') {
+    saveTimer({ start: Date.now() });
+  } else if (act === 'stop' && t) {
+    const done = { start: t.start, end: Date.now() };
+    saveTimer(done);
+    fillFromTimer(done);
+  } else if (act === 'fill' && t?.end) {
+    fillFromTimer(t);
+  } else if (act === 'discard') {
+    if (!await askConfirm('はかった時間を消します。', { okText: '消す', danger: true })) return;
+    saveTimer(null);
+  }
+  renderTimer();
+}
+
+// ====== 友達 ======
+let editingFriend = null;
+let friendTarget = null;
+
+function friendAge(f) {
+  if (!f.birthday) return f.age;
+  const today = getLocalDateStr();
+  const age = Number(today.slice(0, 4)) - Number(f.birthday.slice(0, 4)) - (today.slice(5) < f.birthday.slice(5) ? 1 : 0);
+  return age >= 0 ? age : null;
+}
+
+function updateFriendAge() {
+  const birthday = fieldVal('frBirthday');
+  const el = document.getElementById('frAge');
+  el.readOnly = !!birthday;
+  if (birthday) setField('frAge', friendAge({ birthday }));
+}
+
+function resetFriendForm() {
+  editingFriend = null;
+  document.getElementById('friendForm').reset();
+  document.getElementById('frAge').readOnly = false;
+  document.getElementById('friendHeading').textContent = '友達を追加';
+  document.getElementById('friendSaveBtn').textContent = '登録';
+}
+
+function editFriend(id) {
+  const f = settings.friends.find(x => x.id === id);
+  if (!f) return;
+  resetFriendForm();
+  editingFriend = id;
+  setField('frName', f.name);
+  setField('frBirthday', f.birthday);
+  setField('frAge', f.age);
+  setField('frMemo', f.memo);
+  updateFriendAge();
+  document.getElementById('friendHeading').textContent = '友達を編集';
+  document.getElementById('friendSaveBtn').textContent = '更新';
+  window.scrollTo({ top: 0 });
+}
+
+function storeFriends(list) {
+  settings.friends = list;
+  saveSettings();
+  captureAutoBackup('save');
+  updateDatalists();
+  renderFriends();
+}
+
+async function saveFriend() {
+  const name = fieldVal('frName').trim();
+  if (!name) { showToast('名前を入力してください'); return; }
+  if (settings.friends.some(f => f.name === name && f.id !== editingFriend)) { showToast('同じ名前の友達がいます'); return; }
+  const old = settings.friends.find(f => f.id === editingFriend);
+  const birthday = fieldVal('frBirthday');
+  const item = { id: old?.id || newId('friend'), name, birthday, age: birthday ? null : toNumOrNull(fieldVal('frAge')), memo: fieldVal('frMemo').trim() };
+  // 名前を変えたときは、過去の試合の名前もそろえられる（対戦成績が分かれないように）
+  if (old && old.name !== name) {
+    const fields = ['me', 'partner', 'opponent', 'opponent2'];
+    const hits = activities.match.filter(m => fields.some(k => m[k] === old.name));
+    if (hits.length && await askConfirm(`過去の試合 ${hits.length}件の「${old.name}」も「${name}」に直しますか？`, { okText: '直す', cancelText: 'そのまま' })) {
+      captureAutoBackup('update', true);
+      hits.forEach(m => fields.forEach(k => { if (m[k] === old.name) m[k] = name; }));
+      saveActivities();
+    }
+  }
+  resetFriendForm();
+  storeFriends(old ? settings.friends.map(f => f.id === old.id ? item : f) : [...settings.friends, item]);
+  showToast(old ? '更新しました ✓' : `${name}を登録しました ✓`);
+}
+
+async function deleteFriend(id) {
+  const f = settings.friends.find(x => x.id === id);
+  if (!f || !await askConfirm(`${f.name}を友達リストから削除します。\n（試合の記録は残ります）`, { okText: '削除', danger: true })) return;
+  captureAutoBackup('delete', true);
+  if (editingFriend === id) resetFriendForm();
+  storeFriends(settings.friends.filter(x => x.id !== id));
+}
+
+function renderFriends() {
+  const list = [...settings.friends].sort((a, b) => a.name.localeCompare(b.name, 'ja'));
+  document.getElementById('friendCount').textContent = `${list.length}人`;
+  const today = getLocalDateStr();
+  const box = document.getElementById('friendList');
+  box.innerHTML = list.length ? list.map(f => {
+    const age = friendAge(f);
+    const day = f.birthday ? `${Number(f.birthday.slice(5, 7))}月${Number(f.birthday.slice(8))}日` : '';
+    const cake = f.birthday && f.birthday.slice(5) === today.slice(5) ? '🎂 ' : '';
+    const info = [age !== null ? `${age}歳` : '', day ? `誕生日 ${day}` : ''].filter(Boolean).join('　');
+    return `<div class="friend-row"><div class="friend-main"><strong>${cake}${escapeHtml(f.name)}</strong>${info ? `<div class="head-sub">${escapeHtml(info)}</div>` : ''}${f.memo ? `<div class="friend-memo">${escapeHtml(f.memo)}</div>` : ''}</div><div class="friend-btns"><button type="button" class="btn btn-soft btn-sm" data-friend="edit" data-id="${f.id}">編集</button><button type="button" class="btn btn-danger btn-sm" data-friend="del" data-id="${f.id}">削除</button></div></div>`;
+  }).join('') : '<div class="chart-empty">まだ登録がありません</div>';
+  box.querySelectorAll('[data-friend]').forEach(b => b.addEventListener('click', () => (b.dataset.friend === 'edit' ? editFriend : deleteFriend)(b.dataset.id)));
+
+  // 過去の試合に出てきた名前は、タップで入力欄に入れられる
+  const known = new Set([settings.nickname, ...settings.friends.map(f => f.name)]);
+  const names = [...new Set(sortedActivities('match').flatMap(m => [m.partner, m.opponent, m.opponent2]).filter(n => n && !known.has(n)))].slice(0, 12);
+  const sug = document.getElementById('friendSuggest');
+  sug.innerHTML = names.length ? `<div class="hint">試合に出てきた名前（タップで追加欄へ）</div><div class="friend-chips">${names.map(n => `<button type="button" class="chip" data-name="${escapeHtml(n)}">＋ ${escapeHtml(n)}</button>`).join('')}</div>` : '';
+  sug.querySelectorAll('[data-name]').forEach(b => b.addEventListener('click', () => { resetFriendForm(); setField('frName', b.dataset.name); window.scrollTo({ top: 0 }); }));
+}
+
+// 試合画面の「友達から選ぶ」
+function matchNameFields() {
+  return matchFormat === 'doubles' ? ['mOpponent', 'mOpponent2', 'mPartner'] : ['mOpponent'];
+}
+
+function renderMatchFriends() {
+  const box = document.getElementById('mFriends');
+  if (!box) return;
+  if (!settings.friends.length) {
+    box.innerHTML = '<button type="button" class="btn btn-soft btn-sm full-btn" onclick="switchTab(\'friends\')">👥 友達を登録すると、ここから選べます</button>';
+    return;
+  }
+  const used = ['mMe', ...matchNameFields()].map(id => fieldVal(id).trim()).filter(Boolean);
+  const notes = settings.friends.filter(f => used.includes(f.name) && f.memo);
+  box.innerHTML = `<div class="hint">👥 名前をタップすると空いている欄に入ります（もう一度で取り消し）</div><div class="friend-chips">${settings.friends.map(f => `<button type="button" class="chip ${used.includes(f.name) ? 'active' : ''}" data-pick="${escapeHtml(f.name)}" aria-pressed="${used.includes(f.name)}">${escapeHtml(f.name)}</button>`).join('')}</div>`
+    + notes.map(f => `<div class="friend-note">📝 <strong>${escapeHtml(f.name)}</strong> ${escapeHtml(f.memo)}</div>`).join('');
+  box.querySelectorAll('[data-pick]').forEach(b => b.addEventListener('click', () => pickFriend(b.dataset.pick)));
+}
+
+function pickFriend(name) {
+  const fields = matchNameFields();
+  const has = ['mMe', ...fields].find(id => fieldVal(id).trim() === name);
+  if (has) {
+    setField(has, '');
+    friendTarget = null;
+  } else {
+    const chosen = friendTarget === 'mMe' || fields.includes(friendTarget) ? friendTarget : null;
+    const target = chosen || fields.find(id => !fieldVal(id).trim());
+    if (!target) { showToast('入れかえる欄をタップしてから、名前を選んでください'); return; }
+    setField(target, name);
+    friendTarget = null;
+  }
+  actDirty.match = true;
+  renderMatchFriends();
 }

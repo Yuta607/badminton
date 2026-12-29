@@ -7,7 +7,7 @@
 
 .quick-nav {
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-columns: repeat(8, minmax(0, 1fr));
   gap: 2px;
   padding: 5px 6px;
   background: #fff;
@@ -455,3 +455,24 @@ input[type="search"] { width: 100%; padding: 11px 12px; border: 1px solid var(--
 .sc-pick { display: flex; gap: 8px; }
 .sc-pick .sc-btn { flex: 1; min-width: 0; padding: 0 6px; font-size: .82rem; }
 .sc-rest { font-size: 1.6rem; }
+
+/* v4.5 */
+.home-counter { min-height: 52px; margin: 0 0 12px; font-size: 1.05rem; }
+.home-countdown { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; min-height: 52px; margin-bottom: 12px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 14px; background: #fff; color: var(--text); font: inherit; font-weight: 700; text-align: left; }
+.home-countdown[hidden] { display: none; }
+.home-countdown span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.home-countdown strong { flex-shrink: 0; color: var(--primary); font-size: 1.15rem; }
+.home-tile.warn { border-color: #f59e0b; background: #fffbeb; }
+.home-tile.warn strong, .home-tile.warn .sub { color: #b45309; }
+.timer-time { text-align: center; font-size: 2.6rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--primary); }
+.timer-card .full-btn { margin-top: 0; min-height: 52px; }
+.ref-form input[type="date"]#sDateBody { width: 100%; min-height: 48px; margin-bottom: 8px; padding: 0 10px; border: 1.5px solid var(--primary-2); border-radius: 8px; background: #fff; font: inherit; }
+.remind-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; font-size: .88rem; font-weight: 700; color: var(--primary); }
+.remind-row select { width: auto; min-height: 44px; }
+.friend-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.friend-chips .chip { min-height: 40px; }
+.friend-note { margin-bottom: 6px; padding: 6px 10px; border-radius: 8px; background: var(--primary-soft); font-size: .82rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.friend-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.friend-main { min-width: 0; overflow-wrap: anywhere; }
+.friend-memo { margin-top: 2px; font-size: .84rem; white-space: pre-wrap; }
+.friend-btns { display: flex; gap: 4px; flex-shrink: 0; }

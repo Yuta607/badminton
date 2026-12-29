@@ -1,6 +1,6 @@
-/* バド記録 v4.4.0 ― ダイアログ、設定画面、バックアップ・復元、プロフィール
+/* バド記録 v4.5.0 ― ダイアログ、設定画面、バックアップ・復元、プロフィール
    index.html の本体スクリプトと同じグローバル変数を使います。index.html と同じフォルダに置いてください。 */
-(window.BR_LOADED = window.BR_LOADED || {}).settings = '4.4.0';
+(window.BR_LOADED = window.BR_LOADED || {}).settings = '4.5.0';
 
 // ====== 独自ダイアログ（alert / confirm の代わり） ======
 let dialogQueue = Promise.resolve();
@@ -875,7 +875,7 @@ async function restoreAutoBackup(snapshotId) {
   if (Array.isArray(snap.footworkSync) && PROFILE_ID === 'default') saveFwSyncList(snap.footworkSync);
   if (mode === 'all') {
     if (snap.settings) {
-      settings = normalizeSettings({ ...snap.settings, lastBackupAt: settings.lastBackupAt, lastCsvAt: settings.lastCsvAt });
+      settings = normalizeSettings({ friends: settings.friends, ...snap.settings, lastBackupAt: settings.lastBackupAt, lastCsvAt: settings.lastCsvAt });
       saveSettings();
     }
     if (Array.isArray(snap.scheduleEvents)) {
@@ -1137,6 +1137,10 @@ function mergeSettings(current, raw) {
       const map = new Map(current.customFields.map(f => [f.id, f]));
       incoming.customFields.forEach(f => map.set(f.id, f));
       out.customFields = [...map.values()];
+    } else if (k === 'friends') {
+      const map = new Map(current.friends.map(f => [f.name, f]));
+      incoming.friends.forEach(f => map.set(f.name, f));
+      out.friends = [...map.values()];
     } else if (unions.includes(k)) {
       out[k] = [...new Set([...current[k], ...incoming[k]])];
     } else if (k === 'lastBackupAt' || k === 'lastCsvAt') {
@@ -1198,7 +1202,7 @@ async function restoreFromJsonText(text) {
     saveActivities();
   }
   if (data.settings && typeof data.settings === 'object') {
-    settings = replace ? normalizeSettings(data.settings) : mergeSettings(settings, data.settings);
+    settings = replace ? normalizeSettings({ friends: settings.friends, ...data.settings }) : mergeSettings(settings, data.settings);
     saveSettings();
     applyTagSettings();
   }
@@ -1269,8 +1273,8 @@ async function scanLegacyLocalStorage() {
 
 // ====== リセット（2段階確認） ======
 const RESET_MODES = {
-  all: ['記録と設定を初期化（予定は残す）', '記録・自動履歴・連携履歴・マイ設定・カスタムタグを消します。カレンダーの予定は残ります。'],
-  records: ['記録・履歴だけ消す', 'ニックネーム・初期値・カスタムタグ・予定は残して、記録を消します。'],
+  all: ['記録と設定を初期化（予定は残す）', '記録・自動履歴・連携履歴・マイ設定・カスタムタグ・友達リストを消します。カレンダーの予定は残ります。'],
+  records: ['記録・履歴だけ消す', 'ニックネーム・初期値・カスタムタグ・友達リスト・予定は残して、記録を消します。'],
   everything: ['予定も含めてすべて消す', 'このプロフィールの記録・設定・予定・毎週の自動登録をすべて消します。'],
   schedule: ['予定だけ消す', 'カレンダーの予定と毎週の自動登録を消します。記録と設定は残ります。']
 };
@@ -1391,6 +1395,14 @@ function addManualPlayer() {
 
 // ====== 更新履歴・使い方 ======
 const CHANGELOG = [
+  ['v4.5.0（2026-12-29）', [
+    '友達リスト（名前・年齢・誕生日・メモ）を追加。試合画面でタップして選べます',
+    'ホームから得点カウンターを開けるように',
+    '練習タイマー',
+    'ガットの張り替え目安と、張った日の入力欄',
+    '大会までのカウントダウン',
+    'アプリ名を「バド記録」に'
+  ]],
   ['v4.4.0（2026-12-29）', [
     '得点カウンター：続きから／最初からの選択、休憩の合図、ダブルスのサーバー表示',
     'スマホの「戻る」でひとつ前の画面に戻る',

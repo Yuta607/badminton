@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#1d4ed8">
-<title>バド記録｜体組成・練習記録</title>
+<title>バド記録</title>
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="./icon-192.png">
@@ -1304,6 +1304,8 @@
     <section id="tab-home" class="tab-pane active">
       <div class="home-summary" id="homeSummary"></div>
       <div class="next-issue" id="homeNext" hidden></div>
+      <button type="button" class="home-countdown" id="homeTour" onclick="switchTab('tournament')" hidden></button>
+      <button type="button" class="btn btn-primary full-btn home-counter" onclick="openCounterFromHome()">🔢 得点カウンター</button>
       <div class="home-grid">
         <button type="button" class="home-card" data-screen="match" onclick="switchTab('match')">
           <span class="home-ico" aria-hidden="true">🏆</span>
@@ -1335,7 +1337,7 @@
           <span class="home-name">食事</span>
           <span class="home-desc">朝食・昼食・夕食・間食</span>
         </button>
-        <button type="button" class="home-card wide" data-screen="gut" onclick="switchTab('gut')">
+        <button type="button" class="home-card" data-screen="gut" onclick="switchTab('gut')">
           <span class="home-ico" aria-hidden="true">
             <svg class="gut-ico" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-linecap="round">
               <ellipse cx="32" cy="24" rx="18" ry="21" stroke-width="4"/>
@@ -1345,6 +1347,11 @@
           </span>
           <span class="home-name">ガット</span>
           <span class="home-desc">ストリング・テンション・張り方</span>
+        </button>
+        <button type="button" class="home-card" data-screen="friends" onclick="switchTab('friends')">
+          <span class="home-ico" aria-hidden="true">👥</span>
+          <span class="home-name">友達</span>
+          <span class="home-desc">名前・誕生日・メモ</span>
         </button>
       </div>
 
@@ -1557,6 +1564,7 @@
           </div>
         </div>
         <datalist id="playerOptions"></datalist><datalist id="opponentOptions"></datalist>
+        <div id="mFriends"></div>
         <div class="ref-label center">スコア</div>
         <button type="button" class="btn btn-primary full-btn" id="openCounterBtn" onclick="openCounter()">🔢 得点カウンターで数える</button>
         <div id="mScoreRows">
@@ -1589,6 +1597,23 @@
       <div class="card" data-panel="list">
         <div class="card-head"><h2>試合の記録</h2><span class="head-sub" id="matchCount">0件</span></div>
         <div id="matchList"></div>
+      </div>
+    </section>
+
+    <!-- ====== 友達 ====== -->
+    <section id="tab-friends" class="tab-pane">
+      <form class="card" id="friendForm" novalidate onsubmit="event.preventDefault(); saveFriend();">
+        <div class="card-head"><h2 id="friendHeading">友達を追加</h2></div>
+        <div class="field"><label class="f-label" for="frName">名前</label><input type="text" id="frName" maxlength="40" autocomplete="off"></div>
+        <div class="field"><label class="f-label" for="frBirthday">誕生日</label><input type="date" id="frBirthday" onchange="updateFriendAge()"></div>
+        <div class="field"><label class="f-label" for="frAge">年齢</label><input type="number" id="frAge" min="0" max="120" step="1" inputmode="numeric" placeholder="誕生日が分からないときに入力"></div>
+        <div class="field"><label class="f-label" for="frMemo">メモ</label><textarea id="frMemo" maxlength="500" placeholder="例：スマッシュが速い、バックが苦手"></textarea></div>
+        <div class="data-btn-grid"><button type="submit" class="btn btn-primary" id="friendSaveBtn">登録</button><button type="button" class="btn btn-outline" onclick="resetFriendForm()">クリア</button></div>
+      </form>
+      <div class="card">
+        <div class="card-head"><h2>友達リスト</h2><span class="head-sub" id="friendCount">0人</span></div>
+        <div id="friendSuggest"></div>
+        <div id="friendList"></div>
       </div>
     </section>
 
@@ -1630,6 +1655,11 @@
           <div><strong>記録を編集中です</strong></div>
           <button type="button" class="btn btn-outline btn-xs" onclick="resetActivityForm('gut')">新規入力に戻る</button>
         </div>
+        <label class="ref-label" for="sDateBody">張った日</label>
+        <input type="date" id="sDateBody">
+        <div class="remind-row"><label for="gutRemind">張り替えの目安</label><select id="gutRemind">
+          <option value="0">お知らせしない</option><option value="14">14日</option><option value="21">21日</option><option value="30">30日</option><option value="45">45日</option><option value="60">60日</option><option value="90">90日</option>
+        </select></div>
         <input type="text" id="sRacket" maxlength="60" list="racketOptions" placeholder="ラケット名" aria-label="ラケット名" autocomplete="off">
         <datalist id="racketOptions"></datalist>
         <div class="ref-band">ガット</div>
@@ -1658,6 +1688,7 @@
 
     <!-- ====== 練習 ====== -->
     <section id="tab-practice" class="tab-pane">
+      <div class="card timer-card" id="practiceTimer"></div>
       <div class="card" id="practiceGoalBox"></div>
       <form class="card act-form" id="practiceForm" data-type="practice" novalidate>
         <div class="banner edit-mode" id="practiceEditBanner" style="display:none;">
@@ -2290,7 +2321,7 @@
         </div>
 
         <div class="version-row">
-          <strong id="aboutVersionText">バージョン：v4.4.0</strong>
+          <strong id="aboutVersionText">バージョン：v4.5.0</strong>
           <span id="aboutDataSummaryText">記録 0件・自動履歴 0件</span>
         </div>
 
@@ -2474,7 +2505,7 @@
 
 <script>
   // ====== 設定定数 ======
-  const APP_VERSION = 'v4.4.0';
+  const APP_VERSION = 'v4.5.0';
   const APP_RELEASE_DATE = '2026-12-29';
   const FOOTWORK_URL = 'https://yuta607.github.io/-/';
   const PRODUCTION_ORIGIN = 'https://yuta607.github.io';
@@ -2528,9 +2559,9 @@
     gut: { name: 'ガット', ico: '🧵' }
   };
   const REF_SCREENS = ['match', 'food', 'gut'];   // 日付と「送信」がヘッダーに出る画面
-  const TITLE_SCREENS = { practice: '🏸 練習', input: '❤️ 健康', goal: '🎯 目標', tournament: '🥇 大会' };
-  const HOME_SCREENS = ['home', 'match', 'practice', 'input', 'goal', 'tournament', 'food', 'gut'];
-  const QUICK_NAV = [['match', '🏆', '試合'], ['practice', '🏸', '練習'], ['input', '❤️', '健康'], ['goal', '🎯', '目標'], ['tournament', '🥇', '大会'], ['food', '🍙', '食事'], ['gut', '🧵', 'ガット']];
+  const TITLE_SCREENS = { practice: '🏸 練習', input: '❤️ 健康', goal: '🎯 目標', tournament: '🥇 大会', friends: '👥 友達' };
+  const HOME_SCREENS = ['home', 'match', 'practice', 'input', 'goal', 'tournament', 'food', 'gut', 'friends'];
+  const QUICK_NAV = [['match', '🏆', '試合'], ['practice', '🏸', '練習'], ['input', '❤️', '健康'], ['goal', '🎯', '目標'], ['tournament', '🥇', '大会'], ['food', '🍙', '食事'], ['gut', '🧵', 'ガット'], ['friends', '👥', '友達']];
   const WEEKDAYS = ['日', '月', '火', '水', '木', '金', '土'];
   const RULE_WEEKS_AHEAD = 12;
 
@@ -2543,6 +2574,7 @@
     food: '体重・体脂肪率・食事の内容',
     gut: 'ストリング・テンション・張り方',
     input: '健康・体調の記録',
+    friends: '名前・年齢・誕生日・メモ',
     analytics: '変化グラフ・メニュー集計',
     calendar: '月間カレンダー',
     list: '記録一覧・絞り込み',
@@ -2582,6 +2614,8 @@
     favoritePlaces: [],
     favoriteMenus: [],
     manualPlayers: [],
+    friends: [],
+    gutRemindDays: 30,
     customTimings: DEFAULT_TIMINGS.map(name => ({ name, hidden: false })),
     scheduleTypes: [],
     weekStart: 0,
@@ -2942,6 +2976,20 @@ const CUSTOM_FIELD_TYPES = [
     merged.favoritePlaces = strList(merged.favoritePlaces, 120);
     merged.favoriteMenus = strList(merged.favoriteMenus, 20);
     merged.manualPlayers = strList(merged.manualPlayers, 40);
+    merged.friends = (Array.isArray(merged.friends) ? merged.friends : []).map(f => {
+      const name = String(f?.name ?? '').trim().slice(0, 40);
+      if (!name) return null;
+      const age = toNumOrNull(f.age);
+      return {
+        id: String(f.id ?? '').replace(/[^\w-]/g, '').slice(0, 80) || `friend_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        name,
+        age: age !== null && age >= 0 && age <= 120 ? Math.floor(age) : null,
+        birthday: /^\d{4}-\d{2}-\d{2}$/.test(f.birthday || '') ? f.birthday : '',
+        memo: String(f.memo ?? '').slice(0, 500)
+      };
+    }).filter(Boolean).slice(0, 300);
+    const remind = Number(merged.gutRemindDays);
+    merged.gutRemindDays = [0, 14, 21, 30, 45, 60, 90].includes(remind) ? remind : 30;
     merged.copyFields = Array.isArray(merged.copyFields) ? merged.copyFields.map(String) : ['height', 'timing', 'menus'];
     merged.weekStart = Number(merged.weekStart) === 1 ? 1 : 0;
     return merged;
@@ -3342,6 +3390,8 @@ const CUSTOM_FIELD_TYPES = [
       renderBackupStatus();
     } else if (ACTIVITY_TYPES.includes(tab)) {
       showActivityScreen(tab);
+    } else if (tab === 'friends') {
+      renderFriends();
     } else if (tab === 'footwork') {
       ensureFootworkIframe();
       updateFwToolbarStatus();
