@@ -1,6 +1,6 @@
-/* バド記録 v4.5.0 ― 記録画面（試合・練習・目標・大会・食事・ガット）、送信、健康記録の下書き
+/* バド記録 v4.6.0 ― 記録画面（試合・練習・目標・大会・食事・ガット）、送信、健康記録の下書き
    index.html の本体スクリプトと同じグローバル変数を使います。index.html と同じフォルダに置いてください。 */
-(window.BR_LOADED = window.BR_LOADED || {}).records = '4.5.0';
+(window.BR_LOADED = window.BR_LOADED || {}).records = '4.6.0';
 
 // ====== 共通 ======
 const fieldVal = (id) => document.getElementById(id).value;
@@ -417,6 +417,7 @@ function renderHomeSummary() {
     + tile('gut', 'ガット', gut ? (days === 0 ? '今日張った' : `${days}日目`) : '未登録', overdue ? 'そろそろ張り替え' : gut ? (gut.racket || '張ってから') : '', overdue ? 'warn' : '');
   renderNextIssue();
   renderCountdown();
+  renderBirthdays();
   box.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => {
     if (b.dataset.go === 'calendar') {
       selectedScheduleDate = today;
@@ -559,7 +560,10 @@ function counterMatchOver(c) {
   return c.games.filter(g => g[0] > g[1]).length >= need || c.games.filter(g => g[1] > g[0]).length >= need;
 }
 
+const COUNTER_NAME_IDS = ['mMe', 'mPartner', 'mOpponent', 'mOpponent2'];
+
 function saveCounter() {
+  counter.names = COUNTER_NAME_IDS.map(id => fieldVal(id).trim());
   try { localStorage.setItem(counterKey(), JSON.stringify(counter)); } catch { /* 保存できなくても数え続ける */ }
 }
 
@@ -575,7 +579,18 @@ async function openCounter() {
   if (usable) {
     const score = [...saved.games.map(g => `${g[0]}-${g[1]}`), `${saved.a}-${saved.b}`].join('、');
     const fresh = await askConfirm(`前に数えた点が残っています（${score}）。`, { title: '得点カウンター', okText: '最初から', cancelText: '続きから' });
-    if (fresh) newCounter(); else counter = saved;
+    if (fresh) {
+      newCounter();
+    } else {
+      counter = saved;
+      // 続きから：名前の欄が空なら、数えていたときの名前を戻す
+      if (saved.names && COUNTER_NAME_IDS.slice(1).every(id => !fieldVal(id).trim())) {
+        COUNTER_NAME_IDS.forEach((id, i) => { if (saved.names[i]) setField(id, saved.names[i]); });
+        if (saved.doubles !== undefined) matchFormat = saved.doubles ? 'doubles' : 'singles';
+        actDirty.match = true;
+        renderMatchControls();
+      }
+    }
     saveCounter();
   } else {
     newCounter();
@@ -663,8 +678,15 @@ function renderCounter() {
       </select>
     </div>
     <div class="sc-games">${c.games.map(g => `<span>${g[0]}-${g[1]}</span>`).join('') || '<span>点が入った側をタップ</span>'}</div>
+    <div class="sc-tools">
+    <div class="sc-pick">
+      <button type="button" class="sc-btn" data-sc="swap">⇄ 左右入れ替え</button>
+      <button type="button" class="sc-btn" data-sc="voice" aria-pressed="${voiceOn()}">${voiceOn() ? '🔊 読み上げ中' : '🔇 読み上げ'}</button>
+      <button type="button" class="sc-btn" data-sc="names">👥 名前</button>
+    </div>
     ${format}${pick}
-    <div class="sc-board">${panel('a')}${panel('b')}</div>
+    </div>
+    <div class="sc-board">${c.swapped ? panel('b') + panel('a') : panel('a') + panel('b')}</div>
     <div class="sc-message" aria-live="polite">${message}</div>
     <div class="sc-foot">
       <button type="button" class="sc-btn" data-sc="undo" ${started ? '' : 'disabled'}>↩ 1つ戻す</button>
@@ -700,6 +722,13 @@ async function onCounterClick(e) {
     const other = act === 'a' ? 'b' : 'a';
     c.rest = c[act] === COUNTER_REST[c.rule] && c[other] < c[act];
     navigator.vibrate?.(c.rest ? [300, 150, 300] : 30);
+  } else if (act === 'swap') {
+    c.swapped = !c.swapped;
+  } else if (act === 'voice') {
+    toggleVoice();
+  } else if (act === 'names') {
+    pickCounterNames();
+    return;
   } else if (act === 'format') {
     c.doubles = !c.doubles;
     c.right = { a: 0, b: 0 };
@@ -735,6 +764,7 @@ async function onCounterClick(e) {
   }
   saveCounter();
   renderCounter();
+  if (act === 'a' || act === 'b' || act === 'undo' || act === 'next') speakScore();
 }
 
 async function applyCounter() {
@@ -1788,7 +1818,7 @@ function renderFriends() {
     const day = f.birthday ? `${Number(f.birthday.slice(5, 7))}月${Number(f.birthday.slice(8))}日` : '';
     const cake = f.birthday && f.birthday.slice(5) === today.slice(5) ? '🎂 ' : '';
     const info = [age !== null ? `${age}歳` : '', day ? `誕生日 ${day}` : ''].filter(Boolean).join('　');
-    return `<div class="friend-row"><div class="friend-main"><strong>${cake}${escapeHtml(f.name)}</strong>${info ? `<div class="head-sub">${escapeHtml(info)}</div>` : ''}${f.memo ? `<div class="friend-memo">${escapeHtml(f.memo)}</div>` : ''}</div><div class="friend-btns"><button type="button" class="btn btn-soft btn-sm" data-friend="edit" data-id="${f.id}">編集</button><button type="button" class="btn btn-danger btn-sm" data-friend="del" data-id="${f.id}">削除</button></div></div>`;
+    return `<div class="friend-row"><div class="friend-main"><strong>${cake}${escapeHtml(f.name)}</strong>${info ? `<div class="head-sub">${escapeHtml(info)}</div>` : ''}${friendRecordHtml(f.name)}${f.memo ? `<div class="friend-memo">${escapeHtml(f.memo)}</div>` : ''}</div><div class="friend-btns"><button type="button" class="btn btn-soft btn-sm" data-friend="edit" data-id="${f.id}">編集</button><button type="button" class="btn btn-danger btn-sm" data-friend="del" data-id="${f.id}">削除</button></div></div>`;
   }).join('') : '<div class="chart-empty">まだ登録がありません</div>';
   box.querySelectorAll('[data-friend]').forEach(b => b.addEventListener('click', () => (b.dataset.friend === 'edit' ? editFriend : deleteFriend)(b.dataset.id)));
 
@@ -1834,4 +1864,107 @@ function pickFriend(name) {
   }
   actDirty.match = true;
   renderMatchFriends();
+}
+
+// ====== 得点の読み上げ ======
+const VOICE_KEY = 'badminton_counter_voice';
+
+function voiceOn() {
+  try { return localStorage.getItem(VOICE_KEY) === '1'; } catch { return false; }
+}
+
+function speak(text) {
+  if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'ja-JP';
+  u.rate = 1.1;
+  speechSynthesis.speak(u);
+}
+
+function toggleVoice() {
+  if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) { showToast('このスマホでは読み上げが使えません'); return; }
+  const on = !voiceOn();
+  try { localStorage.setItem(VOICE_KEY, on ? '1' : '0'); } catch { showToast('設定を保存できませんでした'); return; }
+  if (on) speak('読み上げを始めます'); else speechSynthesis.cancel();
+}
+
+// サーブ側の点を先に読む
+function speakScore() {
+  if (!voiceOn()) return;
+  const c = counter;
+  const server = c.history.length ? c.side : c.first;
+  const first = c[server], second = c[server === 'a' ? 'b' : 'a'];
+  const winner = counterGameWinner(c.a, c.b, c.rule);
+  let text = first === second ? `${first}オール` : `${first}対${second}`;
+  if (winner) text += `。ゲーム、${counterNames()[winner]}`;
+  else if (c.rest) text += '。休憩です';
+  speak(text);
+}
+
+// ====== カウンターで名前を選ぶ ======
+async function pickCounterNames() {
+  if (!settings.friends.length) { showToast('先に「友達」画面で登録すると、ここで選べます'); return; }
+  const c = counter;
+  const slots = c.doubles
+    ? [['mMe', '自分'], ['mPartner', '相方'], ['mOpponent', '相手A'], ['mOpponent2', '相手B']]
+    : [['mMe', '自分'], ['mOpponent', '相手']];
+  const options = id => {
+    const cur = fieldVal(id).trim();
+    const list = [...new Set([cur, id === 'mMe' ? settings.nickname : '', ...settings.friends.map(f => f.name)].filter(Boolean))];
+    return '<option value="">（指定なし）</option>' + list.map(n => `<option value="${escapeHtml(n)}" ${n === cur ? 'selected' : ''}>${escapeHtml(n)}</option>`).join('');
+  };
+  const picked = await openDialog({
+    title: '名前を選ぶ',
+    html: slots.map(([id, label]) => `<div class="field"><label class="f-label" for="sel_${id}">${label}</label><select id="sel_${id}" data-slot="${id}">${options(id)}</select></div>`).join(''),
+    buttons: [
+      { label: 'キャンセル', value: null },
+      { label: '決定', cls: 'btn-primary', value: (body) => [...body.querySelectorAll('select')].map(s => [s.dataset.slot, s.value]) }
+    ]
+  });
+  if (!picked) return;
+  const chosen = picked.map(p => p[1]).filter(Boolean);
+  if (new Set(chosen).size !== chosen.length) { showToast('同じ人が2回選ばれています'); return; }
+  picked.forEach(([id, value]) => setField(id, value));
+  actDirty.match = true;
+  renderMatchControls();
+  saveCounter();
+  renderCounter();
+}
+
+// ====== 友達の成績と誕生日 ======
+function friendRecord(name) {
+  const count = list => ({ win: list.filter(m => m.result === '勝ち').length, lose: list.filter(m => m.result === '負け').length });
+  return {
+    versus: count(activities.match.filter(m => m.opponent === name || (m.format !== 'singles' && m.opponent2 === name))),
+    pair: count(activities.match.filter(m => m.format === 'doubles' && m.partner === name))
+  };
+}
+
+function friendRecordHtml(name) {
+  const r = friendRecord(name);
+  const text = [['対戦', r.versus], ['ペア', r.pair]].filter(([, v]) => v.win + v.lose).map(([l, v]) => `${l} ${v.win}勝${v.lose}敗`).join('　');
+  return text ? `<div class="friend-record">${text}</div>` : '';
+}
+
+// 7日以内に誕生日がくる友達
+function upcomingBirthdays() {
+  const today = getLocalDateStr();
+  const year = Number(today.slice(0, 4));
+  return settings.friends.filter(f => f.birthday).map(f => {
+    let date = '';
+    for (const y of [year, year + 1]) {
+      const d = new Date(y, Number(f.birthday.slice(5, 7)) - 1, Number(f.birthday.slice(8)), 12);
+      date = getLocalDateStr(d);
+      if (date >= today) break;
+    }
+    return { name: f.name, days: daysBetween(today, date), age: Number(date.slice(0, 4)) - Number(f.birthday.slice(0, 4)) };
+  }).filter(x => x.days <= 7).sort((a, b) => a.days - b.days);
+}
+
+function renderBirthdays() {
+  const box = document.getElementById('homeBirthday');
+  const list = upcomingBirthdays().slice(0, 3);
+  box.hidden = !list.length;
+  box.innerHTML = list.map(x => `<span>🎂 ${escapeHtml(x.name)}${x.age > 0 ? `（${x.age}歳）` : ''}</span><strong>${x.days === 0 ? '今日が誕生日！' : `あと${x.days}日`}</strong>`).join('');
 }

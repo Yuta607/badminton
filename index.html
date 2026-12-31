@@ -1304,6 +1304,7 @@
     <section id="tab-home" class="tab-pane active">
       <div class="home-summary" id="homeSummary"></div>
       <div class="next-issue" id="homeNext" hidden></div>
+      <button type="button" class="home-birthday" id="homeBirthday" onclick="switchTab('friends')" hidden></button>
       <button type="button" class="home-countdown" id="homeTour" onclick="switchTab('tournament')" hidden></button>
       <button type="button" class="btn btn-primary full-btn home-counter" onclick="openCounterFromHome()">🔢 得点カウンター</button>
       <div class="home-grid">
@@ -2321,7 +2322,7 @@
         </div>
 
         <div class="version-row">
-          <strong id="aboutVersionText">バージョン：v4.5.0</strong>
+          <strong id="aboutVersionText">バージョン：v4.6.0</strong>
           <span id="aboutDataSummaryText">記録 0件・自動履歴 0件</span>
         </div>
 
@@ -2505,8 +2506,8 @@
 
 <script>
   // ====== 設定定数 ======
-  const APP_VERSION = 'v4.5.0';
-  const APP_RELEASE_DATE = '2026-12-29';
+  const APP_VERSION = 'v4.6.0';
+  const APP_RELEASE_DATE = '2026-12-31';
   const FOOTWORK_URL = 'https://yuta607.github.io/-/';
   const PRODUCTION_ORIGIN = 'https://yuta607.github.io';
 

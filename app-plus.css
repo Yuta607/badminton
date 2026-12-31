@@ -476,3 +476,22 @@ input[type="search"] { width: 100%; padding: 11px 12px; border: 1px solid var(--
 .friend-main { min-width: 0; overflow-wrap: anywhere; }
 .friend-memo { margin-top: 2px; font-size: .84rem; white-space: pre-wrap; }
 .friend-btns { display: flex; gap: 4px; flex-shrink: 0; }
+
+/* v4.6 */
+.home-birthday { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 10px; width: 100%; min-height: 52px; margin-bottom: 12px; padding: 8px 12px; border: 1px solid #f9a8d4; border-radius: 14px; background: #fdf2f8; color: var(--text); font: inherit; font-weight: 700; text-align: left; }
+.home-birthday[hidden] { display: none; }
+.home-birthday span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.home-birthday strong { color: #be185d; }
+.friend-record { font-size: .84rem; font-weight: 700; color: var(--primary); }
+.sc-pick .sc-btn[aria-pressed="true"] { background: #1d4ed8; border-color: #60a5fa; }
+@media (max-height: 640px) { .sc-pick .sc-btn { min-height: 40px; } }
+.sc-tools { display: flex; flex-direction: column; gap: 8px; }
+@media (max-height: 520px) {
+  .sc-tools { flex-direction: row; gap: 4px; overflow-x: auto; flex-shrink: 0; }
+  .sc-tools .sc-pick { flex: 1 0 auto; gap: 4px; }
+  .sc-tools .sc-btn, .sc-foot .sc-btn { min-height: 36px; font-size: .74rem; }
+  .sc-head .sc-btn { min-height: 36px; }
+  .sc-games { display: none; }
+  #scoreCounter .sc-point { font-size: 24vh; }
+  .sc-side { gap: 0; }
+}
