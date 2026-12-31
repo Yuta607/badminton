@@ -7,8 +7,8 @@
 
 .quick-nav {
   display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
-  gap: 2px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
   padding: 5px 6px;
   background: #fff;
   border-bottom: 1px solid var(--border);
@@ -517,3 +517,11 @@ input[type="search"] { width: 100%; padding: 11px 12px; border: 1px solid var(--
 #tab-measure .btn-sm { margin-top: 4px; }
 #tab-measure .view-tabs { grid-template-columns: 1fr 1.6fr 1fr; }
 #tab-measure .view-tabs button { white-space: nowrap; padding: 0 2px; font-size: .8rem; }
+
+/* v4.8 */
+.quick-btn { min-height: 52px; font-size: .8rem; }
+.quick-btn span { font-size: 1.3rem; }
+@media (max-height: 520px) { .top-wrap { position: static; } }
+.preset-row .chip-del, .friend-chips .chip-del { border-color: #fca5a5; background: #fef2f2; color: #b91c1c; }
+.preset-tools { display: flex; gap: 8px; margin-bottom: 10px; }
+.preset-tools .btn { flex: 1; min-height: 44px; margin: 0; }

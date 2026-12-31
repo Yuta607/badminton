@@ -1,6 +1,6 @@
-/* バド記録 v4.7.0 ― 記録画面（試合・練習・目標・大会・食事・ガット）、送信、健康記録の下書き
+/* バド記録 v4.8.0 ― 記録画面（試合・練習・目標・大会・食事・ガット）、送信、健康記録の下書き
    index.html の本体スクリプトと同じグローバル変数を使います。index.html と同じフォルダに置いてください。 */
-(window.BR_LOADED = window.BR_LOADED || {}).records = '4.7.0';
+(window.BR_LOADED = window.BR_LOADED || {}).records = '4.8.0';
 
 // ====== 共通 ======
 const fieldVal = (id) => document.getElementById(id).value;
@@ -1979,6 +1979,7 @@ let measureTick = null;
 let measureLock = null;
 let audioCtx = null;
 let lastCue = null; // 音を鳴らした区切り
+let editingMenus = false; // 保存したメニューの「編集」中
 
 function defaultMeasure() {
   return { tab: 'interval', sound: true, cfg: { min: 0, sec: 20, rest: 10, sets: 8 }, run: null, sw: { startAt: null, acc: 0, laps: [] }, cnt: { n: 0, set: 1, target: 0, history: [] } };
@@ -2144,10 +2145,11 @@ function renderMeasure() {
     const s = intervalState();
     if (!s) {
       html += `<div class="card">
-        <div class="friend-chips">${INTERVAL_PRESETS.map((p, i) => `<button type="button" class="chip" data-m="preset" data-v="${i}">${p[0]}</button>`).join('')}</div>
+        <div class="friend-chips">${INTERVAL_PRESETS.map((p, i) => `<button type="button" class="chip" data-m="preset" data-v="${i}">${p[0]}</button>`).join('')}${settings.timerMenus.map((t, i) => `<button type="button" class="chip ${editingMenus ? 'chip-del' : ''}" data-m="${editingMenus ? 'menuDel' : 'menu'}" data-v="${i}">${editingMenus ? '✕ ' : '★ '}${escapeHtml(t.name)}</button>`).join('')}</div>
         <div class="f-label">1セットの時間</div><div class="iv-row">${num('ivMin', '分', c.min, 60)}${num('ivSec', '秒', c.sec, 59)}</div>
         <div class="iv-row">${num('ivRest', '休憩（秒）', c.rest, 600)}${num('ivSets', 'セット数', c.sets, 99)}</div>
         <div class="hint" id="ivTotal">合計 ${clockText(intervalTotal(c))}</div>
+        <div class="preset-tools"><button type="button" class="btn btn-soft" data-m="menuSave">＋ この設定を保存</button>${settings.timerMenus.length ? `<button type="button" class="btn btn-outline" data-m="menuEdit" aria-pressed="${editingMenus}">${editingMenus ? '編集を終わる' : '編集（消す）'}</button>` : ''}</div>
         <button type="button" class="btn btn-primary full-btn m-main" data-m="ivStart">▶ スタート</button></div>`;
     } else if (s.done) {
       html += `<div class="card"><div class="iv-box iv-done" id="ivBox" data-done="1"><div>おつかれさま！</div><div class="iv-time">終了</div><div>${c.sets}セット（${clockText(intervalTotal(c))}）</div></div>
@@ -2157,7 +2159,7 @@ function renderMeasure() {
         <div class="data-btn-grid"><button type="button" class="btn btn-primary m-main" data-m="ivPause">${measure.run.pausedAt ? '▶ 再開' : '⏸ 一時停止'}</button><button type="button" class="btn btn-outline m-main" data-m="ivStop">やめる</button></div></div>`;
     }
   } else if (measure.tab === 'stopwatch') {
-    const on = !!measure.sw.startAt, used = swElapsed() > 0;
+    const on = !!measure.sw.startAt, used = on || swElapsed() > 0; // 開始直後は経過0でもラップを押せる
     const laps = measure.sw.laps;
     html += `<div class="card"><div class="sw-time" id="swTime">${swText(swElapsed())}</div>
       <div class="data-btn-grid"><button type="button" class="btn btn-primary m-main" data-m="swToggle">${on ? '■ ストップ' : used ? '▶ 再開' : '▶ スタート'}</button><button type="button" class="btn btn-outline m-main" data-m="${on ? 'swLap' : 'swReset'}" ${used ? '' : 'disabled'}>${on ? 'ラップ' : 'リセット'}</button></div>
@@ -2200,7 +2202,20 @@ function onMeasureInput(e) {
 async function onMeasure(act, v) {
   const m = measure;
   unlockAudio();
-  if (act === 'tab') m.tab = v;
+  if (act === 'tab') { m.tab = v; editingMenus = false; }
+  else if (act === 'menu') {
+    const { min, sec, rest, sets } = settings.timerMenus[v];
+    m.cfg = { min, sec, rest, sets };
+  } else if (act === 'menuSave') {
+    await saveTimerMenu();
+  } else if (act === 'menuEdit') {
+    editingMenus = !editingMenus;
+  } else if (act === 'menuDel') {
+    const item = settings.timerMenus[v];
+    if (!item || !await askConfirm(`「${item.name}」を消します。`, { okText: '消す', danger: true })) return;
+    storeTimerMenus(settings.timerMenus.filter(t => t !== item));
+    if (!settings.timerMenus.length) editingMenus = false;
+  }
   else if (act === 'sound') { m.sound = !m.sound; beep(); }
   else if (act === 'preset') {
     const [, min, sec, rest, sets] = INTERVAL_PRESETS[v];
@@ -2266,6 +2281,28 @@ async function onMeasure(act, v) {
   saveMeasure();
   runMeasureClock();
   if (currentTab === 'measure') renderMeasure();
+}
+
+// 自分のタイマーメニュー（設定に入るのでバックアップされる）
+async function saveTimerMenu() {
+  const cfg = readIntervalInputs();
+  measure.cfg = cfg;
+  if (!workSec(cfg) || !cfg.sets) { showToast('時間とセット数を入れてください'); return; }
+  const name = await askText('メニューの名前', '', { message: `${clockText(workSec(cfg))}×${cfg.sets}セット（休憩${cfg.rest}秒）`, maxLength: 20 });
+  if (name === null || name === undefined) return;
+  if (!name) { showToast('名前を入力してください'); return; }
+  const old = settings.timerMenus.find(t => t.name === name);
+  if (old && !await askConfirm(`「${name}」はもうあります。上書きしますか？`, { okText: '上書き' })) return;
+  if (!old && settings.timerMenus.length >= 30) { showToast('保存できるのは30個までです'); return; }
+  const item = { name, ...cfg };
+  storeTimerMenus(old ? settings.timerMenus.map(t => t === old ? item : t) : [...settings.timerMenus, item]);
+  showToast(`「${name}」を保存しました ✓`);
+}
+
+function storeTimerMenus(list) {
+  settings.timerMenus = list;
+  saveSettings();
+  captureAutoBackup('save');
 }
 
 // 練習の入力欄に書き足す（登録は練習画面で）

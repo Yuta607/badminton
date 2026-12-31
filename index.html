@@ -2329,7 +2329,7 @@
         </div>
 
         <div class="version-row">
-          <strong id="aboutVersionText">バージョン：v4.7.0</strong>
+          <strong id="aboutVersionText">バージョン：v4.8.0</strong>
           <span id="aboutDataSummaryText">記録 0件・自動履歴 0件</span>
         </div>
 
@@ -2513,7 +2513,7 @@
 
 <script>
   // ====== 設定定数 ======
-  const APP_VERSION = 'v4.7.0';
+  const APP_VERSION = 'v4.8.0';
   const APP_RELEASE_DATE = '2026-12-31';
   const FOOTWORK_URL = 'https://yuta607.github.io/-/';
   const PRODUCTION_ORIGIN = 'https://yuta607.github.io';
@@ -2569,7 +2569,7 @@
   const REF_SCREENS = ['match', 'food', 'gut'];   // 日付と「送信」がヘッダーに出る画面
   const TITLE_SCREENS = { practice: '🏸 練習', input: '❤️ 健康', goal: '🎯 目標', tournament: '🥇 大会', friends: '👥 友達', measure: '⏱ 計測' };
   const HOME_SCREENS = ['home', 'match', 'practice', 'input', 'goal', 'tournament', 'food', 'gut', 'friends', 'measure'];
-  const QUICK_NAV = [['match', '🏆', '試合'], ['practice', '🏸', '練習'], ['input', '❤️', '健康'], ['goal', '🎯', '目標'], ['tournament', '🥇', '大会'], ['food', '🍙', '食事'], ['gut', '🧵', 'ガット'], ['friends', '👥', '友達']];
+  const QUICK_NAV = [['match', '🏆', '試合'], ['practice', '🏸', '練習'], ['input', '❤️', '健康'], ['goal', '🎯', '目標'], ['tournament', '🥇', '大会'], ['food', '🍙', '食事'], ['gut', '🧵', 'ガット'], ['friends', '👥', '友達'], ['measure', '⏱', '計測']];
   const WEEKDAYS = ['日', '月', '火', '水', '木', '金', '土'];
   const RULE_WEEKS_AHEAD = 12;
 
@@ -2624,6 +2624,7 @@
     favoriteMenus: [],
     manualPlayers: [],
     friends: [],
+    timerMenus: [],
     gutRemindDays: 30,
     customTimings: DEFAULT_TIMINGS.map(name => ({ name, hidden: false })),
     scheduleTypes: [],
@@ -2997,6 +2998,12 @@ const CUSTOM_FIELD_TYPES = [
         memo: String(f.memo ?? '').slice(0, 500)
       };
     }).filter(Boolean).slice(0, 300);
+    merged.timerMenus = (Array.isArray(merged.timerMenus) ? merged.timerMenus : []).map(t => {
+      const name = String(t?.name ?? '').trim().slice(0, 20);
+      const int = (v, max) => Math.min(max, Math.max(0, Math.floor(Number(v) || 0)));
+      const item = { name, min: int(t?.min, 60), sec: int(t?.sec, 59), rest: int(t?.rest, 600), sets: int(t?.sets, 99) };
+      return name && (item.min || item.sec) && item.sets ? item : null;
+    }).filter(Boolean).slice(0, 30);
     const remind = Number(merged.gutRemindDays);
     merged.gutRemindDays = [0, 14, 21, 30, 45, 60, 90].includes(remind) ? remind : 30;
     merged.copyFields = Array.isArray(merged.copyFields) ? merged.copyFields.map(String) : ['height', 'timing', 'menus'];

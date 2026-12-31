@@ -1,6 +1,6 @@
-/* バド記録 v4.7.0 ― ダイアログ、設定画面、バックアップ・復元、プロフィール
+/* バド記録 v4.8.0 ― ダイアログ、設定画面、バックアップ・復元、プロフィール
    index.html の本体スクリプトと同じグローバル変数を使います。index.html と同じフォルダに置いてください。 */
-(window.BR_LOADED = window.BR_LOADED || {}).settings = '4.7.0';
+(window.BR_LOADED = window.BR_LOADED || {}).settings = '4.8.0';
 
 // ====== 独自ダイアログ（alert / confirm の代わり） ======
 let dialogQueue = Promise.resolve();
@@ -875,7 +875,7 @@ async function restoreAutoBackup(snapshotId) {
   if (Array.isArray(snap.footworkSync) && PROFILE_ID === 'default') saveFwSyncList(snap.footworkSync);
   if (mode === 'all') {
     if (snap.settings) {
-      settings = normalizeSettings({ friends: settings.friends, ...snap.settings, lastBackupAt: settings.lastBackupAt, lastCsvAt: settings.lastCsvAt });
+      settings = normalizeSettings({ friends: settings.friends, timerMenus: settings.timerMenus, ...snap.settings, lastBackupAt: settings.lastBackupAt, lastCsvAt: settings.lastCsvAt });
       saveSettings();
     }
     if (Array.isArray(snap.scheduleEvents)) {
@@ -1141,6 +1141,10 @@ function mergeSettings(current, raw) {
       const map = new Map(current.friends.map(f => [f.name, f]));
       incoming.friends.forEach(f => map.set(f.name, f));
       out.friends = [...map.values()];
+    } else if (k === 'timerMenus') {
+      const map = new Map(current.timerMenus.map(t => [t.name, t]));
+      incoming.timerMenus.forEach(t => map.set(t.name, t));
+      out.timerMenus = [...map.values()];
     } else if (unions.includes(k)) {
       out[k] = [...new Set([...current[k], ...incoming[k]])];
     } else if (k === 'lastBackupAt' || k === 'lastCsvAt') {
@@ -1202,7 +1206,7 @@ async function restoreFromJsonText(text) {
     saveActivities();
   }
   if (data.settings && typeof data.settings === 'object') {
-    settings = replace ? normalizeSettings({ friends: settings.friends, ...data.settings }) : mergeSettings(settings, data.settings);
+    settings = replace ? normalizeSettings({ friends: settings.friends, timerMenus: settings.timerMenus, ...data.settings }) : mergeSettings(settings, data.settings);
     saveSettings();
     applyTagSettings();
   }
@@ -1273,8 +1277,8 @@ async function scanLegacyLocalStorage() {
 
 // ====== リセット（2段階確認） ======
 const RESET_MODES = {
-  all: ['記録と設定を初期化（予定は残す）', '記録・自動履歴・連携履歴・マイ設定・カスタムタグ・友達リストを消します。カレンダーの予定は残ります。'],
-  records: ['記録・履歴だけ消す', 'ニックネーム・初期値・カスタムタグ・友達リスト・予定は残して、記録を消します。'],
+  all: ['記録と設定を初期化（予定は残す）', '記録・自動履歴・連携履歴・マイ設定・カスタムタグ・友達リスト・タイマーのメニューを消します。カレンダーの予定は残ります。'],
+  records: ['記録・履歴だけ消す', 'ニックネーム・初期値・カスタムタグ・友達リスト・タイマーのメニュー・予定は残して、記録を消します。'],
   everything: ['予定も含めてすべて消す', 'このプロフィールの記録・設定・予定・毎週の自動登録をすべて消します。'],
   schedule: ['予定だけ消す', 'カレンダーの予定と毎週の自動登録を消します。記録と設定は残ります。']
 };
@@ -1396,6 +1400,7 @@ function addManualPlayer() {
 
 // ====== 更新履歴・使い方 ======
 const CHANGELOG = [
+  ['v4.8.0（2026-12-31）', ['記録画面の切り替えボタンを大きくして2段に', 'タイマーの設定を名前を付けて保存できるように', 'ストップウォッチの「ラップ」が押せないことがある不具合を修正']],
   ['v4.7.0（2026-12-31）', ['計測画面を追加（インターバルタイマー・ストップウォッチ・回数カウンター）']],
   ['v4.6.0（2026-12-31）', [
     '得点カウンター：左右の入れ替え、点数の読み上げ、友達から名前を選択',
