@@ -1,6 +1,6 @@
-/* バド記録 v4.6.0 ― 記録画面（試合・練習・目標・大会・食事・ガット）、送信、健康記録の下書き
+/* バド記録 v4.7.0 ― 記録画面（試合・練習・目標・大会・食事・ガット）、送信、健康記録の下書き
    index.html の本体スクリプトと同じグローバル変数を使います。index.html と同じフォルダに置いてください。 */
-(window.BR_LOADED = window.BR_LOADED || {}).records = '4.6.0';
+(window.BR_LOADED = window.BR_LOADED || {}).records = '4.7.0';
 
 // ====== 共通 ======
 const fieldVal = (id) => document.getElementById(id).value;
@@ -418,6 +418,7 @@ function renderHomeSummary() {
   renderNextIssue();
   renderCountdown();
   renderBirthdays();
+  renderHomeMeasure();
   box.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => {
     if (b.dataset.go === 'calendar') {
       selectedScheduleDate = today;
@@ -1967,4 +1968,317 @@ function renderBirthdays() {
   const list = upcomingBirthdays().slice(0, 3);
   box.hidden = !list.length;
   box.innerHTML = list.map(x => `<span>🎂 ${escapeHtml(x.name)}${x.age > 0 ? `（${x.age}歳）` : ''}</span><strong>${x.days === 0 ? '今日が誕生日！' : `あと${x.days}日`}</strong>`).join('');
+}
+
+// ====== 計測（インターバルタイマー・ストップウォッチ・回数カウンター） ======
+const measureKey = () => pkey('badminton_measure_v1');
+const PREP_SEC = 5; // 始まる前の準備時間
+const INTERVAL_PRESETS = [['フットワーク 20秒×8', 0, 20, 10, 8], ['ノック 1分×5', 1, 0, 30, 5], ['ゲーム練 10分×3', 10, 0, 120, 3]];
+let measure = null;
+let measureTick = null;
+let measureLock = null;
+let audioCtx = null;
+let lastCue = null; // 音を鳴らした区切り
+
+function defaultMeasure() {
+  return { tab: 'interval', sound: true, cfg: { min: 0, sec: 20, rest: 10, sets: 8 }, run: null, sw: { startAt: null, acc: 0, laps: [] }, cnt: { n: 0, set: 1, target: 0, history: [] } };
+}
+
+function loadMeasure() {
+  const base = defaultMeasure();
+  try {
+    const s = JSON.parse(localStorage.getItem(measureKey())) || {};
+    return { ...base, ...s, cfg: { ...base.cfg, ...s.cfg }, sw: { ...base.sw, ...s.sw }, cnt: { ...base.cnt, ...s.cnt } };
+  } catch { return base; }
+}
+
+function saveMeasure() {
+  try { localStorage.setItem(measureKey(), JSON.stringify(measure)); } catch { /* 保存できなくても計測は続ける */ }
+}
+
+function initMeasure() {
+  measure = loadMeasure();
+  runMeasureClock();
+  document.getElementById('tab-measure').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-m]');
+    if (btn) onMeasure(btn.dataset.m, btn.dataset.v);
+  });
+  document.getElementById('tab-measure').addEventListener('change', onMeasureInput);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { measureLock = null; runMeasureClock(); } });
+}
+
+function resetMeasure() {
+  clearInterval(measureTick);
+  try { localStorage.removeItem(measureKey()); localStorage.removeItem(timerKey()); } catch { /* 残っても動作に影響しない */ }
+  measure = defaultMeasure();
+  runMeasureClock();
+}
+
+// ---- 音 ----
+function unlockAudio() {
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    audioCtx = audioCtx || new Ctx();
+    audioCtx.resume?.();
+  } catch { audioCtx = null; }
+}
+
+function beep(freq = 880, sec = 0.15, delay = 0) {
+  if (!measure.sound || !audioCtx) return;
+  const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+  const at = audioCtx.currentTime + delay;
+  osc.frequency.value = freq;
+  gain.gain.setValueAtTime(0.4, at);
+  gain.gain.exponentialRampToValueAtTime(0.001, at + sec);
+  osc.connect(gain).connect(audioCtx.destination);
+  osc.start(at);
+  osc.stop(at + sec);
+}
+
+// ---- インターバル ----
+function workSec(c) { return c.min * 60 + c.sec; }
+
+function intervalPlan(c) {
+  const plan = [{ type: 'prep', set: 1, sec: PREP_SEC }];
+  for (let i = 1; i <= c.sets; i++) {
+    plan.push({ type: 'work', set: i, sec: workSec(c) });
+    if (i < c.sets && c.rest > 0) plan.push({ type: 'rest', set: i, sec: c.rest });
+  }
+  return plan;
+}
+
+function intervalState() {
+  const run = measure.run;
+  if (!run) return null;
+  let left = ((run.pausedAt || Date.now()) - run.startAt) / 1000;
+  const plan = intervalPlan(run.cfg);
+  for (let i = 0; i < plan.length; i++) {
+    if (left < plan[i].sec) return { ...plan[i], index: i, remain: Math.ceil(plan[i].sec - left), done: false };
+    left -= plan[i].sec;
+  }
+  return { done: true, set: run.cfg.sets };
+}
+
+function clockText(sec) {
+  return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+}
+
+// 練習した時間（準備を除く）
+function intervalTotal(c) {
+  return workSec(c) * c.sets + c.rest * (c.sets - 1);
+}
+
+function intervalCue(state) {
+  const cue = state.done ? 'done' : `${state.index}:${state.remain}`;
+  if (cue === lastCue) return;
+  const before = lastCue;
+  lastCue = cue;
+  if (before === null) return; // 読み込み直した直後は鳴らさない
+  if (state.done) {
+    [0, 0.25, 0.5].forEach(d => beep(1320, 0.2, d));
+    navigator.vibrate?.([400, 150, 400]);
+  } else if (before.split(':')[0] !== String(state.index)) {
+    beep(state.type === 'work' ? 1320 : 660, 0.5);
+    navigator.vibrate?.(state.type === 'work' ? 300 : [150, 100, 150]);
+  } else if (state.remain <= 3) {
+    beep(880, 0.1);
+  }
+}
+
+// ---- ストップウォッチ ----
+function swElapsed() {
+  return measure.sw.acc + (measure.sw.startAt ? Date.now() - measure.sw.startAt : 0);
+}
+
+function swText(ms) {
+  const t = Math.floor(ms / 100);
+  return `${Math.floor(t / 600)}:${String(Math.floor(t / 10) % 60).padStart(2, '0')}.${t % 10}`;
+}
+
+// ---- 時計（どの画面にいても動く） ----
+function measureActive() {
+  return !!(measure.sw.startAt || (measure.run && !measure.run.pausedAt && !intervalState().done));
+}
+
+function runMeasureClock() {
+  clearInterval(measureTick);
+  const active = measureActive();
+  if (active) {
+    measureTick = setInterval(updateMeasure, 100);
+    if (!measureLock) navigator.wakeLock?.request('screen').then(l => { measureLock = l; }).catch(() => {});
+  } else if (measureLock) {
+    measureLock.release().catch(() => {});
+    measureLock = null;
+  }
+  updateMeasure();
+}
+
+function updateMeasure() {
+  if (measure.run) {
+    const s = intervalState();
+    if (!measure.run.pausedAt) intervalCue(s);
+    const box = document.getElementById('ivBox');
+    if (box) {
+      if (s.done && box.dataset.done !== '1') { renderMeasure(); clearInterval(measureTick); runMeasureClock(); return; }
+      if (!s.done) {
+        box.className = `iv-box iv-${measure.run.pausedAt ? 'pause' : s.type}`;
+        document.getElementById('ivPhase').textContent = measure.run.pausedAt ? '一時停止中' : { prep: '準備', work: '練習', rest: '休憩' }[s.type];
+        document.getElementById('ivTime').textContent = clockText(s.remain);
+        document.getElementById('ivSet').textContent = `${s.set} / ${measure.run.cfg.sets} セット`;
+      }
+    }
+  }
+  const sw = document.getElementById('swTime');
+  if (sw) sw.textContent = swText(swElapsed());
+}
+
+// ---- 画面 ----
+function renderMeasure() {
+  const root = document.getElementById('tab-measure');
+  const tabs = [['interval', 'タイマー'], ['stopwatch', 'ストップウォッチ'], ['count', '回数']];
+  let html = `<div class="view-tabs">${tabs.map(([k, l]) => `<button type="button" data-m="tab" data-v="${k}" aria-selected="${measure.tab === k}">${l}</button>`).join('')}</div>`;
+  const num = (id, label, value, max) => `<label class="iv-field">${label}<input type="number" id="${id}" min="0" max="${max}" step="1" inputmode="numeric" value="${value}"></label>`;
+  if (measure.tab === 'interval') {
+    const c = measure.run?.cfg || measure.cfg;
+    const s = intervalState();
+    if (!s) {
+      html += `<div class="card">
+        <div class="friend-chips">${INTERVAL_PRESETS.map((p, i) => `<button type="button" class="chip" data-m="preset" data-v="${i}">${p[0]}</button>`).join('')}</div>
+        <div class="f-label">1セットの時間</div><div class="iv-row">${num('ivMin', '分', c.min, 60)}${num('ivSec', '秒', c.sec, 59)}</div>
+        <div class="iv-row">${num('ivRest', '休憩（秒）', c.rest, 600)}${num('ivSets', 'セット数', c.sets, 99)}</div>
+        <div class="hint" id="ivTotal">合計 ${clockText(intervalTotal(c))}</div>
+        <button type="button" class="btn btn-primary full-btn m-main" data-m="ivStart">▶ スタート</button></div>`;
+    } else if (s.done) {
+      html += `<div class="card"><div class="iv-box iv-done" id="ivBox" data-done="1"><div>おつかれさま！</div><div class="iv-time">終了</div><div>${c.sets}セット（${clockText(intervalTotal(c))}）</div></div>
+        <div class="data-btn-grid"><button type="button" class="btn btn-primary" data-m="ivRecord">練習に記録</button><button type="button" class="btn btn-outline" data-m="ivStop">とじる</button></div></div>`;
+    } else {
+      html += `<div class="card"><div class="iv-box" id="ivBox"><div id="ivPhase"></div><div class="iv-time" id="ivTime"></div><div id="ivSet"></div></div>
+        <div class="data-btn-grid"><button type="button" class="btn btn-primary m-main" data-m="ivPause">${measure.run.pausedAt ? '▶ 再開' : '⏸ 一時停止'}</button><button type="button" class="btn btn-outline m-main" data-m="ivStop">やめる</button></div></div>`;
+    }
+  } else if (measure.tab === 'stopwatch') {
+    const on = !!measure.sw.startAt, used = swElapsed() > 0;
+    const laps = measure.sw.laps;
+    html += `<div class="card"><div class="sw-time" id="swTime">${swText(swElapsed())}</div>
+      <div class="data-btn-grid"><button type="button" class="btn btn-primary m-main" data-m="swToggle">${on ? '■ ストップ' : used ? '▶ 再開' : '▶ スタート'}</button><button type="button" class="btn btn-outline m-main" data-m="${on ? 'swLap' : 'swReset'}" ${used ? '' : 'disabled'}>${on ? 'ラップ' : 'リセット'}</button></div>
+      ${!on && used ? '<button type="button" class="btn btn-soft full-btn" data-m="swRecord">練習に記録</button>' : ''}
+      ${laps.map((t, i) => `<div class="lap-row"><span>ラップ ${i + 1}</span><span>${swText(t - (laps[i - 1] || 0))}</span><strong>${swText(t)}</strong></div>`).reverse().join('')}</div>`;
+  } else {
+    const c = measure.cnt;
+    const best = c.history.length ? Math.max(...c.history) : 0;
+    html += `<div class="card">
+      <div class="iv-row"><label class="iv-field">1セットの目標回数（0＝なし）<input type="number" id="cntTarget" min="0" max="9999" step="1" inputmode="numeric" value="${c.target}"></label></div>
+      <button type="button" class="count-pad" data-m="cntUp"><span class="count-set">${c.target ? `${c.set}セット目` : 'タップで ＋1'}</span><span class="count-num">${c.n}</span><span class="count-set">${c.target ? `目標 ${c.target}回` : '\u00a0'}</span></button>
+      <div class="data-btn-grid"><button type="button" class="btn btn-outline m-main" data-m="cntDown">−1</button><button type="button" class="btn btn-outline m-main" data-m="cntReset">リセット</button></div>
+      <button type="button" class="btn btn-soft full-btn m-main" data-m="cntKeep">ミス！ ここまでの回数を残す</button>
+      ${c.history.length ? `<div class="lap-row"><span>最高記録</span><span></span><strong>${best}回</strong></div><div class="hint">最近：${c.history.slice(-10).reverse().join('、')}</div><button type="button" class="btn btn-outline btn-sm" data-m="cntClear">残した回数を消す</button>` : ''}
+      <button type="button" class="btn btn-soft full-btn" data-m="cntRecord">練習に記録</button></div>`;
+  }
+  html += `<button type="button" class="btn btn-outline full-btn" data-m="sound" aria-pressed="${measure.sound}">${measure.sound ? '🔔 音：オン' : '🔕 音：オフ'}</button>`;
+  root.innerHTML = html;
+  updateMeasure();
+}
+
+function readIntervalInputs() {
+  const val = (id, max) => Math.min(max, Math.max(0, Math.floor(toNumOrNull(fieldVal(id)) ?? 0)));
+  return { min: val('ivMin', 60), sec: val('ivSec', 59), rest: val('ivRest', 600), sets: val('ivSets', 99) };
+}
+
+function onMeasureInput(e) {
+  if (['ivMin', 'ivSec', 'ivRest', 'ivSets'].includes(e.target.id)) {
+    measure.cfg = readIntervalInputs();
+    document.getElementById('ivTotal').textContent = `合計 ${clockText(intervalTotal({ ...measure.cfg, sets: Math.max(1, measure.cfg.sets) }))}`;
+  } else if (e.target.id === 'cntTarget') {
+    measure.cnt.target = Math.min(9999, Math.max(0, Math.floor(toNumOrNull(e.target.value) ?? 0)));
+    saveMeasure();
+    renderMeasure();
+    return;
+  }
+  saveMeasure();
+}
+
+async function onMeasure(act, v) {
+  const m = measure;
+  unlockAudio();
+  if (act === 'tab') m.tab = v;
+  else if (act === 'sound') { m.sound = !m.sound; beep(); }
+  else if (act === 'preset') {
+    const [, min, sec, rest, sets] = INTERVAL_PRESETS[v];
+    m.cfg = { min, sec, rest, sets };
+  } else if (act === 'ivStart') {
+    m.cfg = readIntervalInputs();
+    if (!workSec(m.cfg) || !m.cfg.sets) { showToast('時間とセット数を入れてください'); return; }
+    m.run = { startAt: Date.now(), pausedAt: null, cfg: { ...m.cfg } };
+    lastCue = `0:${PREP_SEC}`;
+    beep(880, 0.15);
+  } else if (act === 'ivPause') {
+    if (m.run.pausedAt) { m.run.startAt += Date.now() - m.run.pausedAt; m.run.pausedAt = null; }
+    else m.run.pausedAt = Date.now();
+  } else if (act === 'ivStop') {
+    const s = intervalState();
+    if (s && !s.done && !await askConfirm('タイマーをやめます。', { okText: 'やめる', cancelText: '続ける', danger: true })) return;
+    m.run = null;
+    lastCue = null;
+  } else if (act === 'ivRecord') {
+    const c = m.run.cfg;
+    recordMeasure(Math.max(1, Math.round(intervalTotal(c) / 60)), `タイマー ${clockText(workSec(c))}×${c.sets}セット（休憩${c.rest}秒）`);
+    m.run = null;
+    lastCue = null;
+  } else if (act === 'swToggle') {
+    if (m.sw.startAt) { m.sw.acc = swElapsed(); m.sw.startAt = null; }
+    else m.sw.startAt = Date.now();
+  } else if (act === 'swLap') m.sw.laps.push(swElapsed());
+  else if (act === 'swReset') m.sw = { startAt: null, acc: 0, laps: [] };
+  else if (act === 'swRecord') recordMeasure(Math.max(1, Math.round(swElapsed() / 60000)), `ストップウォッチ ${swText(swElapsed())}`);
+  else if (act === 'cntUp') {
+    m.cnt.n++;
+    navigator.vibrate?.(30);
+    if (m.cnt.target && m.cnt.n >= m.cnt.target) {
+      showToast(`${m.cnt.set}セット目 達成！`);
+      beep(1320, 0.3);
+      navigator.vibrate?.([200, 100, 200]);
+      m.cnt.set++;
+      m.cnt.n = 0;
+    }
+  } else if (act === 'cntDown') {
+    // 目標を達成した直後の押しすぎは、前のセットに戻す
+    if (m.cnt.n > 0) m.cnt.n--;
+    else if (m.cnt.target && m.cnt.set > 1) { m.cnt.set--; m.cnt.n = m.cnt.target - 1; }
+  } else if (act === 'cntReset') {
+    if ((m.cnt.n || m.cnt.set > 1) && !await askConfirm('回数とセットを0に戻します。', { okText: '戻す', danger: true })) return;
+    m.cnt.n = 0;
+    m.cnt.set = 1;
+  } else if (act === 'cntKeep') {
+    if (!m.cnt.n) { showToast('まだ0回です'); return; }
+    m.cnt.history = [...m.cnt.history, m.cnt.n].slice(-100);
+    showToast(`${m.cnt.n}回を残しました`);
+    m.cnt.n = 0;
+  } else if (act === 'cntClear') {
+    if (!await askConfirm('残した回数と最高記録を消します。', { okText: '消す', danger: true })) return;
+    m.cnt.history = [];
+  } else if (act === 'cntRecord') {
+    const c = m.cnt;
+    const total = c.target ? (c.set - 1) * c.target + c.n : c.n;
+    const parts = [total ? `回数 ${total}回` : '', c.history.length ? `連続の最高 ${Math.max(...c.history)}回` : ''].filter(Boolean);
+    if (!parts.length) { showToast('まだ記録する回数がありません'); return; }
+    recordMeasure(null, parts.join('、'));
+  }
+  saveMeasure();
+  runMeasureClock();
+  if (currentTab === 'measure') renderMeasure();
+}
+
+// 練習の入力欄に書き足す（登録は練習画面で）
+function recordMeasure(minutes, text) {
+  if (actEditing.practice || !isActivityChanged('practice')) resetActivityForm('practice');
+  if (minutes && !fieldVal('pMinutes')) setField('pMinutes', minutes);
+  setField('pContent', [fieldVal('pContent').trim(), text].filter(Boolean).join('\n'));
+  actDirty.practice = true;
+  switchTab('practice');
+  showToast('練習の入力欄に書きました。「保存」を押してください');
+}
+
+function renderHomeMeasure() {
+  const btn = document.getElementById('homeMeasure');
+  if (btn && measure) btn.textContent = measureActive() ? '⏱ 計測中' : '⏱ 計測';
 }

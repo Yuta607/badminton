@@ -1306,7 +1306,10 @@
       <div class="next-issue" id="homeNext" hidden></div>
       <button type="button" class="home-birthday" id="homeBirthday" onclick="switchTab('friends')" hidden></button>
       <button type="button" class="home-countdown" id="homeTour" onclick="switchTab('tournament')" hidden></button>
-      <button type="button" class="btn btn-primary full-btn home-counter" onclick="openCounterFromHome()">🔢 得点カウンター</button>
+      <div class="home-tools">
+        <button type="button" class="btn btn-primary home-counter" onclick="openCounterFromHome()">🔢 得点カウンター</button>
+        <button type="button" class="btn btn-primary home-measure" id="homeMeasure" onclick="switchTab('measure')">⏱ 計測</button>
+      </div>
       <div class="home-grid">
         <button type="button" class="home-card" data-screen="match" onclick="switchTab('match')">
           <span class="home-ico" aria-hidden="true">🏆</span>
@@ -1601,6 +1604,9 @@
       </div>
     </section>
 
+    <!-- ====== 計測 ====== -->
+    <section id="tab-measure" class="tab-pane"></section>
+
     <!-- ====== 友達 ====== -->
     <section id="tab-friends" class="tab-pane">
       <form class="card" id="friendForm" novalidate onsubmit="event.preventDefault(); saveFriend();">
@@ -1690,6 +1696,7 @@
     <!-- ====== 練習 ====== -->
     <section id="tab-practice" class="tab-pane">
       <div class="card timer-card" id="practiceTimer"></div>
+      <button type="button" class="btn btn-soft full-btn practice-link" onclick="switchTab('measure')">⏱ タイマー・ストップウォッチ・回数 ›</button>
       <div class="card" id="practiceGoalBox"></div>
       <form class="card act-form" id="practiceForm" data-type="practice" novalidate>
         <div class="banner edit-mode" id="practiceEditBanner" style="display:none;">
@@ -2322,7 +2329,7 @@
         </div>
 
         <div class="version-row">
-          <strong id="aboutVersionText">バージョン：v4.6.0</strong>
+          <strong id="aboutVersionText">バージョン：v4.7.0</strong>
           <span id="aboutDataSummaryText">記録 0件・自動履歴 0件</span>
         </div>
 
@@ -2506,7 +2513,7 @@
 
 <script>
   // ====== 設定定数 ======
-  const APP_VERSION = 'v4.6.0';
+  const APP_VERSION = 'v4.7.0';
   const APP_RELEASE_DATE = '2026-12-31';
   const FOOTWORK_URL = 'https://yuta607.github.io/-/';
   const PRODUCTION_ORIGIN = 'https://yuta607.github.io';
@@ -2560,8 +2567,8 @@
     gut: { name: 'ガット', ico: '🧵' }
   };
   const REF_SCREENS = ['match', 'food', 'gut'];   // 日付と「送信」がヘッダーに出る画面
-  const TITLE_SCREENS = { practice: '🏸 練習', input: '❤️ 健康', goal: '🎯 目標', tournament: '🥇 大会', friends: '👥 友達' };
-  const HOME_SCREENS = ['home', 'match', 'practice', 'input', 'goal', 'tournament', 'food', 'gut', 'friends'];
+  const TITLE_SCREENS = { practice: '🏸 練習', input: '❤️ 健康', goal: '🎯 目標', tournament: '🥇 大会', friends: '👥 友達', measure: '⏱ 計測' };
+  const HOME_SCREENS = ['home', 'match', 'practice', 'input', 'goal', 'tournament', 'food', 'gut', 'friends', 'measure'];
   const QUICK_NAV = [['match', '🏆', '試合'], ['practice', '🏸', '練習'], ['input', '❤️', '健康'], ['goal', '🎯', '目標'], ['tournament', '🥇', '大会'], ['food', '🍙', '食事'], ['gut', '🧵', 'ガット'], ['friends', '👥', '友達']];
   const WEEKDAYS = ['日', '月', '火', '水', '木', '金', '土'];
   const RULE_WEEKS_AHEAD = 12;
@@ -2576,6 +2583,7 @@
     gut: 'ストリング・テンション・張り方',
     input: '健康・体調の記録',
     friends: '名前・年齢・誕生日・メモ',
+    measure: 'タイマー・ストップウォッチ・回数',
     analytics: '変化グラフ・メニュー集計',
     calendar: '月間カレンダー',
     list: '記録一覧・絞り込み',
@@ -3391,6 +3399,8 @@ const CUSTOM_FIELD_TYPES = [
       renderBackupStatus();
     } else if (ACTIVITY_TYPES.includes(tab)) {
       showActivityScreen(tab);
+    } else if (tab === 'measure') {
+      renderMeasure();
     } else if (tab === 'friends') {
       renderFriends();
     } else if (tab === 'footwork') {
@@ -4163,6 +4173,7 @@ const CUSTOM_FIELD_TYPES = [
     resetForm();
     ACTIVITY_TYPES.forEach(t => resetActivityForm(t));
     initActivityEvents();
+    initMeasure();
     initViewEvents();
     initSettingsEvents();
     restoreHealthDraft();

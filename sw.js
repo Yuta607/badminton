@@ -1,4 +1,4 @@
-const CACHE_NAME = 'badminton-record-v11';
+const CACHE_NAME = 'badminton-record-v12';
 const PRECACHE_URLS = [
   './',
   './index.html',

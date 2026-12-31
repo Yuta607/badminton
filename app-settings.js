@@ -1,6 +1,6 @@
-/* バド記録 v4.6.0 ― ダイアログ、設定画面、バックアップ・復元、プロフィール
+/* バド記録 v4.7.0 ― ダイアログ、設定画面、バックアップ・復元、プロフィール
    index.html の本体スクリプトと同じグローバル変数を使います。index.html と同じフォルダに置いてください。 */
-(window.BR_LOADED = window.BR_LOADED || {}).settings = '4.6.0';
+(window.BR_LOADED = window.BR_LOADED || {}).settings = '4.7.0';
 
 // ====== 独自ダイアログ（alert / confirm の代わり） ======
 let dialogQueue = Promise.resolve();
@@ -1332,6 +1332,7 @@ function executeFinalReset() {
     localStorage.removeItem(RECORDS_KEY);
     localStorage.removeItem(AUTO_BACKUPS_KEY);
     localStorage.removeItem(ACTIVITY_KEY);
+    resetMeasure();
     if (PROFILE_ID === 'default') localStorage.removeItem(FW_SYNC_KEY);   // 連携履歴は全プロフィール共通
     activities = emptyActivities();
     if (mode === 'records') {
@@ -1395,6 +1396,7 @@ function addManualPlayer() {
 
 // ====== 更新履歴・使い方 ======
 const CHANGELOG = [
+  ['v4.7.0（2026-12-31）', ['計測画面を追加（インターバルタイマー・ストップウォッチ・回数カウンター）']],
   ['v4.6.0（2026-12-31）', [
     '得点カウンター：左右の入れ替え、点数の読み上げ、友達から名前を選択',
     '友達リストに対戦成績を表示',
