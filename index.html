@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#1d4ed8">
+<meta name="theme-color" content="#ffffff">
 <title>バド記録</title>
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" type="image/png">
@@ -12,7 +12,7 @@
   /* ====== 追加項目（カスタムサブ項目） ====== */
 .cf-section {
   border: 1px solid var(--primary-border);
-  background: #f8fbff;
+  background: #fff;
   border-radius: 14px;
   padding: 11px;
   margin-bottom: 12px;
@@ -50,15 +50,15 @@
   min-height: 52px;
 }
 .cf-item-card.filled {
-  border-color: #86efac;
-  background: #f0fdf4;
+  border-color: var(--primary);
+  background: #f6f6f6;
 }
 .cf-item-card.is-hidden-val { border-style: dashed; }
 .cf-item-ico {
   width: 34px;
   height: 34px;
   border-radius: 10px;
-  background: #f1f5f9;
+  background: #f5f5f5;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -83,7 +83,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.cf-item-card.filled .cf-item-preview { color: #166534; font-weight: 700; }
+.cf-item-card.filled .cf-item-preview { color: var(--primary); font-weight: 700; }
 .cf-item-chevron { color: var(--muted); font-size: 1.1rem; font-weight: 700; flex-shrink: 0; }
 .cf-empty-box {
   background: #fff;
@@ -112,7 +112,7 @@
   border-radius: 11px;
   border: 1px solid var(--input-border);
   background: #fff;
-  color: #334155;
+  color: #444444;
   font-size: 0.75rem;
   font-weight: 700;
   display: flex;
@@ -148,32 +148,32 @@
   padding: 10px 12px;
   border: 1px solid var(--border);
   border-radius: 11px;
-  background: #f8fafc;
+  background: #fff;
   cursor: pointer;
   font-size: 0.88rem;
   font-weight: 700;
 }
 .cf-check-row input { width: 19px; height: 19px; accent-color: var(--primary); flex-shrink: 0; }
-.cf-check-row.checked { background: var(--green-soft); border-color: #86efac; color: #14532d; }
+.cf-check-row.checked { background: var(--green-soft); border-color: var(--primary); color: var(--primary); }
 .cf-note-item {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 8px;
   border: 1px solid var(--border);
-  background: #f8fafc;
+  background: #fff;
   border-radius: 11px;
   padding: 9px 10px;
 }
 .cf-note-text { flex: 1; min-width: 0; font-size: 0.84rem; line-height: 1.4; }
 .cf-note-title { font-weight: 800; color: var(--text); }
-.cf-note-detail { color: #334155; white-space: pre-wrap; margin-top: 2px; }
+.cf-note-detail { color: #444444; white-space: pre-wrap; margin-top: 2px; }
 .cf-step-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .cf-opt-chip {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  background: #f1f5f9;
+  background: #f5f5f5;
   border: 1px solid var(--border);
   border-radius: 999px;
   padding: 4px 9px;
@@ -196,9 +196,9 @@
 }
 .rec-cf-item {
   font-size: 0.78rem;
-  background: #f0fdf4;
-  border: 1px solid #bbf7d0;
-  color: #14532d;
+  background: #f6f6f6;
+  border: 1px solid #f4f4f5;
+  color: var(--primary);
   border-radius: 8px;
   padding: 5px 8px;
   line-height: 1.35;
@@ -207,22 +207,22 @@
 #customFieldManageSheet { z-index: 90; }
   :root {
     --primary: #1d4ed8;
-    --primary-2: #2563eb;
-    --primary-soft: #e8f0fe;
-    --primary-border: #bfdbfe;
-    --bg: #f3f6fb;
-    --card: #ffffff;
-    --text: #0f172a;
-    --muted: #64748b;
-    --border: #e2e8f0;
-    --input-border: #cbd5e1;
-    --green: #16a34a;
-    --green-soft: #dcfce7;
-    --amber: #d97706;
-    --amber-soft: #fef3c7;
-    --red: #dc2626;
-    --red-soft: #fee2e2;
-    --nav-h: 64px;
+    --primary-2: #1d4ed8;
+    --primary-soft: #eef2fc;
+    --primary-border: #c7d2f0;
+    --bg: #fff;
+    --card: #fff;
+    --text: #1a1a1a;
+    --muted: #666666;
+    --border: #e5e5e5;
+    --input-border: #c9c9c9;
+    --green: #1d4ed8;
+    --green-soft: #eef2fc;
+    --amber: #1a1a1a;
+    --amber-soft: #f4f4f5;
+    --red: #b91c1c;
+    --red-soft: #fef2f2;
+    --nav-h: 56px;
     --header-h: 66px;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -242,14 +242,13 @@
     position: sticky;
     top: 0;
     z-index: 40;
-    background: linear-gradient(135deg, var(--primary), var(--primary-2));
+    background: var(--primary);
     color: #fff;
     padding: max(10px, env(safe-area-inset-top)) 14px 10px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    box-shadow: 0 2px 10px rgba(29, 78, 216, 0.2);
   }
   .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
   .brand img {
@@ -301,7 +300,7 @@
     width: 9px;
     height: 9px;
     border-radius: 50%;
-    background: #facc15;
+    background: var(--primary);
     border: 2px solid var(--primary);
   }
   .icon-btn .alert-dot.show { display: block; }
@@ -326,10 +325,10 @@
     line-height: 1.4;
   }
   .banner.install { background: #fff; border: 1px solid var(--primary-border); }
-  .banner.backup-warn { background: var(--amber-soft); border: 1px solid #fcd34d; color: #78350f; }
+  .banner.backup-warn { background: var(--amber-soft); border: 1px solid var(--primary); color: var(--primary); }
   .banner.backup-danger { background: var(--red-soft); border: 1px solid #fca5a5; color: #7f1d1d; }
-  .banner.edit-mode { background: var(--primary-soft); border: 1px solid var(--primary-border); color: #1e3a8a; }
-  .banner.dup-warn { background: var(--amber-soft); border: 1px solid #fcd34d; color: #78350f; }
+  .banner.edit-mode { background: var(--primary-soft); border: 1px solid var(--primary-border); color: var(--primary); }
+  .banner.dup-warn { background: var(--amber-soft); border: 1px solid var(--primary); color: var(--primary); }
   .banner-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 
   /* ====== カード ====== */
@@ -339,7 +338,6 @@
     border-radius: 16px;
     padding: 14px;
     margin-bottom: 12px;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
   }
   .card-head {
     display: flex;
@@ -395,7 +393,7 @@
     gap: 6px;
     margin-bottom: 6px;
   }
-  label.f-label { display: block; font-size: 0.84rem; font-weight: 700; color: #334155; }
+  label.f-label { display: block; font-size: 0.84rem; font-weight: 700; color: #444444; }
   .mini-tag {
     font-size: 0.68rem;
     font-weight: 700;
@@ -405,10 +403,10 @@
     padding: 1px 6px;
     white-space: nowrap;
   }
-  .mini-tag.manual { color: #b45309; background: var(--amber-soft); }
-  .mini-tag.green { color: #166534; background: var(--green-soft); }
-  .mini-tag.preset { color: #6d28d9; background: #ede9fe; }
-  .mini-tag.muted { color: #475569; background: #f1f5f9; }
+  .mini-tag.manual { color: var(--primary); background: var(--amber-soft); }
+  .mini-tag.green { color: var(--primary); background: var(--green-soft); }
+  .mini-tag.preset { color: var(--primary); background: #f3f3f3; }
+  .mini-tag.muted { color: #585858; background: #f5f5f5; }
   .mini-tag.red { color: #b91c1c; background: var(--red-soft); }
 
   input[type="text"],
@@ -430,7 +428,6 @@
   }
   input:focus, select:focus, textarea:focus {
     border-color: var(--primary-2);
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
   }
   textarea { min-height: 76px; resize: vertical; line-height: 1.45; }
 
@@ -439,7 +436,7 @@
     margin-top: 6px;
     font-size: 0.75rem;
     color: var(--muted);
-    background: #f8fafc;
+    background: #fff;
     border: 1px solid var(--border);
     border-radius: 10px;
     padding: 6px 9px;
@@ -450,8 +447,8 @@
   .same-day-box {
     margin-top: 8px;
     padding: 8px 10px;
-    background: #f8fafc;
-    border: 1px dashed #cbd5e1;
+    background: #fff;
+    border: 1px dashed #d6d6d6;
     border-radius: 10px;
     font-size: 0.78rem;
     color: var(--muted);
@@ -486,7 +483,7 @@
     border-radius: 999px;
     border: 1px solid var(--input-border);
     background: #fff;
-    color: #334155;
+    color: #444444;
     font-size: 0.84rem;
     font-weight: 700;
     text-align: center;
@@ -515,7 +512,7 @@
   }
   .switch-pill.off {
     color: var(--muted);
-    background: #f1f5f9;
+    background: #f5f5f5;
     border-color: var(--border);
   }
   .switch-pill input { display: none; }
@@ -528,12 +525,12 @@
     border-radius: 999px;
     border: 1px solid var(--input-border);
     background: #fff;
-    color: #334155;
+    color: #444444;
     font-size: 0.85rem;
     font-weight: 600;
   }
   .chip.active { background: var(--primary); border-color: var(--primary); color: #fff; }
-  .chip.tension.active { background: #dc2626; border-color: #dc2626; color: #fff; }
+  .chip.tension.active { background: var(--primary); border-color: var(--primary); color: #fff; }
   .chip.hidden-selected { border-style: dashed; }
 
   /* 疲労度 */
@@ -543,17 +540,17 @@
     border-radius: 12px;
     border: 1px solid var(--input-border);
     background: #fff;
-    color: #334155;
+    color: #444444;
     font-size: 1rem;
     font-weight: 800;
   }
-  .fatigue-btn.active { background: #f59e0b; border-color: #d97706; color: #fff; }
+  .fatigue-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
   .hint { font-size: 0.76rem; color: var(--muted); margin-top: 5px; line-height: 1.45; }
 
   /* 連携フットワークカード */
   .fw-linked-box {
-    background: #f0fdf4;
-    border: 1px solid #86efac;
+    background: #f6f6f6;
+    border: 1px solid var(--primary);
     border-radius: 12px;
     padding: 10px 12px;
     margin-bottom: 12px;
@@ -565,7 +562,7 @@
     gap: 8px;
     font-size: 0.84rem;
     font-weight: 700;
-    color: #166534;
+    color: var(--primary);
     margin-bottom: 6px;
   }
   .fw-linked-item {
@@ -574,7 +571,7 @@
     align-items: center;
     gap: 6px;
     background: #fff;
-    border: 1px solid #bbf7d0;
+    border: 1px solid #f4f4f5;
     border-radius: 9px;
     padding: 6px 9px;
     font-size: 0.82rem;
@@ -595,7 +592,7 @@
     display: flex;
     gap: 8px;
   }
-  .sticky-save-bar .btn-primary { flex: 1; min-height: 48px; font-size: 1rem; box-shadow: 0 3px 10px rgba(29, 78, 216, 0.25); }
+  .sticky-save-bar .btn-primary { flex: 1; min-height: 48px; font-size: 1rem; }
 
   /* ====== 分析タブ ====== */
   .period-row { display: flex; gap: 6px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
@@ -608,7 +605,7 @@
     border-radius: 999px;
     border: 1px solid var(--input-border);
     background: #fff;
-    color: #334155;
+    color: #444444;
     font-size: 0.82rem;
     font-weight: 700;
   }
@@ -630,7 +627,7 @@
     border-radius: 999px;
     border: 1px solid var(--input-border);
     background: #fff;
-    color: #334155;
+    color: #444444;
     font-size: 0.8rem;
     font-weight: 700;
   }
@@ -649,7 +646,7 @@
   .chart-scroll {
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
-    background: #f8fafc;
+    background: #fff;
     border: 1px solid var(--border);
     border-radius: 12px;
     padding: 8px 4px 4px;
@@ -663,7 +660,7 @@
 
   .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
   .kpi-card {
-    background: #f8fafc;
+    background: #fff;
     border: 1px solid var(--border);
     border-radius: 12px;
     padding: 10px 11px;
@@ -686,9 +683,9 @@
     cursor: pointer;
     font-size: 0.84rem;
   }
-  .menu-bar-item:hover { background: #f8fafc; }
-  .menu-bar-name { width: 96px; flex-shrink: 0; font-weight: 700; color: #334155; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .menu-bar-track { flex: 1; height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+  .menu-bar-item:hover { background: #fff; }
+  .menu-bar-name { width: 96px; flex-shrink: 0; font-weight: 700; color: #444444; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .menu-bar-track { flex: 1; height: 10px; background: #e9e9e9; border-radius: 999px; overflow: hidden; }
   .menu-bar-fill { height: 100%; background: var(--primary-2); border-radius: 999px; }
   .menu-bar-fill.fw { background: var(--green); }
   .menu-bar-count { width: 42px; text-align: right; font-weight: 700; color: var(--muted); font-size: 0.78rem; }
@@ -699,7 +696,7 @@
   .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
   .cal-dow { text-align: center; font-size: 0.72rem; font-weight: 700; color: var(--muted); padding: 4px 0; }
   .cal-dow.sun { color: #dc2626; }
-  .cal-dow.sat { color: #2563eb; }
+  .cal-dow.sat { color: var(--primary); }
   .cal-cell {
     min-height: 54px;
     border: 1px solid var(--border);
@@ -716,37 +713,37 @@
   }
   .cal-cell.empty { background: transparent; border-color: transparent; cursor: default; }
   .cal-cell.today { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); }
-  .cal-cell.has-rec { background: #eff6ff; }
-  .cal-cell.has-fw:not(.has-rec) { background: #f0fdf4; }
+  .cal-cell.has-rec { background: #f7f7f7; }
+  .cal-cell.has-fw:not(.has-rec) { background: #f6f6f6; }
   .cal-day-num { font-weight: 700; line-height: 1.1; }
   .cal-dots { display: flex; gap: 3px; align-items: center; }
   .dot { width: 6px; height: 6px; border-radius: 50%; }
-  .dot.body { background: var(--primary-2); }
-  .dot.fw { background: var(--green); }
-  .cal-mini { font-size: 0.62rem; font-weight: 700; color: #334155; line-height: 1.05; white-space: nowrap; }
-  .cal-mini.fw { color: #166534; }
+  .dot.body { background: var(--primary); }
+  .dot.fw { background: var(--muted); }
+  .cal-mini { font-size: 0.62rem; font-weight: 700; color: #444444; line-height: 1.05; white-space: nowrap; }
+  .cal-mini.fw { color: var(--primary); }
 
   /* ====== 予定カレンダー拡張 ====== */
   .schedule-toolbar{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:10px 0}
   .schedule-toolbar .btn{flex:1;min-width:92px}
   .schedule-day-panel{margin-top:14px;padding-top:12px;border-top:1px solid var(--border)}
-  .schedule-item{border:1px solid var(--border);border-left:5px solid var(--event-color,#2563eb);border-radius:12px;padding:10px;margin:8px 0;background:#fff}
+  .schedule-item{border:1px solid var(--border);border-left:5px solid var(--event-color,var(--primary));border-radius:12px;padding:10px;margin:8px 0;background:#fff}
   .schedule-item-head{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
   .schedule-item-title{font-weight:800;overflow-wrap:anywhere}
   .schedule-meta{font-size:.77rem;color:var(--muted);margin-top:4px;white-space:pre-wrap;overflow-wrap:anywhere}
   .schedule-actions{display:flex;gap:6px;margin-top:8px}
   .schedule-actions button{flex:1}
   .event-dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin:1px}
-  .cal-cell.has-events{background:#f8fbff}
+  .cal-cell.has-events{background:#fff}
   .cal-cell.selected-day{outline:2px solid var(--primary);outline-offset:-2px}
   .schedule-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
   .schedule-form-grid .full{grid-column:1/-1}
-  .schedule-form-grid label{display:block;font-size:.78rem;font-weight:700;color:#475569;margin-bottom:4px}
+  .schedule-form-grid label{display:block;font-size:.78rem;font-weight:700;color:#585858;margin-bottom:4px}
   .schedule-form-grid input,.schedule-form-grid select,.schedule-form-grid textarea{width:100%;min-height:42px;padding:9px;border:1px solid var(--input-border);border-radius:9px;background:#fff;font-size:.9rem}
   .schedule-form-grid textarea{min-height:68px}
   .schedule-legend{display:flex;flex-wrap:wrap;gap:8px;font-size:.7rem;color:var(--muted);margin-top:8px}
   .schedule-legend span{display:inline-flex;align-items:center;gap:3px}
-  .schedule-warning{padding:9px;background:#fff7ed;color:#9a3412;border:1px solid #fed7aa;border-radius:9px;font-size:.8rem;margin:8px 0}
+  .schedule-warning{padding:9px;background:#f6f6f6;color:var(--primary);border:1px solid #f4f4f5;border-radius:9px;font-size:.8rem;margin:8px 0}
   @media(max-width:420px){.schedule-form-grid{grid-template-columns:1fr}.schedule-form-grid .full{grid-column:auto}.cal-cell{min-height:52px}}
 
   /* ====== 一覧タブ ====== */
@@ -759,20 +756,20 @@
   }
   .rec-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; flex-wrap: wrap; }
   .rec-date { font-weight: 800; font-size: 0.96rem; }
-  .rec-metrics { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 0.84rem; color: #1e293b; margin-bottom: 6px; }
+  .rec-metrics { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 0.84rem; color: #2c2c2c; margin-bottom: 6px; }
   .rec-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
   .r-pill {
     font-size: 0.72rem;
     font-weight: 700;
     padding: 2px 7px;
     border-radius: 999px;
-    background: #f1f5f9;
-    color: #334155;
+    background: #f5f5f5;
+    color: #444444;
   }
   .r-pill.timing { background: var(--primary-soft); color: var(--primary); }
-  .r-pill.fw { background: var(--green-soft); color: #166534; }
+  .r-pill.fw { background: var(--green-soft); color: var(--primary); }
   .r-pill.tension { background: var(--red-soft); color: #b91c1c; }
-  .rec-note { font-size: 0.8rem; color: #475569; margin-top: 6px; white-space: pre-wrap; line-height: 1.4; background: #f8fafc; padding: 6px 8px; border-radius: 8px; }
+  .rec-note { font-size: 0.8rem; color: #585858; margin-top: 6px; white-space: pre-wrap; line-height: 1.4; background: #fff; padding: 6px 8px; border-radius: 8px; }
   .rec-actions { display: flex; justify-content: flex-end; gap: 6px; margin-top: 8px; }
 
   /* ====== データ管理 & 設定 ====== */
@@ -787,8 +784,8 @@
     gap: 8px;
     flex-wrap: wrap;
   }
-  .backup-status.ok { background: var(--green-soft); border: 1px solid #86efac; color: #14532d; }
-  .backup-status.warn { background: var(--amber-soft); border: 1px solid #fcd34d; color: #78350f; }
+  .backup-status.ok { background: var(--green-soft); border: 1px solid var(--primary); color: var(--primary); }
+  .backup-status.warn { background: var(--amber-soft); border: 1px solid var(--primary); color: var(--primary); }
   .backup-status.danger { background: var(--red-soft); border: 1px solid #fca5a5; color: #7f1d1d; }
   .data-btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
   .setting-row {
@@ -832,7 +829,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    background: #f8fafc;
+    background: #fff;
     border: 1px solid var(--border);
     border-radius: 10px;
     padding: 8px 10px;
@@ -849,7 +846,7 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 6px;
-    background: #f1f5f9;
+    background: #f5f5f5;
     border-radius: 11px;
     padding: 4px;
     margin-bottom: 10px;
@@ -866,7 +863,6 @@
   .tag-tab-btn.active {
     background: #fff;
     color: var(--primary);
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
   }
   .custom-tag-add-row {
     display: flex;
@@ -885,12 +881,12 @@
     align-items: center;
     justify-content: space-between;
     gap: 6px;
-    background: #f8fafc;
+    background: #fff;
     border: 1px solid var(--border);
     border-radius: 10px;
     padding: 7px 9px;
   }
-  .custom-tag-row.is-hidden { opacity: 0.65; background: #f1f5f9; }
+  .custom-tag-row.is-hidden { opacity: 0.65; background: #f5f5f5; }
   .custom-tag-name-wrap {
     display: flex;
     align-items: center;
@@ -914,7 +910,7 @@
     border-radius: 7px;
     border: 1px solid var(--input-border);
     background: #fff;
-    color: #334155;
+    color: #444444;
     font-size: 0.8rem;
     font-weight: 700;
     display: inline-flex;
@@ -925,11 +921,11 @@
 
   /* ====== 保存のしくみ・安心案内 ====== */
   .privacy-box {
-    background: #f0fdf4;
-    border: 1px solid #86efac;
+    background: #f6f6f6;
+    border: 1px solid var(--primary);
     border-radius: 12px;
     padding: 11px 12px;
-    color: #14532d;
+    color: var(--primary);
     font-size: 0.83rem;
     line-height: 1.5;
     margin-bottom: 10px;
@@ -942,12 +938,12 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    background: #f8fafc;
+    background: #fff;
     border: 1px solid var(--border);
     border-radius: 10px;
     padding: 8px 11px;
     font-size: 0.8rem;
-    color: #334155;
+    color: #444444;
     margin-bottom: 10px;
     flex-wrap: wrap;
   }
@@ -979,7 +975,7 @@
     padding: 10px;
     border: 1px solid var(--border);
     border-radius: 11px;
-    background: #f8fafc;
+    background: #fff;
     font-size: 0.83rem;
     line-height: 1.4;
     cursor: pointer;
@@ -992,7 +988,7 @@
     padding: 10px;
     border: 1px solid #fca5a5;
     border-radius: 11px;
-    background: #fff5f5;
+    background: #fff;
     font-size: 0.84rem;
     font-weight: 700;
     color: #7f1d1d;
@@ -1019,7 +1015,7 @@
     width: 100%;
     height: calc(100dvh - 210px - env(safe-area-inset-bottom));
     min-height: 500px;
-    background: #141816;
+    background: #161616;
     border-radius: 14px;
     overflow: hidden;
     border: 1px solid var(--border);
@@ -1039,7 +1035,6 @@
     border-top: 1px solid var(--border);
     display: grid;
     grid-template-columns: repeat(5, 1fr);
-    box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.05);
   }
   .nav-btn {
     border: none;
@@ -1152,7 +1147,7 @@
     border-radius: 999px;
     border: 1px solid var(--input-border);
     background: #fff;
-    color: #334155;
+    color: #444444;
     font-size: 0.78rem;
     font-weight: 700;
   }
@@ -1179,7 +1174,7 @@
     left: 50%;
     bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 14px);
     transform: translateX(-50%) translateY(14px);
-    background: #0f172a;
+    background: #1c1c1c;
     color: #fff;
     padding: 10px 16px;
     border-radius: 999px;
@@ -1193,7 +1188,6 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    box-shadow: 0 4px 14px rgba(0,0,0,0.22);
   }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
@@ -1205,16 +1199,16 @@
   .home-card {
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
     min-width: 0; min-height: 170px; padding: 18px 6px;
-    background: #e8f1fe; color: var(--text);
-    border: 1px solid #dbe8fd; border-radius: 20px;
+    background: #f3f3f3; color: var(--text);
+    border: 1px solid var(--primary-soft); border-radius: 20px;
     transition: transform 0.08s, background 0.15s;
   }
   .home-card.wide { grid-column: 1 / -1; }
-  .home-card:active { transform: scale(0.97); background: #d6e6fd; }
+  .home-card:active { transform: scale(0.97); background: var(--primary-soft); }
   .home-card:focus-visible { outline: 3px solid var(--primary-2); outline-offset: 2px; }
   .home-ico { font-size: 3.6rem; line-height: 1.15; }
   .home-name { font-size: 1.3rem; font-weight: 800; }
-  .home-desc { font-size: 0.86rem; color: #2b5590; line-height: 1.35; }
+  .home-desc { font-size: 0.86rem; color: var(--primary); line-height: 1.35; }
   @media (max-width: 359px) { .home-desc { font-size: 0.74rem; } .home-ico { font-size: 3rem; } }
 
   .screen-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
@@ -1228,16 +1222,16 @@
   .choice-row { display: flex; gap: 7px; }
   .choice-row .chip { flex: 1; min-height: 46px; }
   input[type="range"] { width: 100%; min-height: 40px; accent-color: var(--primary); }
-  .fold-box { border: 1px solid var(--border); border-radius: 12px; margin-bottom: 12px; background: #f8fafc; }
+  .fold-box { border: 1px solid var(--border); border-radius: 12px; margin-bottom: 12px; background: #fff; }
   .fold-box summary { padding: 13px 12px; font-size: 0.86rem; font-weight: 800; color: var(--primary); cursor: pointer; }
   .fold-body { padding: 2px 12px 12px; }
   .act-title { font-size: 1rem; font-weight: 800; margin: 2px 0 4px; overflow-wrap: anywhere; }
   .act-score { font-size: 1.15rem; font-weight: 800; color: var(--primary); margin-bottom: 2px; }
   .act-card .rec-note { overflow-wrap: anywhere; }
-  .progress-track { height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin: 6px 0 4px; }
+  .progress-track { height: 10px; background: #e9e9e9; border-radius: 999px; overflow: hidden; margin: 6px 0 4px; }
   .progress-fill { height: 100%; background: var(--primary-2); border-radius: 999px; }
   .progress-fill.done { background: var(--green); }
-  .r-pill.win { background: var(--green-soft); color: #166534; }
+  .r-pill.win { background: var(--green-soft); color: var(--primary); }
   .r-pill.lose { background: var(--red-soft); color: #b91c1c; }
   .kind-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; margin-bottom: 10px; }
   .kind-row .seg-btn { padding: 6px 2px; min-height: 40px; }
@@ -1264,13 +1258,7 @@
         <p id="headerSubtitle">記録したい項目を選択</p>
       </div>
     </div>
-    <button type="button" class="icon-btn" id="settingsBtn" aria-label="設定・バックアップ" title="設定・バックアップ" onclick="openSettingsSheet()">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="12" cy="12" r="3"/>
-        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-      </svg>
-      <span class="alert-dot" id="headerBackupDot"></span>
-    </button>
+    <button type="button" class="icon-btn" id="settingsBtn" aria-label="設定・バックアップ" title="設定・バックアップ" onclick="openSettingsSheet()">設定<span class="alert-dot" id="headerBackupDot"></span></button>
   </header>
 
   <!-- 記録画面のヘッダー（‹ 戻る ｜ 日付または画面名 ｜ 送信） -->
@@ -1293,7 +1281,7 @@
 
     <!-- アプリインストール案内 -->
     <div class="banner install" id="installBanner" style="display:none;">
-      <div><strong>アプリとして追加</strong>するとホーム画面から1タップで開けます</div>
+      <div>ホーム画面に追加すると、アイコンから開けます</div>
       <div class="banner-actions">
         <button type="button" class="btn btn-primary btn-xs" id="installBannerBtn">追加</button>
         <button type="button" class="close-x" onclick="dismissInstallBanner()" aria-label="閉じる">×</button>
@@ -1302,60 +1290,48 @@
 
     <!-- ====== 0. ホーム（5つのカード） ====== -->
     <section id="tab-home" class="tab-pane active">
+      <div class="home-primary">
+        <button type="button" class="home-card primary" data-screen="match" onclick="switchTab('match')">
+          <span class="home-name">試合を記録</span>
+          <span class="home-desc">スコア、勝敗、次の課題</span>
+        </button>
+        <button type="button" class="home-card primary" data-screen="practice" onclick="switchTab('practice')">
+          <span class="home-name">練習を記録</span>
+          <span class="home-desc">内容と時間</span>
+        </button>
+      </div>
+      <div class="home-tools">
+        <button type="button" class="btn btn-outline home-counter" onclick="openCounterFromHome()">得点カウンター</button>
+        <button type="button" class="btn btn-outline home-measure" id="homeMeasure" onclick="switchTab('measure')">計測</button>
+      </div>
       <div class="home-summary" id="homeSummary"></div>
       <div class="next-issue" id="homeNext" hidden></div>
       <button type="button" class="home-birthday" id="homeBirthday" onclick="switchTab('friends')" hidden></button>
       <button type="button" class="home-countdown" id="homeTour" onclick="switchTab('tournament')" hidden></button>
-      <div class="home-tools">
-        <button type="button" class="btn btn-primary home-counter" onclick="openCounterFromHome()">🔢 得点カウンター</button>
-        <button type="button" class="btn btn-primary home-measure" id="homeMeasure" onclick="switchTab('measure')">⏱ 計測</button>
-      </div>
       <div class="home-grid">
-        <button type="button" class="home-card" data-screen="match" onclick="switchTab('match')">
-          <span class="home-ico" aria-hidden="true">🏆</span>
-          <span class="home-name">試合</span>
-          <span class="home-desc">スコア・勝敗・反省</span>
-        </button>
-        <button type="button" class="home-card" data-screen="practice" onclick="switchTab('practice')">
-          <span class="home-ico" aria-hidden="true">🏸</span>
-          <span class="home-name">練習</span>
-          <span class="home-desc">練習内容・時間</span>
-        </button>
         <button type="button" class="home-card" data-screen="input" onclick="switchTab('input')">
-          <span class="home-ico" aria-hidden="true">❤️</span>
           <span class="home-name">健康</span>
-          <span class="home-desc">体重・睡眠・体調</span>
+          <span class="home-desc">体重、睡眠、体調</span>
         </button>
         <button type="button" class="home-card" data-screen="goal" onclick="switchTab('goal')">
-          <span class="home-ico" aria-hidden="true">🎯</span>
           <span class="home-name">目標</span>
-          <span class="home-desc">目標・達成状況</span>
+          <span class="home-desc">期限と達成状況</span>
         </button>
         <button type="button" class="home-card" data-screen="tournament" onclick="switchTab('tournament')">
-          <span class="home-ico" aria-hidden="true">🥇</span>
           <span class="home-name">大会</span>
-          <span class="home-desc">大会名・順位・成績</span>
+          <span class="home-desc">日程と成績</span>
         </button>
         <button type="button" class="home-card" data-screen="food" onclick="switchTab('food')">
-          <span class="home-ico" aria-hidden="true">🍙</span>
           <span class="home-name">食事</span>
-          <span class="home-desc">朝食・昼食・夕食・間食</span>
+          <span class="home-desc">朝食、昼食、夜食、間食</span>
         </button>
         <button type="button" class="home-card" data-screen="gut" onclick="switchTab('gut')">
-          <span class="home-ico" aria-hidden="true">
-            <svg class="gut-ico" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-linecap="round">
-              <ellipse cx="32" cy="24" rx="18" ry="21" stroke-width="4"/>
-              <path d="M23 6v36M32 3.5v41M41 6v36M16 16h32M14.5 25h35M17 34h30" stroke-width="1.6"/>
-              <path d="M32 45v16" stroke-width="6"/>
-            </svg>
-          </span>
           <span class="home-name">ガット</span>
-          <span class="home-desc">ストリング・テンション・張り方</span>
+          <span class="home-desc">ストリング、テンション、張った日</span>
         </button>
         <button type="button" class="home-card" data-screen="friends" onclick="switchTab('friends')">
-          <span class="home-ico" aria-hidden="true">👥</span>
           <span class="home-name">友達</span>
-          <span class="home-desc">名前・誕生日・メモ</span>
+          <span class="home-desc">名前、誕生日、対戦成績</span>
         </button>
       </div>
 
@@ -1376,7 +1352,7 @@
         <div class="card-head">
           <h2 id="formHeading">今日の記録を追加</h2>
           <div class="head-btns">
-            <button type="button" class="btn btn-soft btn-sm" onclick="switchTab('footwork')">🏸 フットワーク</button>
+            <button type="button" class="btn btn-soft btn-sm" onclick="switchTab('footwork')">フットワーク</button>
             <button type="button" class="btn btn-soft btn-sm" onclick="copyPreviousRecord()">前回コピー</button>
           </div>
         </div>
@@ -1464,7 +1440,7 @@
         <!-- この日に連携されたフットワーク -->
         <div class="fw-linked-box" id="inputFwBox" style="display:none;">
           <div class="fw-linked-head">
-            <span id="inputFwSummary">🏸 フットワーク連携済</span>
+            <span id="inputFwSummary">フットワーク連携済</span>
             <button type="button" class="btn btn-outline btn-xs" onclick="switchTab('footwork')">追加で行う</button>
           </div>
           <div id="inputFwList"></div>
@@ -1499,9 +1475,9 @@
           <div class="chip-group" id="tensionChips"></div>
         </div>
 
-        <button type="button" class="btn btn-soft full-btn practice-link" onclick="openActivity('practice', null, document.getElementById('inputDate').value)">🏸 練習を記録 ›</button>
+        <button type="button" class="btn btn-soft full-btn practice-link" onclick="openActivity('practice', null, document.getElementById('inputDate').value)">練習を記録 ›</button>
         <details class="fold-box gone" id="legacyPracticeBox">
-          <summary>🏸 練習メニューも一緒に記録する</summary>
+          <summary>練習メニューも一緒に記録する</summary>
           <div class="fold-body">
         <div class="field">
           <div class="field-label-row">
@@ -1529,7 +1505,7 @@
           <textarea id="inputMemo" placeholder="体調や気づいたことなど"></textarea>
         </div>
 
-        <div class="hint">※データと設定はこのスマホ内だけに保存され、ほかの人には見えません。</div>
+        <div class="hint">データと設定はこのスマホ内だけに保存され、ほかの人には見えません。</div>
       </div>
 
       <!-- スティッキー保存ボタン（下部ナビ直上） -->
@@ -1570,7 +1546,7 @@
         <datalist id="playerOptions"></datalist><datalist id="opponentOptions"></datalist>
         <div id="mFriends"></div>
         <div class="ref-label center">スコア</div>
-        <button type="button" class="btn btn-primary full-btn" id="openCounterBtn" onclick="openCounter()">🔢 得点カウンターで数える</button>
+        <button type="button" class="btn btn-primary full-btn" id="openCounterBtn" onclick="openCounter()">得点カウンターで数える</button>
         <div id="mScoreRows">
           <div class="score-line" data-set="1"><input type="number" id="mG1a" min="0" step="1" inputmode="numeric" placeholder="0" aria-label="第1セット 自分の点"><span aria-hidden="true">-</span><input type="number" id="mG1b" min="0" step="1" inputmode="numeric" placeholder="0" aria-label="第1セット 相手の点"></div>
           <div class="score-line" data-set="2"><input type="number" id="mG2a" min="0" step="1" inputmode="numeric" placeholder="0" aria-label="第2セット 自分の点"><span aria-hidden="true">-</span><input type="number" id="mG2b" min="0" step="1" inputmode="numeric" placeholder="0" aria-label="第2セット 相手の点"></div>
@@ -1578,7 +1554,7 @@
         </div>
         <div class="game-count" id="mGameCount" aria-live="polite"></div>
         <textarea id="mReview" class="ref-memo" maxlength="2000" placeholder="メモ" aria-label="メモ"></textarea>
-        <label class="ref-label" for="mNext">🎯 次の課題</label>
+        <label class="ref-label" for="mNext">次の課題</label>
         <input type="text" id="mNext" maxlength="100" placeholder="例：バックの返球（ホームに表示されます）" autocomplete="off">
         <details class="fold-box" id="mMoreBox">
           <summary>勝敗・棄権・大会の設定</summary>
@@ -1696,7 +1672,7 @@
     <!-- ====== 練習 ====== -->
     <section id="tab-practice" class="tab-pane">
       <div class="card timer-card" id="practiceTimer"></div>
-      <button type="button" class="btn btn-soft full-btn practice-link" onclick="switchTab('measure')">⏱ タイマー・ストップウォッチ・回数 ›</button>
+      <button type="button" class="btn btn-soft full-btn practice-link" onclick="switchTab('measure')">タイマー・ストップウォッチ・回数 ›</button>
       <div class="card" id="practiceGoalBox"></div>
       <form class="card act-form" id="practiceForm" data-type="practice" novalidate>
         <div class="banner edit-mode" id="practiceEditBanner" style="display:none;">
@@ -1826,7 +1802,7 @@
         <select id="compareSelect" class="compare-select" aria-label="重ねて比較する項目"></select>
         <div class="chart-tools">
           <label class="check-label" style="display:none;"><input type="checkbox" id="dailyAvgToggle">日ごとの平均</label>
-          <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer; font-weight:700; color:#334155;">
+          <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer; font-weight:700; color:#444444;">
             <input type="checkbox" id="avgLineToggle" checked style="width:16px; height:16px; accent-color:var(--primary);">
             平均ライン
           </label>
@@ -1842,8 +1818,8 @@
         <div class="chart-legend" id="chartLegend"></div>
         <div class="chart-readout" id="chartReadout" aria-live="polite"></div>
         <div class="chart-scroll" id="chartContainer"></div>
-        <div class="hint" id="chartScrollHint" style="text-align:center;">← 横にスクロールして過去の記録を見られます →</div>
-        <div class="hint">※グラフ上の点をタップすると、その日のメニュー・張り・メモ・フットワーク詳細と編集ボタンが表示されます。</div>
+        <div class="hint" id="chartScrollHint" style="text-align:center;">横にスクロールすると、前の記録が見られます</div>
+        <div class="hint">グラフ上の点をタップすると、その日のメニュー・張り・メモ・フットワーク詳細と編集ボタンが表示されます。</div>
       </div>
 
       <div class="card">
@@ -1916,7 +1892,7 @@
           <div id="scheduleDayList" class="hint">日付を選択すると予定が表示されます。</div>
           <div id="scheduleDayRecords"></div>
         </div>
-        <div class="hint" style="margin-top:10px;">※日付をタップすると、その日の予定と記録が下に表示されます。🏆試合 🏸練習 🎯目標の期限 🥇大会 🍙食事 🧵ガット</div>
+        <div class="hint" style="margin-top:10px;">日付をタップすると、その日の予定と記録が下に表示されます。カレンダーの印：試＝試合、練＝練習、目＝目標の期限、大＝大会、食＝食事、張＝ガット</div>
       </div>
       <div class="card">
         <div class="card-head"><h2>予定の検索・書き出し</h2></div>
@@ -1927,7 +1903,7 @@
       </div>
       <div class="card">
         <div class="card-head">
-          <h2>🔁 繰り返す予定</h2>
+          <h2>繰り返す予定</h2>
           <button type="button" class="btn btn-primary btn-sm" onclick="openRuleForm()">＋ 追加</button>
         </div>
         <div id="ruleList"></div>
@@ -1990,18 +1966,18 @@
         <div id="listContainer"></div>
         </div>
       </div>
-      <button type="button" class="btn btn-soft full-btn report-btn" onclick="openReportSheet()">📄 共有レポートを作る（指導者・保護者向け）</button>
+      <button type="button" class="btn btn-soft full-btn report-btn" onclick="openReportSheet()">共有レポートを作る（指導者・保護者向け）</button>
 
-         <div class="hint" style="text-align:center; padding:4px 0 8px;">※マイ設定・タグ編集・バックアップ・各種設定は右上の設定マーク（⚙）から開けます。</div>  </section>
+         <div class="hint" style="text-align:center; padding:4px 0 8px;">マイ設定・タグ編集・バックアップ・各種設定は右上の「設定」から開けます。</div>  </section>
 
     <!-- ====== 5. フットワークタブ ====== -->
     <section id="tab-footwork" class="tab-pane">
       <div class="fw-toolbar">
         <div class="fw-toolbar-row">
-          <strong style="font-size:0.88rem; color:#166534;">🏸 フットワーク連携</strong>
+          <strong style="font-size:0.88rem; color:var(--primary);">フットワーク連携</strong>
           <div style="display:flex; gap:6px;">
-            <button type="button" class="btn btn-green btn-xs" onclick="syncFootworkEntries(true)">🔄 同期</button>
-            <a class="btn btn-outline btn-xs" id="fwExternalLink" href="https://yuta607.github.io/-/" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">外部で開く ↗</a>
+            <button type="button" class="btn btn-green btn-xs" onclick="syncFootworkEntries(true)">同期</button>
+            <a class="btn btn-outline btn-xs" id="fwExternalLink" href="https://yuta607.github.io/-/" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">外部で開く </a>
           </div>
         </div>
         <div class="fw-toolbar-row">
@@ -2014,7 +1990,7 @@
         <iframe id="footworkIframe" src="about:blank" title="フットワーク練習アプリ" allow="wake-lock"></iframe>
       </div>
       <div class="hint" style="margin-top:6px;">
-        ※トレーニング終了時に保存すると自動でこのアプリの記録・カレンダー・分析グラフ（フットワーク達成率）へ反映されます。読み込めない場合は「外部で開く ↗」から開いてください。
+        トレーニング終了時に保存すると自動でこのアプリの記録・カレンダー・分析グラフ（フットワーク達成率）へ反映されます。読み込めない場合は「外部で開く 」から開いてください。
       </div>
     </section>
 
@@ -2023,33 +1999,18 @@
   <!-- ====== ボトムナビ（5タブ） ====== -->
   <nav class="bottom-nav" aria-label="メインナビゲーション">
     <button type="button" class="nav-btn active" data-tab="home" onclick="switchTab('home')">
-      <span class="nav-ico">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>
-      </span>
       ホーム
     </button>
     <button type="button" class="nav-btn" data-tab="analytics" onclick="switchTab('analytics')">
-      <span class="nav-ico">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 14 4-4 4 3 5-6"/></svg>
-      </span>
       分析
     </button>
     <button type="button" class="nav-btn" data-tab="calendar" onclick="switchTab('calendar')">
-      <span class="nav-ico">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-      </span>
       カレンダー
     </button>
     <button type="button" class="nav-btn" data-tab="list" onclick="switchTab('list')">
-      <span class="nav-ico">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
-      </span>
       一覧
     </button>
     <button type="button" class="nav-btn fw-nav" data-tab="footwork" onclick="switchTab('footwork')">
-      <span class="nav-ico">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-      </span>
       フットワーク
     </button>
   </nav>
@@ -2071,10 +2032,6 @@
       <div class="settings-sheet-head">
         <div class="settings-sheet-head-top">
           <h3 id="settingsSheetTitle">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="color:var(--primary);">
-              <circle cx="12" cy="12" r="3"/>
-              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-            </svg>
             設定・バックアップ
           </h3>
           <button type="button" class="close-x" onclick="closeSheet('settingsSheet')" aria-label="閉じる">×</button>
@@ -2146,7 +2103,7 @@
           <button type="button" class="btn btn-primary btn-sm" onclick="addFavoritePlace()" style="flex-shrink:0;">追加</button>
         </div>
 
-        <div class="sub-section-title"><span>よく使う練習種目（タップで★）</span></div>
+        <div class="sub-section-title"><span>よく使う練習種目（タップで★を付ける）</span></div>
         <div class="chip-group" id="favMenuChips"></div>
 
         <div class="setting-row" style="border-top:1px solid var(--border); margin-top:10px;">
@@ -2154,7 +2111,7 @@
           <input type="checkbox" id="cfgAutoApplyDefaults" checked>
         </div>
         <button type="button" class="btn btn-outline btn-sm full-btn" onclick="clearProfileDefaults()">初期値をクリア</button>
-        <div class="hint">※登録した初期値は「新規入力」を開いたときに自動セットされます。日々の入力で値を書き換えても、ここで登録した初期値は上書きされません。</div>
+        <div class="hint">登録した初期値は「新規入力」を開いたときに自動セットされます。日々の入力で値を書き換えても、ここで登録した初期値は上書きされません。</div>
       </div>
 
       <!-- プロフィール -->
@@ -2194,7 +2151,7 @@
         <div class="custom-tag-list" id="tagCustomList"></div>
 
         <button type="button" class="btn btn-outline btn-xs" id="tagResetDefaultBtn" onclick="resetCustomTagsToDefault()">初期の順番・表示に戻す</button>
-        <div class="hint">※非表示にした項目は新規入力ボタンから隠れますが、過去の記録に入っているデータは消えません（編集時はそのまま確認できます）。</div>
+        <div class="hint">非表示にした項目は新規入力ボタンから隠れますが、過去の記録に入っているデータは消えません（編集時はそのまま確認できます）。</div>
       </div>
       <!-- ②-2 追加項目（カスタム入力項目） -->
       <div class="card" id="customFieldsConfigSection">
@@ -2246,8 +2203,8 @@
           <button type="button" class="btn btn-primary btn-sm" onclick="exportBackupJson()">バックアップ保存 (JSON)</button>
         </div>
         <button type="button" class="btn btn-soft btn-sm" style="width:100%; margin-bottom:8px;" onclick="triggerJsonRestore()">バックアップから復元（JSON）</button>
-        <div class="card" style="padding:11px;margin:10px 0;background:#f8fbff;box-shadow:none;">
-          <strong style="font-size:.86rem;">📅 カレンダー予定のバックアップ</strong>
+        <div class="card" style="padding:11px;margin:10px 0;background:#fff;">
+          <strong style="font-size:.86rem;">カレンダー予定のバックアップ</strong>
           <div class="hint">予定だけを別ファイルに保存・復元できます。上の「バックアップ保存 (JSON)」にも予定は含まれます。</div>
           <div class="data-btn-grid"><button type="button" class="btn btn-outline btn-sm" onclick="exportScheduleJson()">予定JSON保存</button><button type="button" class="btn btn-soft btn-sm" onclick="importScheduleJson()">予定JSON復元</button></div>
           <input type="file" id="scheduleJsonInput" accept=".json,application/json" style="display:none" onchange="if(this.files[0])handleScheduleJsonImport(this.files[0])">
@@ -2277,7 +2234,7 @@
 
           <button type="button" class="btn btn-soft btn-sm" id="manualSnapshotBtn" style="width:100%; margin-top:8px;" onclick="createManualSnapshot()">今すぐ履歴を残す</button>
 
-          <div class="hint">※この履歴も同じブラウザ内に保存されます。誤操作からの復元には便利ですが、<strong>機種変更・ブラウザのデータ消去対策</strong>には上の「バックアップ保存 (JSON)」をご利用ください。</div>
+          <div class="hint">この履歴も同じブラウザ内に保存されます。誤操作からの復元には便利ですが、<strong>機種変更・ブラウザのデータ消去対策</strong>には上の「バックアップ保存 (JSON)」をご利用ください。</div>
           <div class="auto-backup-list" id="autoBackupList"></div>
         </div>
       </div>
@@ -2324,12 +2281,12 @@
           <ul>
             <li>入力した記録・設定はサーバーへ送信されません。</li>
             <li>同じURLを友達にシェアしても、それぞれのスマホ内で別々に保存されます。</li>
-            <li>機種変更やブラウザのデータ消去では消えるため、定期的なJSON保存がおすすめです。</li>
+            <li>機種変更やブラウザのデータ消去では消えるため、ときどきJSON保存をしてください。</li>
           </ul>
         </div>
 
         <div class="version-row">
-          <strong id="aboutVersionText">バージョン：v4.8.0</strong>
+          <strong id="aboutVersionText">バージョン：v4.9.0</strong>
           <span id="aboutDataSummaryText">記録 0件・自動履歴 0件</span>
         </div>
 
@@ -2338,20 +2295,20 @@
           <button type="button" class="btn btn-outline btn-sm" onclick="openInfoSheet('changelog')">更新履歴</button>
         </div>
 
-        <div style="background:#f8fafc; border:1px solid var(--border); border-radius:12px; padding:10px 12px; margin-bottom:10px; font-size:0.82rem; line-height:1.5;">
-          <strong>ホーム画面に追加してアプリ風で使う</strong><br>
+        <div style="background:#fff; border:1px solid var(--border); border-radius:12px; padding:10px 12px; margin-bottom:10px; font-size:0.82rem; line-height:1.5;">
+          <strong>ホーム画面に追加する</strong><br>
           Android（Chrome）：右上の「⋮」→「ホーム画面に追加」または「アプリをインストール」<br>
-          iPhone（Safari）：下の共有ボタン（□↑）→「ホーム画面に追加」
+          iPhone（Safari）：下の共有ボタン→「ホーム画面に追加」
           <div style="margin-top:8px;">
             <button type="button" class="btn btn-soft btn-sm" id="manualInstallBtn" onclick="runInstallPrompt()" style="width:100%;">アプリをインストールする</button>
           </div>
         </div>
 
-        <div class="hint">※書き出したCSV・バックアップJSONは個人の記録なので、GitHub（Public）にはアップロードせずスマホ内など非公開の場所に保管してください。</div>
+        <div class="hint">書き出したCSV・バックアップJSONは個人の記録なので、GitHub（Public）にはアップロードせずスマホ内など非公開の場所に保管してください。</div>
 
         <div class="danger-zone">
           <button type="button" class="btn btn-danger btn-sm" id="openResetFlowBtn" style="width:100%;" onclick="openResetModalStep1()">データの削除・リセット（2段階確認）</button>
-          <div class="hint">※テストデータを消したいときや、最初からはじめたいときに使えます。</div>
+          <div class="hint">テストデータを消したいときや、最初からはじめたいときに使えます。</div>
         </div>
       </div>
       </div>
@@ -2386,7 +2343,7 @@
         <button type="button" class="btn btn-outline btn-sm" id="cfInputClearBtn">この項目をクリア</button>
         <button type="button" class="btn btn-primary btn-sm" id="cfInputSaveBtn">決定して戻る</button>
       </div>
-      <div class="hint" style="text-align:center; margin-top:6px;">※下の「記録を保存する」を押すと日付の記録として確定保存されます</div>
+      <div class="hint" style="text-align:center; margin-top:6px;">下の「記録を保存する」を押すと日付の記録として確定保存されます</div>
     </div>
   </div>
 
@@ -2398,7 +2355,7 @@
         <button type="button" class="close-x" onclick="closeSheet('customFieldManageSheet')" aria-label="閉じる">×</button>
       </div>
       <div class="field">
-        <label class="f-label">アイコン</label>
+        <label class="f-label gone">アイコン</label>
         <div class="cf-icon-row" id="cfManageIcons"></div>
       </div>
       <div class="field">
@@ -2439,7 +2396,7 @@
             <div><label for="schEnd">終了時間</label><input id="schEnd" type="time"></div>
             <div class="full"><label for="schPlace">場所・体育館・会場</label><input id="schPlace" maxlength="120" placeholder="例：学校体育館"></div>
             <div class="full"><label for="schMemo">詳細・メモ（集合時間など）</label><textarea id="schMemo" maxlength="1000" placeholder="集合時間、持ち物、練習内容など"></textarea></div>
-            <div class="full" id="schRepeatBtnWrap"><button type="button" class="btn btn-soft full-btn" onclick="switchToRepeat()">🔁 繰り返す予定にする</button></div>
+            <div class="full" id="schRepeatBtnWrap"><button type="button" class="btn btn-soft full-btn" onclick="switchToRepeat()">繰り返す予定にする</button></div>
             <div class="full gone"><label for="schRepeat">繰り返し登録（この回数分をまとめて追加）</label><select id="schRepeat"><option value="none">繰り返さない</option><option value="daily">毎日</option><option value="weekly">毎週同じ曜日</option><option value="biweekly">隔週</option><option value="monthly">毎月同じ週の同じ曜日</option></select><div class="hint">終了日を決めずにずっと続けたい予定は「繰り返し自動登録」を使ってください。</div></div>
             <div class="full" id="schRepeatEndWrap" style="display:none"><label for="schRepeatEnd">繰り返し終了日</label><input id="schRepeatEnd" type="date"></div>
           </div>
@@ -2513,8 +2470,8 @@
 
 <script>
   // ====== 設定定数 ======
-  const APP_VERSION = 'v4.8.0';
-  const APP_RELEASE_DATE = '2026-12-31';
+  const APP_VERSION = 'v4.9.0';
+  const APP_RELEASE_DATE = '2027-01-02';
   const FOOTWORK_URL = 'https://yuta607.github.io/-/';
   const PRODUCTION_ORIGIN = 'https://yuta607.github.io';
 
@@ -2539,42 +2496,43 @@
   const DEFAULT_TIMINGS = ['朝', '練習前', '練習後', '風呂前', '風呂後'];
   let TIMINGS = [...DEFAULT_TIMINGS];
   const DEFAULT_SCHEDULE_TYPES = ['部活', '試合', '練習', '大会', '個人練習', '休み', 'その他'];
-  const DEFAULT_SCHEDULE_COLORS = { '部活': '#2563eb', '試合': '#ea580c', '練習': '#16a34a', '大会': '#9333ea', '個人練習': '#0891b2', '休み': '#64748b', 'その他': '#d97706' };
+  const OLD_SCHEDULE_COLORS = { '部活': '#2563eb', '試合': '#ea580c', '練習': '#16a34a', '大会': '#9333ea', '個人練習': '#0891b2', '休み': '#64748b', 'その他': '#d97706' };
+  const DEFAULT_SCHEDULE_COLORS = { '部活': '#1a1a1a', '試合': '#1d4ed8', '練習': '#666666', '大会': '#1d4ed8', '個人練習': '#666666', '休み': '#b3b3b3', 'その他': '#666666' };
   const DEFAULT_TENSIONS = ['ふくらはぎ', '太もも', '膝', '足首', '腰', '背中', '肩', '肘', '手首', '股関節'];
   const DEFAULT_MENUS = ['フットワーク', 'ノック', '基礎打ち', 'パターン', 'ゲーム練習', '試合', '筋トレ', 'ストレッチ・ケア'];
 
   const METRICS = [
-    { key: 'weight', label: '体重 (kg)', short: '体重', unit: 'kg', decimals: 1, color: '#2563eb' },
-    { key: 'bodyFat', label: '体脂肪率 (%)', short: '体脂肪率', unit: '%', decimals: 1, color: '#ea580c' },
-    { key: 'muscle', label: '筋肉量 (kg)', short: '筋肉量', unit: 'kg', decimals: 1, color: '#0891b2' },
-    { key: 'bmi', label: 'BMI', short: 'BMI', unit: '', decimals: 1, color: '#4f46e5' },
-    { key: 'bone', label: '推定骨量 (kg)', short: '推定骨量', unit: 'kg', decimals: 1, color: '#64748b' },
-    { key: 'height', label: '身長 (cm)', short: '身長', unit: 'cm', decimals: 1, color: '#0d9488' },
-    { key: 'sleep', label: '睡眠時間 (h)', short: '睡眠時間', unit: 'h', decimals: 1, color: '#7c3aed' },
-    { key: 'fatigue', label: '疲労度 (1〜5)', short: '疲労度', unit: '', decimals: 1, color: '#d97706', minY: 1, maxY: 5 },
-    { key: 'footwork', label: 'フットワーク達成率 (%)', short: 'FW達成率', unit: '%', decimals: 0, color: '#16a34a', minY: 0, maxY: 100, isFw: true }
+    { key: 'weight', label: '体重 (kg)', short: '体重', unit: 'kg', decimals: 1, color: '#1d4ed8' },
+    { key: 'bodyFat', label: '体脂肪率 (%)', short: '体脂肪率', unit: '%', decimals: 1, color: '#1d4ed8' },
+    { key: 'muscle', label: '筋肉量 (kg)', short: '筋肉量', unit: 'kg', decimals: 1, color: '#1d4ed8' },
+    { key: 'bmi', label: 'BMI', short: 'BMI', unit: '', decimals: 1, color: '#1d4ed8' },
+    { key: 'bone', label: '推定骨量 (kg)', short: '推定骨量', unit: 'kg', decimals: 1, color: '#1d4ed8' },
+    { key: 'height', label: '身長 (cm)', short: '身長', unit: 'cm', decimals: 1, color: '#1d4ed8' },
+    { key: 'sleep', label: '睡眠時間 (h)', short: '睡眠時間', unit: 'h', decimals: 1, color: '#1d4ed8' },
+    { key: 'fatigue', label: '疲労度 (1〜5)', short: '疲労度', unit: '', decimals: 1, color: '#1d4ed8', minY: 1, maxY: 5 },
+    { key: 'footwork', label: 'フットワーク達成率 (%)', short: 'FW達成率', unit: '%', decimals: 0, color: '#1d4ed8', minY: 0, maxY: 100, isFw: true }
   ];
 
   const ACTIVITY_KEY = pkey('badminton_activities_v1');
   const RULES_KEY = pkey('badminton_schedule_rules_v1');
   const ACTIVITY_TYPES = ['match', 'practice', 'goal', 'tournament', 'food', 'gut'];
   const ACTIVITY_META = {
-    match: { name: '試合', ico: '🏆' },
-    practice: { name: '練習', ico: '🏸' },
-    goal: { name: '目標', ico: '🎯' },
-    tournament: { name: '大会', ico: '🥇' },
-    food: { name: '食事', ico: '🍙' },
-    gut: { name: 'ガット', ico: '🧵' }
+    match: { name: '試合', ico: '試' },
+    practice: { name: '練習', ico: '練' },
+    goal: { name: '目標', ico: '目' },
+    tournament: { name: '大会', ico: '大' },
+    food: { name: '食事', ico: '食' },
+    gut: { name: 'ガット', ico: '張' }
   };
   const REF_SCREENS = ['match', 'food', 'gut'];   // 日付と「送信」がヘッダーに出る画面
-  const TITLE_SCREENS = { practice: '🏸 練習', input: '❤️ 健康', goal: '🎯 目標', tournament: '🥇 大会', friends: '👥 友達', measure: '⏱ 計測' };
+  const TITLE_SCREENS = { practice: '練習', input: '健康', goal: '目標', tournament: '大会', friends: '友達', measure: '計測' };
   const HOME_SCREENS = ['home', 'match', 'practice', 'input', 'goal', 'tournament', 'food', 'gut', 'friends', 'measure'];
-  const QUICK_NAV = [['match', '🏆', '試合'], ['practice', '🏸', '練習'], ['input', '❤️', '健康'], ['goal', '🎯', '目標'], ['tournament', '🥇', '大会'], ['food', '🍙', '食事'], ['gut', '🧵', 'ガット'], ['friends', '👥', '友達'], ['measure', '⏱', '計測']];
+  const QUICK_NAV = [['match', '試合'], ['practice', '練習'], ['input', '健康'], ['goal', '目標'], ['tournament', '大会'], ['food', '食事'], ['gut', 'ガット'], ['friends', '友達'], ['measure', '計測']];
   const WEEKDAYS = ['日', '月', '火', '水', '木', '金', '土'];
   const RULE_WEEKS_AHEAD = 12;
 
   const TAB_SUBTITLES = {
-    home: '記録したい項目を選択',
+    home: '練習と試合の記録',
     match: 'スコア・勝敗・振り返り',
     practice: '練習内容・時間・振り返り',
     goal: '目標・期限・達成状況',
@@ -2682,11 +2640,11 @@
   let pendingResetMode = 'all';
 const CUSTOM_FIELD_TYPES = [
     { key: 'text', icon: '📝', label: '自由メモ' },
-    { key: 'number', icon: '🔢', label: '数値' },
-    { key: 'choice', icon: '🏷️', label: '選択肢' },
-    { key: 'check', icon: '✅', label: 'チェック' },
-    { key: 'rating', icon: '⭐', label: '5段階' },
-    { key: 'note_list', icon: '📋', label: 'サブ項目' }
+    { key: 'number', icon: '', label: '数値' },
+    { key: 'choice', icon: '', label: '選択肢' },
+    { key: 'check', icon: '', label: 'チェック' },
+    { key: 'rating', icon: '', label: '5段階' },
+    { key: 'note_list', icon: '', label: 'サブ項目' }
   ];
   const CUSTOM_FIELD_ICONS = ['📝', '💧', '🏸', '🎯', '🔥', '🍽️', '⭐', '✅', '⏱️', '💪', '👟', '🧠'];
   const CUSTOM_FIELD_TEMPLATES = [
@@ -2725,7 +2683,7 @@ const CUSTOM_FIELD_TYPES = [
       const name = String(typeof item === 'string' ? item : (item?.name ?? '')).trim().slice(0, 20);
       if (!name || seen.has(name)) return;
       seen.add(name);
-      const color = /^#[0-9a-fA-F]{6}$/.test(item?.color) ? item.color : (DEFAULT_SCHEDULE_COLORS[name] || '#475569');
+      const color = /^#[0-9a-fA-F]{6}$/.test(item?.color) && item.color.toLowerCase() !== OLD_SCHEDULE_COLORS[name] ? item.color : (DEFAULT_SCHEDULE_COLORS[name] || '#475569');
       out.push({ name, hidden: !!item?.hidden, color });
     });
     DEFAULT_SCHEDULE_TYPES.forEach(name => {
@@ -2800,14 +2758,14 @@ const CUSTOM_FIELD_TYPES = [
     if (!defs.length) { wrap.innerHTML='<div class="cf-empty-box">追加項目はまだありません。「項目をカスタマイズ」から作成できます。</div>'; return; }
     wrap.innerHTML = defs.map(d => {
       const v=draftCustomValues[d.id], preview=customFieldValuePreview(d,v), filled=preview!=='未入力';
-      return `<button type="button" class="cf-item-card ${filled?'filled':''}" data-cf-id="${escapeHtml(d.id)}"><span class="cf-item-ico">${escapeHtml(d.icon)}</span><span class="cf-item-main"><span class="cf-item-name">${escapeHtml(d.name)}</span><span class="cf-item-preview">${escapeHtml(preview)}</span></span><span class="cf-item-chevron">›</span></button>`;
+      return `<button type="button" class="cf-item-card ${filled?'filled':''}" data-cf-id="${escapeHtml(d.id)}"><span class="cf-item-main"><span class="cf-item-name">${escapeHtml(d.name)}</span><span class="cf-item-preview">${escapeHtml(preview)}</span></span><span class="cf-item-chevron">›</span></button>`;
     }).join('');
     wrap.querySelectorAll('[data-cf-id]').forEach(btn=>btn.addEventListener('click',()=>openCustomFieldInput(btn.dataset.cfId)));
   }
   function openCustomFieldInput(id){
     const f=(settings.customFields||[]).find(x=>x.id===id);if(!f)return;
     activeCfId=id;cfTempValue=cloneCustomValue(draftCustomValues[id]);
-    document.getElementById('cfInputTitle').textContent=`${f.icon} ${f.name}`;
+    document.getElementById('cfInputTitle').textContent=f.name;
     document.getElementById('cfInputSubtitle').textContent=CUSTOM_FIELD_TYPES.find(t=>t.key===f.type)?.label||'';
     document.getElementById('cfInputEditDefBtn').onclick=()=>{closeSheet('customFieldInputSheet');openCustomFieldManageSheet(id);};
     document.getElementById('cfInputClearBtn').onclick=()=>{delete draftCustomValues[id];cfTempValue=undefined;renderCustomFieldCards();closeSheet('customFieldInputSheet');};
@@ -2823,7 +2781,7 @@ const CUSTOM_FIELD_TYPES = [
       body.innerHTML=`<div class="cf-card-list">${f.options.map(o=>`<label class="cf-check-row ${selected.includes(o)?'checked':''}"><input type="${multi?'checkbox':'radio'}" name="cfChoice" value="${escapeHtml(o)}" ${selected.includes(o)?'checked':''}>${escapeHtml(o)}</label>`).join('')}</div>`;
       body.querySelectorAll('input').forEach(i=>i.onchange=()=>{const vals=[...body.querySelectorAll('input:checked')].map(x=>x.value);cfTempValue=multi?vals:(vals[0]||'');body.querySelectorAll('label').forEach(l=>l.classList.toggle('checked',l.querySelector('input').checked));});
     } else if(f.type==='rating'){
-      const n=Number(v)||0;body.innerHTML=`<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">${[1,2,3,4,5].map(i=>`<button type="button" class="btn ${n===i?'btn-primary':'btn-outline'}" data-rate="${i}">${i} ⭐</button>`).join('')}</div><div class="hint" style="text-align:center;">${escapeHtml(f.minLabel)}　→　${escapeHtml(f.maxLabel)}</div>`;
+      const n=Number(v)||0;body.innerHTML=`<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">${[1,2,3,4,5].map(i=>`<button type="button" class="btn ${n===i?'btn-primary':'btn-outline'}" data-rate="${i}">${i} </button>`).join('')}</div><div class="hint" style="text-align:center;">${escapeHtml(f.minLabel)}　→　${escapeHtml(f.maxLabel)}</div>`;
       body.querySelectorAll('[data-rate]').forEach(b=>b.onclick=()=>{cfTempValue=Number(b.dataset.rate);renderCustomFieldInputBody(f);});
     } else if(f.type==='note_list'){
       const rows=Array.isArray(v)?v:[];
@@ -2836,7 +2794,7 @@ const CUSTOM_FIELD_TYPES = [
   function renderCustomValuesHtml(values){
     const entries=(settings.customFields||[]).map(f=>({f,v:values?.[f.id]})).filter(x=>x.v!==undefined&&x.v!==null&&x.v!==''&&!(Array.isArray(x.v)&&!x.v.length));
     if(!entries.length)return '';
-    return `<div class="rec-cf-list">${entries.map(({f,v})=>`<div class="rec-cf-item"><strong>${escapeHtml(f.icon)} ${escapeHtml(f.name)}：</strong>${escapeHtml(customFieldValuePreview(f,v))}</div>`).join('')}</div>`;
+    return `<div class="rec-cf-list">${entries.map(({f,v})=>`<div class="rec-cf-item"><strong>${escapeHtml(f.name)}：</strong>${escapeHtml(customFieldValuePreview(f,v))}</div>`).join('')}</div>`;
   }
   function formatCustomValuesForCsv(values){
     return (settings.customFields||[]).map(f=>{const v=values?.[f.id];return Array.isArray(v)?v.map(x=>typeof x==='object'?[x.key,x.value].filter(Boolean).join('：'):x).join('・'):(v??'');});
@@ -3275,7 +3233,7 @@ const CUSTOM_FIELD_TYPES = [
       saveRecords();
       saveFwSyncList(syncList);
       captureAutoBackup('sync');
-      showToast(`フットワーク ${importedNow}件を自動連携しました ✓`);
+      showToast(`フットワーク ${importedNow}件を自動連携しました`);
       const iframe = document.getElementById('footworkIframe');
       if (iframe && iframe.contentWindow) {
         try { iframe.contentWindow.postMessage({ type: 'SYNC_UPDATED' }, getTargetOrigin()); } catch {}
@@ -3434,7 +3392,7 @@ const CUSTOM_FIELD_TYPES = [
     const show = currentTab !== 'home' && HOME_SCREENS.includes(currentTab);
     nav.style.display = show ? '' : 'none';
     if (!show) return;
-    nav.innerHTML = QUICK_NAV.map(([tab, ico, label]) => `<button type="button" class="quick-btn ${tab === currentTab ? 'active' : ''}" ${tab === currentTab ? 'aria-current="page"' : ''} onclick="switchTab('${tab}')"><span aria-hidden="true">${ico}</span>${label}</button>`).join('');
+    nav.innerHTML = QUICK_NAV.map(([tab, label]) => `<button type="button" class="quick-btn ${tab === currentTab ? 'active' : ''}" ${tab === currentTab ? 'aria-current="page"' : ''} onclick="switchTab('${tab}')">${label}</button>`).join('');
   }
 
   function ensureFootworkIframe() {
@@ -3583,7 +3541,7 @@ const CUSTOM_FIELD_TYPES = [
     const nums = sessions.map(s => s.achievement).filter(v => v !== null && v !== undefined && !Number.isNaN(Number(v)));
     const avg = nums.length ? Math.round(nums.reduce((a, b) => a + Number(b), 0) / nums.length) : null;
     document.getElementById('inputFwSummary').textContent =
-      `🏸 フットワーク ${sessions.length}件${avg !== null ? `（平均 ${avg}%）` : ''}`;
+      `フットワーク ${sessions.length}件${avg !== null ? `（平均 ${avg}%）` : ''}`;
     list.innerHTML = sessions.map(s => {
       const ach = (s.achievement !== null && s.achievement !== undefined) ? `達成率 <strong>${s.achievement}%</strong>` : '回数のみ';
       const tempo = s.intervalSec ? ` / ${escapeHtml(s.intervalSec)}秒` : '';
@@ -3815,7 +3773,7 @@ const CUSTOM_FIELD_TYPES = [
     resetForm(date);
     if (wasEditing) restoreHealthDraft();
     renderAllViews();
-    showToast(idx >= 0 ? '記録を更新しました ✓' : '記録を保存しました ✓');
+    showToast(idx >= 0 ? '記録を更新しました' : '記録を保存しました');
   }
 
   async function deleteRecord(id) {

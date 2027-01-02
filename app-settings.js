@@ -1,6 +1,6 @@
-/* バド記録 v4.8.0 ― ダイアログ、設定画面、バックアップ・復元、プロフィール
+/* バド記録 v4.9.0 ― ダイアログ、設定画面、バックアップ・復元、プロフィール
    index.html の本体スクリプトと同じグローバル変数を使います。index.html と同じフォルダに置いてください。 */
-(window.BR_LOADED = window.BR_LOADED || {}).settings = '4.8.0';
+(window.BR_LOADED = window.BR_LOADED || {}).settings = '4.9.0';
 
 // ====== 独自ダイアログ（alert / confirm の代わり） ======
 let dialogQueue = Promise.resolve();
@@ -115,7 +115,7 @@ function renderProfiles() {
   box.innerHTML = list.map(p => {
     const current = p.id === PROFILE_ID;
     return `<div class="custom-tag-row ${current ? 'is-current' : ''}">
-      <div class="custom-tag-name-wrap"><span class="custom-tag-name">👤 ${escapeHtml(p.name)}</span>${current ? '<span class="mini-tag green">使用中</span>' : ''}</div>
+      <div class="custom-tag-name-wrap"><span class="custom-tag-name">${escapeHtml(p.name)}</span>${current ? '<span class="mini-tag green">使用中</span>' : ''}</div>
       <div class="custom-tag-btns">
         ${current ? '' : `<button type="button" class="btn btn-primary btn-xs" data-pf="use" data-id="${p.id}">切替</button>`}
         <button type="button" class="btn btn-outline btn-xs" data-pf="rename" data-id="${p.id}">名前変更</button>
@@ -233,7 +233,7 @@ function saveProfileSettings() {
   if (!saveSettings()) return;
   applyNicknameToHeader();
   updateSleepGoalHint();
-  document.getElementById('profileSaveStatus').textContent = '保存しました ✓';
+  document.getElementById('profileSaveStatus').textContent = '保存しました';
 }
 
 // 入力が終わったら、まだ空の健康記録フォームに初期値を反映する
@@ -302,7 +302,7 @@ function renderFavoriteMenus() {
 // ====== 表示（週の開始・文字サイズ・テーマカラー） ======
 const FONT_SCALES = [['small', '小', '92%'], ['normal', '標準', '100%'], ['large', '大', '112%'], ['xlarge', '特大', '125%']];
 const THEMES = [
-  ['blue', '青', '#1d4ed8', '#2563eb', '#e8f0fe', '#bfdbfe'],
+  ['blue', '青', '#1d4ed8', '#1d4ed8', '#eef2fc', '#c7d2f0'],
   ['navy', '紺', '#1e3a8a', '#1e40af', '#e7ecfb', '#b9c6ef'],
   ['green', '緑', '#047857', '#059669', '#e3f6ee', '#a7e3c8'],
   ['purple', '紫', '#6d28d9', '#7c3aed', '#f0eafd', '#d3c3f7'],
@@ -316,7 +316,7 @@ function applyAppearance() {
   const theme = THEMES.find(t => t[0] === settings.theme) || THEMES[0];
   const root = document.documentElement.style;
   ['--primary', '--primary-2', '--primary-soft', '--primary-border'].forEach((name, i) => root.setProperty(name, theme[i + 2]));
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme[3]);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#ffffff');
 }
 
 function renderDisplaySettings() {
@@ -470,7 +470,7 @@ function addCustomTag() {
     showToast(`「${name}」は既にあったため再表示しました`);
   } else {
     items.push(activeTagCustomTab === 'types' ? { name, hidden: false, color: nextTypeColor() } : { name, hidden: false });
-    showToast(`「${name}」を追加しました ✓`);
+    showToast(`「${name}」を追加しました`);
   }
   input.value = '';
   saveSettings();
@@ -478,7 +478,7 @@ function addCustomTag() {
 }
 
 function nextTypeColor() {
-  const colors = ['#db2777', '#0d9488', '#7c3aed', '#ca8a04', '#be123c', '#4f46e5'];
+  const colors = ['#1a1a1a', '#1d4ed8', '#666666'];
   return colors[settings.scheduleTypes.filter(t => !DEFAULT_SCHEDULE_TYPES.includes(t.name)).length % colors.length];
 }
 
@@ -608,7 +608,7 @@ function renderCustomFieldTemplates() {
   const row = document.getElementById('cfTemplateRow');
   if (!row) return;
   const names = new Set((settings.customFields || []).map(f => f.name));
-  row.innerHTML = CUSTOM_FIELD_TEMPLATES.map((t, i) => `<button type="button" class="chip ${names.has(t.name) ? 'used' : ''}" data-tpl="${i}">${names.has(t.name) ? '✓' : '＋'} ${escapeHtml(t.icon)} ${escapeHtml(t.name)}</button>`).join('');
+  row.innerHTML = CUSTOM_FIELD_TEMPLATES.map((t, i) => `<button type="button" class="chip ${names.has(t.name) ? 'used' : ''}" data-tpl="${i}">${names.has(t.name) ? '✓' : '＋'}  ${escapeHtml(t.name)}</button>`).join('');
   row.querySelectorAll('[data-tpl]').forEach(b => b.addEventListener('click', () => addTemplateField(Number(b.dataset.tpl))));
 }
 
@@ -620,7 +620,7 @@ function addTemplateField(index) {
   settings.customFields.push(field);
   saveSettings();
   refreshCustomFieldViews();
-  showToast(`「${tpl.name}」を追加しました ✓`);
+  showToast(`「${tpl.name}」を追加しました`);
 }
 
 function refreshCustomFieldViews() {
@@ -640,7 +640,7 @@ function renderCustomFieldsConfigList() {
     const name = escapeHtml(d.name);
     return `<div class="custom-tag-row ${d.hidden ? 'is-hidden' : ''}" data-i="${i}">
       <span class="drag-handle" aria-hidden="true">≡</span>
-      <div class="custom-tag-name-wrap"><span class="custom-tag-name">${escapeHtml(d.icon)} ${name}</span><span class="mini-tag">${escapeHtml(CUSTOM_FIELD_TYPES.find(t => t.key === d.type)?.label || d.type)}</span>${d.hidden ? '<span class="mini-tag muted">非表示</span>' : ''}</div>
+      <div class="custom-tag-name-wrap"><span class="custom-tag-name">${name}</span><span class="mini-tag">${escapeHtml(CUSTOM_FIELD_TYPES.find(t => t.key === d.type)?.label || d.type)}</span>${d.hidden ? '<span class="mini-tag muted">非表示</span>' : ''}</div>
       <div class="custom-tag-btns">
         <button type="button" class="order-btn" data-cf="up" data-i2="${i}" ${i === 0 ? 'disabled' : ''} aria-label="${name} を上へ">↑</button>
         <button type="button" class="order-btn" data-cf="down" data-i2="${i}" ${i === defs.length - 1 ? 'disabled' : ''} aria-label="${name} を下へ">↓</button>
@@ -774,7 +774,7 @@ function saveCustomFieldDef() {
   saveSettings();
   refreshCustomFieldViews();
   closeSheet('customFieldManageSheet');
-  showToast('追加項目を保存しました ✓');
+  showToast('追加項目を保存しました');
 }
 
 // ====== 自動バックアップ履歴（アプリ内） ======
@@ -843,7 +843,7 @@ function captureAutoBackup(reason = 'save', force = false) {
 }
 
 function createManualSnapshot() {
-  if (captureAutoBackup('manual', true)) showToast(`履歴を残しました（現在 ${loadAutoBackups().length} / ${settings.autoBackupLimit}件） ✓`);
+  if (captureAutoBackup('manual', true)) showToast(`履歴を残しました（現在 ${loadAutoBackups().length} / ${settings.autoBackupLimit}件）`);
   else showToast('容量不足のため履歴を保存できませんでした');
 }
 
@@ -887,7 +887,7 @@ async function restoreAutoBackup(snapshotId) {
     }
   }
   afterRestore();
-  showToast(`${when} の履歴を復元しました ✓`);
+  showToast(`${when} の履歴を復元しました`);
 }
 
 async function deleteAutoBackup(snapshotId) {
@@ -971,7 +971,7 @@ function getBackupInfo() {
   const days = Math.floor((Date.now() - dt.getTime()) / 86400000);
   const when = days <= 0 ? '今日' : `${days}日前`;
   const title = `最終JSON保存：${when}（${formatDateTimeJp(settings.lastBackupAt)}）`;
-  if (interval && days >= interval * 2) return { days, level: 'danger', title, sub: `${interval * 2}日以上あいています。念のため保存がおすすめです。`, badge: '要注意', overdue: total > 0 };
+  if (interval && days >= interval * 2) return { days, level: 'danger', title, sub: `${interval * 2}日以上あいています。保存してください。`, badge: '要注意', overdue: total > 0 };
   if (interval && days >= interval) return { days, level: 'warn', title, sub: `${interval}日以上あいています。時間があるときに保存を。`, badge: `${days}日前`, overdue: total > 0 };
   return { days, level: 'ok', title, sub: interval ? '最新の状態です。' : '通知はオフです。', badge: 'OK', overdue: false };
 }
@@ -991,7 +991,7 @@ function renderBackupStatus() {
 
   const cls = `banner ${info.level === 'danger' ? 'backup-danger' : 'backup-warn'}`;
   const text = info.days === Infinity
-    ? `<strong>JSONバックアップ未実施</strong>（現在 ${totalDataCount()}件）。機種変更・誤削除対策に保存しましょう。`
+    ? `<strong>まだバックアップがありません</strong>（記録${totalDataCount()}件）。`
     : `<strong>最終JSON保存から ${info.days}日</strong>経過しています。`;
   const banners = [
     ['backupReminderBanner', 'backupReminderText', info.overdue && settings.backupReminderDismissedDate !== getLocalDateStr()],
@@ -1078,7 +1078,7 @@ function exportCsv() {
   settings.lastCsvAt = new Date().toISOString();
   saveSettings();
   renderBackupStatus();
-  showToast('CSVを書き出しました ✓');
+  showToast('CSVを書き出しました');
 }
 
 function collectFwPlayerData() {
@@ -1113,7 +1113,7 @@ function exportBackupJson() {
   settings.backupReminderDismissedDate = null;
   saveSettings();
   renderBackupStatus();
-  showToast('バックアップ（JSON）を保存しました ✓');
+  showToast('バックアップ（JSON）を保存しました');
 }
 
 function triggerJsonRestore() {
@@ -1225,7 +1225,7 @@ async function restoreFromJsonText(text) {
     });
   }
   afterRestore();
-  showToast(`${incomingRecords.length + actTotal}件を復元しました ✓`);
+  showToast(`${incomingRecords.length + actTotal}件を復元しました`);
 }
 
 function afterRestore() {
@@ -1272,7 +1272,7 @@ async function scanLegacyLocalStorage() {
   }));
   saveRecords();
   renderAllViews();
-  showToast(`旧データから ${added}件を取り込みました ✓`);
+  showToast(`旧データから ${added}件を取り込みました`);
 }
 
 // ====== リセット（2段階確認） ======
@@ -1290,14 +1290,14 @@ function openResetModalStep1() {
     <div class="reset-warn-box">
       <strong>現在のデータ（${escapeHtml(profileName())}）</strong><br>
       健康記録：${records.length}件 ／ 試合・練習など：${activityCount()}件 ／ 予定：${scheduleEvents.length}件 ／ 自動バックアップ履歴：${loadAutoBackups().length}件 ／ フットワーク連携履歴：${loadFwSyncList().length}件<br>
-      ※先にJSONバックアップを保存しておくと後から戻せます。
+      先にJSONバックアップを保存しておくと後から戻せます。
     </div>
     <button type="button" class="btn btn-soft btn-sm full-btn" style="margin-bottom:12px;" onclick="exportBackupJson()">先にバックアップ保存 (JSON)</button>
     <div style="font-size:0.84rem; font-weight:700; margin-bottom:6px;">消す範囲を選んでください</div>
     <div class="reset-radio-group">
       ${Object.entries(RESET_MODES).map(([k, [title, desc]]) => `<label class="reset-radio-label"><input type="radio" name="resetMode" value="${k}" ${k === pendingResetMode ? 'checked' : ''}><span><strong>${title}</strong><br><span style="color:var(--muted); font-size:0.78rem;">${desc}</span></span></label>`).join('')}
     </div>
-    <div class="hint" style="margin:-4px 0 12px;">※外部フットワークアプリ本体の内部記録は別管理のため残ります。</div>
+    <div class="hint" style="margin:-4px 0 12px;">外部フットワークアプリ本体の内部記録は別管理のため残ります。</div>
     <div class="data-btn-grid" style="margin-bottom:0;">
       <button type="button" class="btn btn-outline btn-sm" onclick="closeSheet('resetSheet')">キャンセル</button>
       <button type="button" class="btn btn-danger btn-sm" onclick="openResetModalStep2()">次へ（最終確認）</button>
@@ -1400,6 +1400,7 @@ function addManualPlayer() {
 
 // ====== 更新履歴・使い方 ======
 const CHANGELOG = [
+  ['v4.9.0（2027-01-02）', ['デザインを整理（配色を絞る、絵文字と装飾アイコンを削除、ホームの並びを変更）', '画面の文章を分かりやすく修正']],
   ['v4.8.0（2026-12-31）', ['記録画面の切り替えボタンを大きくして2段に', 'タイマーの設定を名前を付けて保存できるように', 'ストップウォッチの「ラップ」が押せないことがある不具合を修正']],
   ['v4.7.0（2026-12-31）', ['計測画面を追加（インターバルタイマー・ストップウォッチ・回数カウンター）']],
   ['v4.6.0（2026-12-31）', [

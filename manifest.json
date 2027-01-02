@@ -1,13 +1,13 @@
 {
   "name": "バド記録",
   "short_name": "バド記録",
-  "description": "試合・練習・健康・目標・大会・食事・ガットをまとめて残せるバドミントン記録アプリ",
+  "description": "試合のスコア、練習時間、体重などをスマホに記録します。",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#f1f5f9",
-  "theme_color": "#2563eb",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
   "lang": "ja",
   "icons": [
     {

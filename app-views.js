@@ -1,6 +1,6 @@
-/* バド記録 v4.8.0 ― 分析・一覧・詳細表示・共有レポート・カレンダー・予定管理
+/* バド記録 v4.9.0 ― 分析・一覧・詳細表示・共有レポート・カレンダー・予定管理
    index.html と同じフォルダに置いてください。 */
-(window.BR_LOADED = window.BR_LOADED || {}).views = '4.8.0';
+(window.BR_LOADED = window.BR_LOADED || {}).views = '4.9.0';
 
 // ====== 期間 ======
 let analyticsPeriod = '0';
@@ -33,14 +33,14 @@ function recordsInRange(range, timing = '__all__') {
 // ====== 分析 ======
 function allMetrics() {
   const custom = (settings.customFields || []).filter(f => f.type === 'number' || f.type === 'rating').map(f => ({
-    key: `cf:${f.id}`, label: `${f.icon} ${f.name}${f.unit ? ` (${f.unit})` : f.type === 'rating' ? ' (1〜5)' : ''}`, short: f.name,
-    unit: f.type === 'rating' ? '' : f.unit, decimals: 1, color: '#db2777', cfId: f.id,
+    key: `cf:${f.id}`, label: `${f.name}${f.unit ? ` (${f.unit})` : f.type === 'rating' ? ' (1〜5)' : ''}`, short: f.name,
+    unit: f.type === 'rating' ? '' : f.unit, decimals: 1, color: '#1d4ed8', cfId: f.id,
     ...(f.type === 'rating' ? { minY: 1, maxY: 5 } : {})
   }));
   return [
     ...METRICS,
-    { key: 'practiceMin', label: '練習時間 (分)', short: '練習時間', unit: '分', decimals: 0, color: '#0f766e', minY: 0, daily: true },
-    { key: 'winRate', label: '試合の勝率 (%)', short: '勝率', unit: '%', decimals: 0, color: '#9333ea', minY: 0, maxY: 100, daily: true },
+    { key: 'practiceMin', label: '練習時間 (分)', short: '練習時間', unit: '分', decimals: 0, color: '#1d4ed8', minY: 0, daily: true },
+    { key: 'winRate', label: '試合の勝率 (%)', short: '勝率', unit: '%', decimals: 0, color: '#1d4ed8', minY: 0, maxY: 100, daily: true },
     ...custom
   ];
 }
@@ -150,8 +150,8 @@ function renderChart(metric, second, range, timing) {
   }
 
   const xs = daily ? [...new Set([...a, ...b].map(p => p.date))].sort().map(date => ({ date })) : a.map(p => ({ date: p.date, timing: p.timing }));
-  const colorB = ['#ea580c', '#d97706'].includes(metric.color) ? '#0f172a' : '#f97316';
-  // 2つ目が同じ系統の色にならないようにする
+  const colorB = '#1a1a1a';
+  metric = { ...metric, color: getComputedStyle(document.documentElement).getPropertyValue('--primary').trim() };
   const spacing = fieldVal('chartSpacingSelect');
   const stepX = spacing === 'wide' ? 68 : spacing === 'compact' ? 34 : 48;
   const dup = !daily && new Set(xs.map(p => p.date)).size < xs.length;
@@ -196,7 +196,7 @@ function renderChart(metric, second, range, timing) {
   const goal = metricGoalValue(metric);
   if (goal !== null) {
     const y = sa.y(goal);
-    guides += `<line x1="${padL}" y1="${y}" x2="${width - padR}" y2="${y}" stroke="#dc2626" stroke-width="1.6" stroke-dasharray="8 4"/><text x="${padL + 4}" y="${y - 4}" font-size="9.5" fill="#b91c1c" font-weight="700">目標 ${goal}${escapeHtml(metric.unit)}</text>`;
+    guides += `<line x1="${padL}" y1="${y}" x2="${width - padR}" y2="${y}" stroke="#666666" stroke-width="1.6" stroke-dasharray="8 4"/><text x="${padL + 4}" y="${y - 4}" font-size="9.5" fill="#b91c1c" font-weight="700">目標 ${goal}${escapeHtml(metric.unit)}</text>`;
   }
 
   const xIndex = daily ? new Map(xs.map((p, i) => [p.date, i])) : null;
@@ -282,12 +282,12 @@ function renderActivitySummary(range) {
     `<button type="button" class="kpi-card" data-kind="${kind}"><div class="kpi-name">${name}</div><div class="kpi-val">${value}</div><div class="kpi-sub">${escapeHtml(sub)}</div></button>`;
   const box = document.getElementById('activitySummary');
   box.innerHTML =
-    card('match', '🏆 試合', `${matches.length}試合`, wins + losses ? `${wins}勝${losses}敗（勝率${Math.round(wins / (wins + losses) * 100)}%）` : '勝敗の記録なし')
-    + card('practice', '🏸 練習', `${practices.length}回`, `合計 ${formatMinutes(minutes)}`)
-    + card('goal', '🎯 目標（全期間）', `${done}/${goals.length}`, '達成した目標')
-    + card('tournament', '🥇 大会', `${tours.length}件`, lastTour?.rank ? `直近：${lastTour.rank}` : '順位の記録なし')
-    + card('food', '🍙 食事', `${foods.length}日`, '記録した日数')
-    + card('gut', '🧵 ガット', `${guts.length}回`, lastGut ? `直近：${formatShortDate(lastGut.date)} ${tensionText(lastGut)}` : '記録なし');
+    card('match', '試合', `${matches.length}試合`, wins + losses ? `${wins}勝${losses}敗（勝率${Math.round(wins / (wins + losses) * 100)}%）` : '勝敗の記録なし')
+    + card('practice', '練習', `${practices.length}回`, `合計 ${formatMinutes(minutes)}`)
+    + card('goal', '目標（全期間）', `${done}/${goals.length}`, '達成した目標')
+    + card('tournament', '大会', `${tours.length}件`, lastTour?.rank ? `直近：${lastTour.rank}` : '順位の記録なし')
+    + card('food', '食事', `${foods.length}日`, '記録した日数')
+    + card('gut', 'ガット', `${guts.length}回`, lastGut ? `直近：${formatShortDate(lastGut.date)} ${tensionText(lastGut)}` : '記録なし');
   box.querySelectorAll('[data-kind]').forEach(b => b.addEventListener('click', () => { listKind = b.dataset.kind; resetListState(); switchTab('list'); }));
 }
 
@@ -325,7 +325,7 @@ function renderDayBreakdown(range) {
   }
   if (!total) { box.innerHTML = '<div class="hint">この期間の日数がありません</div>'; return; }
   const bar = (label, n, color) => `<div class="menu-bar-item"><span class="menu-bar-name">${label}</span><div class="menu-bar-track"><div class="menu-bar-fill" style="width:${n / total * 100}%;background:${color}"></div></div><span class="menu-bar-count">${n}日</span></div>`;
-  box.innerHTML = bar('練習した日', p, '#2563eb') + bar('試合の日', m, '#7c3aed') + bar('休養日', r, '#10b981')
+  box.innerHTML = bar('練習した日', p, 'var(--primary)') + bar('試合の日', m, '#1a1a1a') + bar('休養日', r, '#b3b3b3')
     + `<div class="hint">対象 ${total}日。休養日は練習・試合の記録がない日です（試合と練習の両方をした日は両方に数えます）。</div>`;
 }
 
@@ -336,7 +336,7 @@ function renderTensionSummary(filtered) {
   filtered.forEach(r => r.tensions.forEach(t => { counts.set(t, (counts.get(t) || 0) + 1); days.add(r.date); }));
   if (!counts.size) { box.innerHTML = '<div class="hint">この期間に体の張り・違和感の記録はありません</div>'; return; }
   const sorted = [...counts].sort((a, b) => b[1] - a[1]);
-  box.innerHTML = sorted.map(([name, n]) => `<div class="menu-bar-item"><span class="menu-bar-name">${escapeHtml(name)}</span><div class="menu-bar-track"><div class="menu-bar-fill" style="width:${n / sorted[0][1] * 100}%;background:#ea580c"></div></div><span class="menu-bar-count">${n}回</span></div>`).join('')
+  box.innerHTML = sorted.map(([name, n]) => `<div class="menu-bar-item"><span class="menu-bar-name">${escapeHtml(name)}</span><div class="menu-bar-track"><div class="menu-bar-fill" style="width:${n / sorted[0][1] * 100}%;background:var(--primary)"></div></div><span class="menu-bar-count">${n}回</span></div>`).join('')
     + `<div class="hint">張り・違和感があった日：${days.size}日</div>`;
 }
 
@@ -441,7 +441,7 @@ function healthRow(r) {
   const has = v => v !== null && v !== undefined && v !== '';
   const text = [has(r.weight) ? `${r.weight}kg` : '', has(r.bodyFat) ? `${r.bodyFat}%` : '', has(r.sleep) ? `睡眠${r.sleep}h` : '', has(r.fatigue) ? `疲労${r.fatigue}` : ''].filter(Boolean).join('・')
     || r.menus.join('・') || r.memo || '健康記録';
-  return listRow('❤️', r.date, text, renderRecordCardHtml(r, false));
+  return listRow('健', r.date, text, renderRecordCardHtml(r, false));
 }
 
 const activityRow = (type, x) => listRow(ACTIVITY_META[type].ico, x.date, activitySummaryLine(type, x), activityCardHtml(type, x));
@@ -583,11 +583,11 @@ function openDateDetail(dateStr) {
   const prev = dates.filter(d => d < dateStr).pop();
   const next = dates.find(d => d > dateStr);
   const navBtn = (date, label) => `<button type="button" class="btn btn-outline btn-sm" data-goto="${date || ''}" ${date ? '' : 'disabled'}>${label}</button>`;
-  let html = `<div class="detail-nav">${navBtn(prev, '← 前の記録')}${navBtn(next, '次の記録 →')}</div>`;
+  let html = `<div class="detail-nav">${navBtn(prev, '‹ 前の記録')}${navBtn(next, '次の記録 ›')}</div>`;
   html += dayRecs.map(r => renderRecordCardHtml(r, true)).join('');
   if (fwList.length > 0) {
     html += `<div class="fw-linked-box" style="margin-top:8px;">
-      <div class="fw-linked-head"><span>🏸 この日のフットワーク (${fwList.length}件)</span></div>
+      <div class="fw-linked-head"><span>この日のフットワーク (${fwList.length}件)</span></div>
       ${fwList.map(s => {
         const ach = (s.achievement !== null && s.achievement !== undefined) ? `達成率 <strong>${escapeHtml(s.achievement)}%</strong>` : '回数のみ';
         return `<div class="fw-linked-item"><span>${escapeHtml(s.time || '')} ${ach} / ${escapeHtml(s.playedCount)}回 / ${escapeHtml(s.intervalSec || '--')}秒${s.player ? ` (${escapeHtml(s.player)})` : ''}</span></div>`;
@@ -598,7 +598,7 @@ function openDateDetail(dateStr) {
   const events = scheduleEventsForDate(dateStr);
   if (events.length) html += `<div class="hint">予定：${events.map(e => escapeHtml(`${e.start ? `${e.start} ` : ''}${e.title}`)).join('、')}</div>`;
   if (!dayRecs.length && !fwList.length && !activitiesOn(dateStr).length) html += '<div class="chart-empty">この日の記録はまだありません</div>';
-  html += `<div class="day-actions"><button type="button" class="btn btn-primary full" data-health="${dateStr}">❤️ この日の健康記録を追加</button>${ACTIVITY_TYPES.map(t => `<button type="button" class="btn btn-soft btn-sm" data-add="${t}">${ACTIVITY_META[t].ico} ${ACTIVITY_META[t].name}を追加</button>`).join('')}</div>`;
+  html += `<div class="day-actions"><button type="button" class="btn btn-primary full" data-health="${dateStr}">この日の健康記録を追加</button>${ACTIVITY_TYPES.map(t => `<button type="button" class="btn btn-soft btn-sm" data-add="${t}">${ACTIVITY_META[t].ico} ${ACTIVITY_META[t].name}を追加</button>`).join('')}</div>`;
 
   const body = document.getElementById('detailBody');
   body.innerHTML = html;
@@ -628,7 +628,7 @@ function buildReport(period) {
     lines.push(`・${label}：${v[v.length - 1]}${unit}${v.length > 1 ? `（期間内の変化 ${d > 0 ? '+' : ''}${d.toFixed(1)}${unit}）` : ''}`);
   };
   if (recs.length) {
-    lines.push('', '■ 健康');
+    lines.push('', '健康');
     change('height', '身長', 'cm');
     change('weight', '体重', 'kg');
     change('bodyFat', '体脂肪率', '%');
@@ -642,22 +642,22 @@ function buildReport(period) {
   if (practices.length) {
     const menu = new Map();
     practices.forEach(p => p.menus.forEach(m => menu.set(m, (menu.get(m) || 0) + 1)));
-    lines.push('', '■ 練習', `・${practices.length}回、合計 ${formatMinutes(practices.reduce((n, p) => n + (p.minutes || 0), 0))}`);
+    lines.push('', '練習', `・${practices.length}回、合計 ${formatMinutes(practices.reduce((n, p) => n + (p.minutes || 0), 0))}`);
     if (menu.size) lines.push(`・多かった内容：${[...menu].sort((a, b) => b[1] - a[1]).slice(0, 4).map(([n, c]) => `${n}(${c})`).join('、')}`);
   }
   const matches = acts('match');
   if (matches.length) {
     const w = matches.filter(m => m.result === '勝ち').length, l = matches.filter(m => m.result === '負け').length;
-    lines.push('', '■ 試合', `・${matches.length}試合 ${w}勝${l}敗`);
+    lines.push('', '試合', `・${matches.length}試合 ${w}勝${l}敗`);
     matches.slice(-5).forEach(m => lines.push(`・${formatShortDate(m.date)} ${activitySummaryLine('match', m)}`));
   }
   const tours = acts('tournament');
-  if (tours.length) { lines.push('', '■ 大会'); tours.forEach(t => lines.push(`・${formatShortDate(t.date)} ${activitySummaryLine('tournament', t)}`)); }
-  if (activities.goal.length) { lines.push('', '■ 目標'); sortedActivities('goal').slice(0, 8).forEach(g => lines.push(`・${activitySummaryLine('goal', g)}`)); }
+  if (tours.length) { lines.push('', '大会'); tours.forEach(t => lines.push(`・${formatShortDate(t.date)} ${activitySummaryLine('tournament', t)}`)); }
+  if (activities.goal.length) { lines.push('', '目標'); sortedActivities('goal').slice(0, 8).forEach(g => lines.push(`・${activitySummaryLine('goal', g)}`)); }
   const fw = fwPoints(range);
-  if (fw.length) lines.push('', '■ フットワーク', `・実施 ${fw.length}日、平均達成率 ${Math.round(fw.reduce((a, b) => a + b.value, 0) / fw.length)}%`);
+  if (fw.length) lines.push('', 'フットワーク', `・実施 ${fw.length}日、平均達成率 ${Math.round(fw.reduce((a, b) => a + b.value, 0) / fw.length)}%`);
   const foods = acts('food');
-  if (foods.length) lines.push('', '■ 食事', `・記録した日数：${foods.length}日`);
+  if (foods.length) lines.push('', '食事', `・記録した日数：${foods.length}日`);
   if (!allDates.length) lines.push('', 'この期間の記録はありません。');
   return lines.join('\n');
 }
@@ -716,7 +716,7 @@ function loadScheduleEvents() {
   catch { scheduleEvents = []; }
 }
 function persistScheduleEvents() { localStorage.setItem(SCHEDULE_KEY, JSON.stringify(scheduleEvents)); }
-function scheduleColor(type) { return SCHEDULE_COLORS[type] || SCHEDULE_COLORS['その他'] || '#d97706'; }
+function scheduleColor(type) { return SCHEDULE_COLORS[type] || SCHEDULE_COLORS['その他'] || '#666666'; }
 function scheduleEventsForDate(date) { return scheduleEvents.filter(e => e.date === date).sort((a, b) => (a.start || '99:99').localeCompare(b.start || '99:99')); }
 
 function fillTypeSelect(id, current) {
@@ -795,7 +795,7 @@ function updateOverlapWarning() {
   if (c.start && c.end && c.end <= c.start) text = '終了時間は開始時間より後にしてください。';
   else {
     const list = hasScheduleOverlap(c, editingScheduleId);
-    if (list.length) text = `⚠️ 時間が重なる予定があります：${list.map(e => `${e.title}（${e.start}〜${e.end}）`).join('、')}`;
+    if (list.length) text = `時間が重なる予定があります：${list.map(e => `${e.title}（${e.start}〜${e.end}）`).join('、')}`;
   }
   box.textContent = text;
   box.style.display = text ? 'block' : 'none';
@@ -848,7 +848,7 @@ async function saveScheduleEvent(ev) {
   calMonth = Number(base.date.slice(5, 7)) - 1;
   closeSheet('scheduleSheet');
   renderCalendar();
-  showToast('予定を保存しました ✓');
+  showToast('予定を保存しました');
 }
 
 async function deleteScheduleEvent() {
@@ -1082,11 +1082,11 @@ function renderCalendarSummary(sets, today) {
 
 function renderCalendarLegend() {
   const items = {
-    plan: [['#2563eb', '健康記録'], ['#16a34a', 'フットワーク'], ...SCHEDULE_TYPES.filter(t => !settings.scheduleTypes.find(x => x.name === t)?.hidden).map(t => [scheduleColor(t), t])],
-    activity: [['#2563eb', '練習'], ['#7c3aed', '試合'], ['#10b981', '休養'], ['#cbd5e1', '記録のみ']],
-    fatigue: [['#16a34a', '1 元気'], ['#65a30d', '2'], ['#eab308', '3'], ['#f97316', '4'], ['#dc2626', '5 疲れ']],
-    tension: [['#ea580c', '張り・違和感あり'], ['#10b981', 'なし'], ['#cbd5e1', '健康記録なし']],
-    count: [['#bfdbfe', '1件'], ['#60a5fa', '2件'], ['#1d4ed8', '3件以上']]
+    plan: [['var(--primary)', '健康記録'], ['#666666', 'フットワーク'], ...SCHEDULE_TYPES.filter(t => !settings.scheduleTypes.find(x => x.name === t)?.hidden).map(t => [scheduleColor(t), t])],
+    activity: [['var(--primary)', '練習'], ['#1a1a1a', '試合'], ['#e5e5e5', '休養'], ['#f2f2f2', '記録のみ']],
+    fatigue: [['#f2f2f2', '1 元気'], ['#dedede', '2'], ['#b3b3b3', '3'], ['#666666', '4'], ['#1a1a1a', '5 疲れ']],
+    tension: [['var(--primary)', '張り・違和感あり'], ['#e5e5e5', 'なし'], ['#f2f2f2', '健康記録なし']],
+    count: [['var(--primary-soft)', '1件'], ['var(--primary-border)', '2件'], ['var(--primary)', '3件以上']]
   }[settings.calMode] || [];
   document.getElementById('scheduleLegend').innerHTML = items.map(([c, l]) => `<span><i class="event-dot" style="background:${c}"></i>${escapeHtml(l)}</span>`).join('');
 }
@@ -1136,8 +1136,8 @@ function renderCalendar() {
 function scheduleItemHtml(e, withDate = false) {
   const done = activities.practice.some(p => p.sourceEventId === String(e.id));
   const canRecord = ['部活', '練習', '個人練習'].includes(e.type);
-  const tag = e.ruleId ? '🔁 自動' : e.seriesId ? '繰り返し' : e.type;
-  return `<div class="schedule-item" style="--event-color:${scheduleColor(e.type)}"><div class="schedule-item-head"><div><div class="schedule-item-title">${withDate ? `${escapeHtml(formatDateJp(e.date))}　` : ''}${escapeHtml(e.title)}</div><div class="schedule-meta">${escapeHtml(e.type)}　${e.start ? `${escapeHtml(e.start)}${e.end ? `〜${escapeHtml(e.end)}` : ''}` : '時間未設定'}${e.place ? `\n📍 ${escapeHtml(e.place)}` : ''}${e.memo ? `\n${escapeHtml(e.memo)}` : ''}</div></div><span class="mini-tag">${escapeHtml(tag)}</span></div>`
+  const tag = e.ruleId ? '自動' : e.seriesId ? '繰り返し' : e.type;
+  return `<div class="schedule-item" style="--event-color:${scheduleColor(e.type)}"><div class="schedule-item-head"><div><div class="schedule-item-title">${withDate ? `${escapeHtml(formatDateJp(e.date))}　` : ''}${escapeHtml(e.title)}</div><div class="schedule-meta">${escapeHtml(e.type)}　${e.start ? `${escapeHtml(e.start)}${e.end ? `〜${escapeHtml(e.end)}` : ''}` : '時間未設定'}${e.place ? `\n${escapeHtml(e.place)}` : ''}${e.memo ? `\n${escapeHtml(e.memo)}` : ''}</div></div><span class="mini-tag">${escapeHtml(tag)}</span></div>`
     + (canRecord ? `<button type="button" class="btn ${done ? 'btn-outline' : 'btn-green'} btn-sm full-btn" data-sch="record" data-id="${e.id}">${done ? '✓ 練習記録を開く' : '✓ この予定の実績を記録'}</button>` : '')
     + `<div class="schedule-actions"><button type="button" class="btn btn-outline btn-sm" data-sch="edit" data-id="${e.id}">編集</button><button type="button" class="btn btn-outline btn-sm" data-sch="copy" data-id="${e.id}">複製</button><button type="button" class="btn btn-outline btn-sm" data-sch="del" data-id="${e.id}">削除</button></div></div>`;
 }
@@ -1168,8 +1168,8 @@ function renderScheduleSearch() {
 
 function renderDayRecords(date) {
   const lines = [
-    ...records.filter(r => r.date === date).map(r => `❤️ 健康${r.weight !== null ? `　${r.weight}kg` : ''}`),
-    ...getFwSessionsForDate(date).map(s => `⚡ フットワーク　${s.achievement ?? '-'}%`),
+    ...records.filter(r => r.date === date).map(r => `健康${r.weight !== null ? `　${r.weight}kg` : ''}`),
+    ...getFwSessionsForDate(date).map(s => `フットワーク　${s.achievement ?? '-'}%`),
     ...activitiesOn(date).map(a => `${ACTIVITY_META[a.type].ico} ${activitySummaryLine(a.type, a.item)}`)
   ];
   const box = document.getElementById('scheduleDayRecords');
@@ -1379,7 +1379,7 @@ function saveRule(ev) {
   captureAutoBackup('update');
   closeSheet('ruleSheet');
   renderCalendar();
-  showToast(rule.paused ? '保存しました（一時休止中）' : '予定を自動登録しました ✓');
+  showToast(rule.paused ? '保存しました（一時休止中）' : '予定を自動登録しました');
 }
 
 function toggleRulePause(id) {
@@ -1422,7 +1422,7 @@ function renderRuleList() {
     box.innerHTML = '<div class="hint">「毎週 月・水は部活」のように設定すると、予定が自動で入ります。隔週・毎月第2土曜なども設定できます。</div>';
     return;
   }
-  box.innerHTML = scheduleRules.map(r => `<div class="schedule-item ${r.paused ? 'paused' : ''}" style="--event-color:${scheduleColor(r.type)}"><div class="schedule-item-head"><div><div class="schedule-item-title">${escapeHtml(r.title)}</div><div class="schedule-meta">${ruleFreqText(r)}　${escapeHtml(r.start)}${r.end ? `〜${escapeHtml(r.end)}` : ''}${r.place ? `　📍${escapeHtml(r.place)}` : ''}\n${escapeHtml(formatDateJp(r.startDate))} から${r.endDate ? ` ${escapeHtml(formatDateJp(r.endDate))} まで` : '（終了日なし）'}${r.excludeHolidays ? '\n祝日は除く' : ''}</div></div>${r.paused ? '<span class="mini-tag">休止中</span>' : ''}</div><div class="schedule-actions"><button type="button" class="btn btn-outline btn-sm" data-rule="edit" data-id="${r.id}">編集</button><button type="button" class="btn btn-outline btn-sm" data-rule="pause" data-id="${r.id}">${r.paused ? '再開' : '一時休止'}</button><button type="button" class="btn btn-outline btn-sm" data-rule="copy" data-id="${r.id}">複製</button></div></div>`).join('');
+  box.innerHTML = scheduleRules.map(r => `<div class="schedule-item ${r.paused ? 'paused' : ''}" style="--event-color:${scheduleColor(r.type)}"><div class="schedule-item-head"><div><div class="schedule-item-title">${escapeHtml(r.title)}</div><div class="schedule-meta">${ruleFreqText(r)}　${escapeHtml(r.start)}${r.end ? `〜${escapeHtml(r.end)}` : ''}${r.place ? `　${escapeHtml(r.place)}` : ''}\n${escapeHtml(formatDateJp(r.startDate))} から${r.endDate ? ` ${escapeHtml(formatDateJp(r.endDate))} まで` : '（終了日なし）'}${r.excludeHolidays ? '\n祝日は除く' : ''}</div></div>${r.paused ? '<span class="mini-tag">休止中</span>' : ''}</div><div class="schedule-actions"><button type="button" class="btn btn-outline btn-sm" data-rule="edit" data-id="${r.id}">編集</button><button type="button" class="btn btn-outline btn-sm" data-rule="pause" data-id="${r.id}">${r.paused ? '再開' : '一時休止'}</button><button type="button" class="btn btn-outline btn-sm" data-rule="copy" data-id="${r.id}">複製</button></div></div>`).join('');
 }
 
 function initViewEvents() {

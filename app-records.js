@@ -1,6 +1,6 @@
-/* バド記録 v4.8.0 ― 記録画面（試合・練習・目標・大会・食事・ガット）、送信、健康記録の下書き
+/* バド記録 v4.9.0 ― 記録画面（試合・練習・目標・大会・食事・ガット）、送信、健康記録の下書き
    index.html の本体スクリプトと同じグローバル変数を使います。index.html と同じフォルダに置いてください。 */
-(window.BR_LOADED = window.BR_LOADED || {}).records = '4.8.0';
+(window.BR_LOADED = window.BR_LOADED || {}).records = '4.9.0';
 
 // ====== 共通 ======
 const fieldVal = (id) => document.getElementById(id).value;
@@ -311,12 +311,12 @@ function activityCardHtml(type, x, opts = {}) {
     body = `<div class="act-title">${escapeHtml(opponentNames(x) ? `vs ${opponentNames(x)}` : '対戦相手未入力')}</div>`
       + (ownNames(x) ? `<div class="head-sub">${escapeHtml(ownNames(x))}</div>` : '')
       + (scoreText(x.games) ? `<div class="act-score">${c.win + c.lose ? `<span class="game-pill">${c.win}-${c.lose}</span> ` : ''}${escapeHtml(scoreText(x.games))}</div>` : '')
-      + (tour ? `<div class="rec-chips">${pill(`🥇 ${tour.name}`)}</div>` : '')
+      + (tour ? `<div class="rec-chips">${pill(`${tour.name}`)}</div>` : '')
       + note('メモ', x.review) + note('次の課題', x.next);
   } else if (type === 'practice') {
     pills = pill(x.minutes ? formatMinutes(x.minutes) : '', 'timing');
     const when = x.start || x.end ? `${x.start}〜${x.end}` : '';
-    const info = [when, x.place ? `📍 ${x.place}` : ''].filter(Boolean).join('　');
+    const info = [when, x.place ? x.place : ''].filter(Boolean).join('　');
     body = (info ? `<div class="rec-metrics">${escapeHtml(info)}</div>` : '')
       + (x.menus.length ? `<div class="rec-chips">${x.menus.map(m => pill(m)).join('')}</div>` : '')
       + note('内容', x.content) + note('振り返り', x.review);
@@ -334,10 +334,10 @@ function activityCardHtml(type, x, opts = {}) {
     body = `<div class="act-title">${escapeHtml(x.title)}</div>`
       + `<div class="progress-track"><div class="progress-fill ${done ? 'done' : ''}" style="width:${progress}%"></div></div>`
       + `<div class="head-sub">達成度 ${progress}%${remain ? `　${escapeHtml(remain)}` : ''}</div>`
-      + (link ? `<div class="head-sub">🔗 ${escapeHtml(link)}</div>` : '')
-      + (!done && x.metric && progress >= 100 ? '<div class="rec-note">目標の値に届きました。「達成！」を押してください。</div>' : '')
+      + (link ? `<div class="head-sub">${escapeHtml(link)}</div>` : '')
+      + (!done && x.metric && progress >= 100 ? '<div class="rec-note">目標の値に届きました。「達成にする」を押してください。</div>' : '')
       + note('内容', x.detail);
-    if (!done) extra = `<button type="button" class="btn btn-green btn-sm" data-act="done" data-type="goal" data-id="${x.id}">達成！</button>`;
+    if (!done) extra = `<button type="button" class="btn btn-green btn-sm" data-act="done" data-type="goal" data-id="${x.id}">達成にする</button>`;
   } else if (type === 'tournament') {
     const matches = activities.match.filter(m => m.tournamentId === x.id).sort((a, b) => (a.date + a.createdAt).localeCompare(b.date + b.createdAt));
     const wins = matches.filter(m => m.result === '勝ち').length, losses = matches.filter(m => m.result === '負け').length;
@@ -413,7 +413,7 @@ function renderHomeSummary() {
   const tile = (go, label, value, sub, cls = '') => `<button type="button" class="home-tile ${cls}" data-go="${go}"><span class="lbl">${label}</span><strong>${escapeHtml(value)}</strong><span class="sub">${escapeHtml(sub || '\u00a0')}</span></button>`;
   const overdue = !!settings.gutRemindDays && days !== null && days >= settings.gutRemindDays;
   box.innerHTML = tile('calendar', '今日の予定', events.length ? events[0].title : 'なし', events.length ? `${events[0].start || '時間未定'}${events.length > 1 ? `　ほか${events.length - 1}件` : ''}` : '')
-    + tile('practice', '今週の練習', minutes ? formatMinutes(minutes) : '0分', loadTimer() && !loadTimer().end ? '⏱ 計測中' : settings.goalWeekMinutes ? `目標 ${formatMinutes(settings.goalWeekMinutes)}` : '')
+    + tile('practice', '今週の練習', minutes ? formatMinutes(minutes) : '0分', loadTimer() && !loadTimer().end ? '計測中' : settings.goalWeekMinutes ? `目標 ${formatMinutes(settings.goalWeekMinutes)}` : '')
     + tile('gut', 'ガット', gut ? (days === 0 ? '今日張った' : `${days}日目`) : '未登録', overdue ? 'そろそろ張り替え' : gut ? (gut.racket || '張ってから') : '', overdue ? 'warn' : '');
   renderNextIssue();
   renderCountdown();
@@ -435,14 +435,14 @@ function renderNextIssue() {
   const m = sortedActivities('match').find(x => x.next);
   box.hidden = !m || m.nextDone;
   if (box.hidden) { box.innerHTML = ''; return; }
-  box.innerHTML = `<div><span class="lbl">🎯 次の課題（${escapeHtml(formatShortDate(m.date))}の試合）</span><strong>${escapeHtml(m.next)}</strong></div><button type="button" class="btn btn-soft btn-sm">できた</button>`;
+  box.innerHTML = `<div><span class="lbl">次の課題（${escapeHtml(formatShortDate(m.date))}の試合）</span><strong>${escapeHtml(m.next)}</strong></div><button type="button" class="btn btn-soft btn-sm">できた</button>`;
   box.querySelector('button').addEventListener('click', () => {
     m.nextDone = true;
     m.updatedAt = new Date().toISOString();
     if (!saveActivities()) { m.nextDone = false; return; }
     captureAutoBackup('update');
     renderNextIssue();
-    showToast('おつかれさまです！ 課題を完了にしました');
+    showToast('課題を完了にしました');
   });
 }
 
@@ -650,7 +650,7 @@ function renderCounter() {
   const court = even ? '右' : '左';
   const right = c.right || { a: 0, b: 0 };
   const serverName = players[server][even ? right[server] : 1 - right[server]];
-  const serveText = c.doubles ? `🏸 ${serverName}（${court}から）` : `🏸 サーブ（${court}）`;
+  const serveText = c.doubles ? `サーブ ${serverName}（${court}から）` : `サーブ（${court}）`;
   const won = k => c.games.filter(g => (k === 'a' ? g[0] > g[1] : g[1] > g[0])).length;
   const panel = k => `<button type="button" class="sc-side sc-${k}" data-sc="${k}" ${winner || over || c.rest ? 'disabled' : ''}>
       <span class="sc-name">${escapeHtml(names[k])}</span>
@@ -661,14 +661,14 @@ function renderCounter() {
   let message = '';
   if (over) message = `<strong>試合終了</strong><button type="button" class="btn btn-primary" data-sc="apply">スコアを試合記録に入れる</button>`;
   else if (winner) message = `<strong>第${c.games.length + 1}ゲーム：${escapeHtml(names[winner])}の勝ち</strong><button type="button" class="btn btn-primary" data-sc="next">ゲームを確定して次へ</button>`;
-  else if (c.rest) message = `<strong class="sc-rest">☕ 休憩</strong><button type="button" class="btn btn-primary" data-sc="resume">再開</button>`;
+  else if (c.rest) message = `<strong class="sc-rest">休憩</strong><button type="button" class="btn btn-primary" data-sc="resume">再開</button>`;
   // ダブルスは各ゲームの始めに、サーブする人と受ける人を選べる
   const other = server === 'a' ? 'b' : 'a';
   const format = !started && !c.games.length
     ? `<div class="sc-pick"><button type="button" class="sc-btn" data-sc="format">${c.doubles ? 'ダブルス' : 'シングルス'}（タップで切り替え）</button></div>`
     : '';
   const pick = c.doubles && !c.a && !c.b && !over
-    ? `<div class="sc-pick"><button type="button" class="sc-btn" data-sc="pickServer">サーブ：${escapeHtml(players[server][right[server]])} ⇄</button><button type="button" class="sc-btn" data-sc="pickReceiver">レシーブ：${escapeHtml(players[other][right[other]])} ⇄</button></div>`
+    ? `<div class="sc-pick"><button type="button" class="sc-btn" data-sc="pickServer">サーブ：${escapeHtml(players[server][right[server]])}（変更）</button><button type="button" class="sc-btn" data-sc="pickReceiver">レシーブ：${escapeHtml(players[other][right[other]])}（変更）</button></div>`
     : '';
   box.innerHTML = `
     <div class="sc-head">
@@ -681,16 +681,16 @@ function renderCounter() {
     <div class="sc-games">${c.games.map(g => `<span>${g[0]}-${g[1]}</span>`).join('') || '<span>点が入った側をタップ</span>'}</div>
     <div class="sc-tools">
     <div class="sc-pick">
-      <button type="button" class="sc-btn" data-sc="swap">⇄ 左右入れ替え</button>
-      <button type="button" class="sc-btn" data-sc="voice" aria-pressed="${voiceOn()}">${voiceOn() ? '🔊 読み上げ中' : '🔇 読み上げ'}</button>
-      <button type="button" class="sc-btn" data-sc="names">👥 名前</button>
+      <button type="button" class="sc-btn" data-sc="swap">左右入れ替え</button>
+      <button type="button" class="sc-btn" data-sc="voice" aria-pressed="${voiceOn()}">${voiceOn() ? '読み上げ：オン' : '読み上げ：オフ'}</button>
+      <button type="button" class="sc-btn" data-sc="names">名前</button>
     </div>
     ${format}${pick}
     </div>
     <div class="sc-board">${c.swapped ? panel('b') + panel('a') : panel('a') + panel('b')}</div>
     <div class="sc-message" aria-live="polite">${message}</div>
     <div class="sc-foot">
-      <button type="button" class="sc-btn" data-sc="undo" ${started ? '' : 'disabled'}>↩ 1つ戻す</button>
+      <button type="button" class="sc-btn" data-sc="undo" ${started ? '' : 'disabled'}>1つ戻す</button>
       ${!started && !c.games.length ? '<button type="button" class="sc-btn" data-sc="serve">最初のサーブを交代</button>' : '<button type="button" class="sc-btn" data-sc="reset">最初から</button>'}
       ${!over && (started || c.games.length) ? '<button type="button" class="sc-btn" data-sc="apply">途中で終える</button>' : ''}
     </div>`;
@@ -876,7 +876,7 @@ function renderPracticeMenuChips() {
   }));
 
   const places = document.getElementById('pPlaceChips');
-  places.innerHTML = settings.favoritePlaces.map(p => `<button type="button" class="chip" data-v="${escapeHtml(p)}">📍 ${escapeHtml(p)}</button>`).join('');
+  places.innerHTML = settings.favoritePlaces.map(p => `<button type="button" class="chip" data-v="${escapeHtml(p)}">${escapeHtml(p)}</button>`).join('');
   places.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { setField('pPlace', b.dataset.v); actDirty.practice = true; }));
 }
 
@@ -1267,7 +1267,7 @@ function submitActivity(type) {
   updateDatalists();
   if (type === 'practice') renderPracticeGoalBox();
   renderAllViews();
-  showToast(`${ACTIVITY_META[type].name}を${prev ? '更新' : '保存'}しました ✓`);
+  showToast(`${ACTIVITY_META[type].name}を${prev ? '更新' : '保存'}しました`);
 }
 
 function refreshAfterActivityChange() {
@@ -1301,7 +1301,7 @@ function markGoalDone(id) {
   captureAutoBackup('update');
   if (actEditing.goal === id) resetActivityForm('goal');
   refreshAfterActivityChange();
-  showToast('目標達成おめでとう！ 🎉');
+  showToast('目標を達成にしました');
 }
 
 // 「クリア」：入力中の内容を消して新規入力に戻す
@@ -1654,7 +1654,7 @@ function renderCountdown() {
   box.hidden = !next;
   if (!next) return;
   const n = daysBetween(today, next.date);
-  box.innerHTML = `<span>🥇 ${escapeHtml(next.name || '大会')}</span><strong>${n === 0 ? '今日が本番！' : `あと${n}日`}</strong>`;
+  box.innerHTML = `<span>${escapeHtml(next.name || '大会')}</span><strong>${n === 0 ? '今日' : `あと${n}日`}</strong>`;
 }
 
 // ====== 練習タイマー ======
@@ -1688,9 +1688,9 @@ function renderTimer() {
   const t = loadTimer();
   clearInterval(timerTick);
   if (!t) {
-    box.innerHTML = '<button type="button" class="btn btn-primary full-btn" data-timer="start">▶ 練習を開始（時間をはかる）</button>';
+    box.innerHTML = '<button type="button" class="btn btn-primary full-btn" data-timer="start">練習を開始（時間をはかる）</button>';
   } else if (!t.end) {
-    box.innerHTML = `<div class="timer-time" id="timerTime">${elapsedText(Date.now() - t.start)}</div><div class="data-btn-grid"><button type="button" class="btn btn-primary" data-timer="stop">■ 終了</button><button type="button" class="btn btn-outline" data-timer="discard">取り消す</button></div>`;
+    box.innerHTML = `<div class="timer-time" id="timerTime">${elapsedText(Date.now() - t.start)}</div><div class="data-btn-grid"><button type="button" class="btn btn-primary" data-timer="stop">終了</button><button type="button" class="btn btn-outline" data-timer="discard">取り消す</button></div>`;
     timerTick = setInterval(() => {
       const el = document.getElementById('timerTime');
       if (el) el.textContent = elapsedText(Date.now() - t.start);
@@ -1798,7 +1798,7 @@ async function saveFriend() {
   }
   resetFriendForm();
   storeFriends(old ? settings.friends.map(f => f.id === old.id ? item : f) : [...settings.friends, item]);
-  showToast(old ? '更新しました ✓' : `${name}を登録しました ✓`);
+  showToast(old ? '更新しました' : `${name}を登録しました`);
 }
 
 async function deleteFriend(id) {
@@ -1817,7 +1817,7 @@ function renderFriends() {
   box.innerHTML = list.length ? list.map(f => {
     const age = friendAge(f);
     const day = f.birthday ? `${Number(f.birthday.slice(5, 7))}月${Number(f.birthday.slice(8))}日` : '';
-    const cake = f.birthday && f.birthday.slice(5) === today.slice(5) ? '🎂 ' : '';
+    const cake = f.birthday && f.birthday.slice(5) === today.slice(5) ? '' : '';
     const info = [age !== null ? `${age}歳` : '', day ? `誕生日 ${day}` : ''].filter(Boolean).join('　');
     return `<div class="friend-row"><div class="friend-main"><strong>${cake}${escapeHtml(f.name)}</strong>${info ? `<div class="head-sub">${escapeHtml(info)}</div>` : ''}${friendRecordHtml(f.name)}${f.memo ? `<div class="friend-memo">${escapeHtml(f.memo)}</div>` : ''}</div><div class="friend-btns"><button type="button" class="btn btn-soft btn-sm" data-friend="edit" data-id="${f.id}">編集</button><button type="button" class="btn btn-danger btn-sm" data-friend="del" data-id="${f.id}">削除</button></div></div>`;
   }).join('') : '<div class="chart-empty">まだ登録がありません</div>';
@@ -1840,13 +1840,13 @@ function renderMatchFriends() {
   const box = document.getElementById('mFriends');
   if (!box) return;
   if (!settings.friends.length) {
-    box.innerHTML = '<button type="button" class="btn btn-soft btn-sm full-btn" onclick="switchTab(\'friends\')">👥 友達を登録すると、ここから選べます</button>';
+    box.innerHTML = '<button type="button" class="btn btn-soft btn-sm full-btn" onclick="switchTab(\'friends\')">友達を登録すると、ここから選べます</button>';
     return;
   }
   const used = ['mMe', ...matchNameFields()].map(id => fieldVal(id).trim()).filter(Boolean);
   const notes = settings.friends.filter(f => used.includes(f.name) && f.memo);
-  box.innerHTML = `<div class="hint">👥 名前をタップすると空いている欄に入ります（もう一度で取り消し）</div><div class="friend-chips">${settings.friends.map(f => `<button type="button" class="chip ${used.includes(f.name) ? 'active' : ''}" data-pick="${escapeHtml(f.name)}" aria-pressed="${used.includes(f.name)}">${escapeHtml(f.name)}</button>`).join('')}</div>`
-    + notes.map(f => `<div class="friend-note">📝 <strong>${escapeHtml(f.name)}</strong> ${escapeHtml(f.memo)}</div>`).join('');
+  box.innerHTML = `<div class="hint">名前をタップすると空いている欄に入ります（もう一度で取り消し）</div><div class="friend-chips">${settings.friends.map(f => `<button type="button" class="chip ${used.includes(f.name) ? 'active' : ''}" data-pick="${escapeHtml(f.name)}" aria-pressed="${used.includes(f.name)}">${escapeHtml(f.name)}</button>`).join('')}</div>`
+    + notes.map(f => `<div class="friend-note">メモ <strong>${escapeHtml(f.name)}</strong> ${escapeHtml(f.memo)}</div>`).join('');
   box.querySelectorAll('[data-pick]').forEach(b => b.addEventListener('click', () => pickFriend(b.dataset.pick)));
 }
 
@@ -1967,7 +1967,7 @@ function renderBirthdays() {
   const box = document.getElementById('homeBirthday');
   const list = upcomingBirthdays().slice(0, 3);
   box.hidden = !list.length;
-  box.innerHTML = list.map(x => `<span>🎂 ${escapeHtml(x.name)}${x.age > 0 ? `（${x.age}歳）` : ''}</span><strong>${x.days === 0 ? '今日が誕生日！' : `あと${x.days}日`}</strong>`).join('');
+  box.innerHTML = list.map(x => `<span>${escapeHtml(x.name)}${x.age > 0 ? `（${x.age}歳）` : ''}</span><strong>${x.days === 0 ? '今日が誕生日' : `あと${x.days}日`}</strong>`).join('');
 }
 
 // ====== 計測（インターバルタイマー・ストップウォッチ・回数カウンター） ======
@@ -2145,24 +2145,24 @@ function renderMeasure() {
     const s = intervalState();
     if (!s) {
       html += `<div class="card">
-        <div class="friend-chips">${INTERVAL_PRESETS.map((p, i) => `<button type="button" class="chip" data-m="preset" data-v="${i}">${p[0]}</button>`).join('')}${settings.timerMenus.map((t, i) => `<button type="button" class="chip ${editingMenus ? 'chip-del' : ''}" data-m="${editingMenus ? 'menuDel' : 'menu'}" data-v="${i}">${editingMenus ? '✕ ' : '★ '}${escapeHtml(t.name)}</button>`).join('')}</div>
+        <div class="friend-chips">${INTERVAL_PRESETS.map((p, i) => `<button type="button" class="chip" data-m="preset" data-v="${i}">${p[0]}</button>`).join('')}${settings.timerMenus.map((t, i) => `<button type="button" class="chip ${editingMenus ? 'chip-del' : ''}" data-m="${editingMenus ? 'menuDel' : 'menu'}" data-v="${i}">${editingMenus ? '✕ ' : ''}${escapeHtml(t.name)}</button>`).join('')}</div>
         <div class="f-label">1セットの時間</div><div class="iv-row">${num('ivMin', '分', c.min, 60)}${num('ivSec', '秒', c.sec, 59)}</div>
         <div class="iv-row">${num('ivRest', '休憩（秒）', c.rest, 600)}${num('ivSets', 'セット数', c.sets, 99)}</div>
         <div class="hint" id="ivTotal">合計 ${clockText(intervalTotal(c))}</div>
         <div class="preset-tools"><button type="button" class="btn btn-soft" data-m="menuSave">＋ この設定を保存</button>${settings.timerMenus.length ? `<button type="button" class="btn btn-outline" data-m="menuEdit" aria-pressed="${editingMenus}">${editingMenus ? '編集を終わる' : '編集（消す）'}</button>` : ''}</div>
-        <button type="button" class="btn btn-primary full-btn m-main" data-m="ivStart">▶ スタート</button></div>`;
+        <button type="button" class="btn btn-primary full-btn m-main" data-m="ivStart">スタート</button></div>`;
     } else if (s.done) {
-      html += `<div class="card"><div class="iv-box iv-done" id="ivBox" data-done="1"><div>おつかれさま！</div><div class="iv-time">終了</div><div>${c.sets}セット（${clockText(intervalTotal(c))}）</div></div>
+      html += `<div class="card"><div class="iv-box iv-done" id="ivBox" data-done="1"><div class="iv-time">終了</div><div>${c.sets}セット（${clockText(intervalTotal(c))}）</div></div>
         <div class="data-btn-grid"><button type="button" class="btn btn-primary" data-m="ivRecord">練習に記録</button><button type="button" class="btn btn-outline" data-m="ivStop">とじる</button></div></div>`;
     } else {
       html += `<div class="card"><div class="iv-box" id="ivBox"><div id="ivPhase"></div><div class="iv-time" id="ivTime"></div><div id="ivSet"></div></div>
-        <div class="data-btn-grid"><button type="button" class="btn btn-primary m-main" data-m="ivPause">${measure.run.pausedAt ? '▶ 再開' : '⏸ 一時停止'}</button><button type="button" class="btn btn-outline m-main" data-m="ivStop">やめる</button></div></div>`;
+        <div class="data-btn-grid"><button type="button" class="btn btn-primary m-main" data-m="ivPause">${measure.run.pausedAt ? '再開' : '一時停止'}</button><button type="button" class="btn btn-outline m-main" data-m="ivStop">やめる</button></div></div>`;
     }
   } else if (measure.tab === 'stopwatch') {
     const on = !!measure.sw.startAt, used = on || swElapsed() > 0; // 開始直後は経過0でもラップを押せる
     const laps = measure.sw.laps;
     html += `<div class="card"><div class="sw-time" id="swTime">${swText(swElapsed())}</div>
-      <div class="data-btn-grid"><button type="button" class="btn btn-primary m-main" data-m="swToggle">${on ? '■ ストップ' : used ? '▶ 再開' : '▶ スタート'}</button><button type="button" class="btn btn-outline m-main" data-m="${on ? 'swLap' : 'swReset'}" ${used ? '' : 'disabled'}>${on ? 'ラップ' : 'リセット'}</button></div>
+      <div class="data-btn-grid"><button type="button" class="btn btn-primary m-main" data-m="swToggle">${on ? 'ストップ' : used ? '再開' : 'スタート'}</button><button type="button" class="btn btn-outline m-main" data-m="${on ? 'swLap' : 'swReset'}" ${used ? '' : 'disabled'}>${on ? 'ラップ' : 'リセット'}</button></div>
       ${!on && used ? '<button type="button" class="btn btn-soft full-btn" data-m="swRecord">練習に記録</button>' : ''}
       ${laps.map((t, i) => `<div class="lap-row"><span>ラップ ${i + 1}</span><span>${swText(t - (laps[i - 1] || 0))}</span><strong>${swText(t)}</strong></div>`).reverse().join('')}</div>`;
   } else {
@@ -2172,11 +2172,11 @@ function renderMeasure() {
       <div class="iv-row"><label class="iv-field">1セットの目標回数（0＝なし）<input type="number" id="cntTarget" min="0" max="9999" step="1" inputmode="numeric" value="${c.target}"></label></div>
       <button type="button" class="count-pad" data-m="cntUp"><span class="count-set">${c.target ? `${c.set}セット目` : 'タップで ＋1'}</span><span class="count-num">${c.n}</span><span class="count-set">${c.target ? `目標 ${c.target}回` : '\u00a0'}</span></button>
       <div class="data-btn-grid"><button type="button" class="btn btn-outline m-main" data-m="cntDown">−1</button><button type="button" class="btn btn-outline m-main" data-m="cntReset">リセット</button></div>
-      <button type="button" class="btn btn-soft full-btn m-main" data-m="cntKeep">ミス！ ここまでの回数を残す</button>
+      <button type="button" class="btn btn-soft full-btn m-main" data-m="cntKeep">ここまでの回数を残す</button>
       ${c.history.length ? `<div class="lap-row"><span>最高記録</span><span></span><strong>${best}回</strong></div><div class="hint">最近：${c.history.slice(-10).reverse().join('、')}</div><button type="button" class="btn btn-outline btn-sm" data-m="cntClear">残した回数を消す</button>` : ''}
       <button type="button" class="btn btn-soft full-btn" data-m="cntRecord">練習に記録</button></div>`;
   }
-  html += `<button type="button" class="btn btn-outline full-btn" data-m="sound" aria-pressed="${measure.sound}">${measure.sound ? '🔔 音：オン' : '🔕 音：オフ'}</button>`;
+  html += `<button type="button" class="btn btn-outline full-btn" data-m="sound" aria-pressed="${measure.sound}">${measure.sound ? '音：オン' : '音：オフ'}</button>`;
   root.innerHTML = html;
   updateMeasure();
 }
@@ -2249,7 +2249,7 @@ async function onMeasure(act, v) {
     m.cnt.n++;
     navigator.vibrate?.(30);
     if (m.cnt.target && m.cnt.n >= m.cnt.target) {
-      showToast(`${m.cnt.set}セット目 達成！`);
+      showToast(`${m.cnt.set}セット目が終わりました`);
       beep(1320, 0.3);
       navigator.vibrate?.([200, 100, 200]);
       m.cnt.set++;
@@ -2296,7 +2296,7 @@ async function saveTimerMenu() {
   if (!old && settings.timerMenus.length >= 30) { showToast('保存できるのは30個までです'); return; }
   const item = { name, ...cfg };
   storeTimerMenus(old ? settings.timerMenus.map(t => t === old ? item : t) : [...settings.timerMenus, item]);
-  showToast(`「${name}」を保存しました ✓`);
+  showToast(`「${name}」を保存しました`);
 }
 
 function storeTimerMenus(list) {
@@ -2317,5 +2317,5 @@ function recordMeasure(minutes, text) {
 
 function renderHomeMeasure() {
   const btn = document.getElementById('homeMeasure');
-  if (btn && measure) btn.textContent = measureActive() ? '⏱ 計測中' : '⏱ 計測';
+  if (btn && measure) btn.textContent = measureActive() ? '計測中' : '計測';
 }
